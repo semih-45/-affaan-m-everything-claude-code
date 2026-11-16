@@ -258,10 +258,15 @@ if __name__ == '__main__':
     # la musique s'efface sous la voix (ducking)
     ve = np.sqrt(signal.sosfilt(signal.butter(1, 5, 'low', fs=SR, output='sos'), v ** 2)); ve = np.roll(ve, -int(.08 * SR))
     duck = 1 - .62 * np.clip(ve / .06, 0, 1)
-    mix = m * .5 * duck[:, None] + s * .62 * (1 - .25 * np.clip(ve / .06, 0, 1))[:, None] + np.stack([v, v], 1) * .95
-    mix = np.tanh(mix * 1.15); mix = mix / np.abs(mix).max() * .89
+    pm = m * .5 * duck[:, None]; ps = s * .62 * (1 - .25 * np.clip(ve / .06, 0, 1))[:, None]; pv = np.stack([v, v], 1) * .95
+    mix = pm + ps + pv
+    mix = np.tanh(mix * 1.15); g = .89 / np.abs(mix).max(); mix = mix * g
     n = int(DUR * SR)
     os.makedirs(os.path.join(R, 'rendus'), exist_ok=True)
     ecrire(os.path.join(R, f'rendus/{SORTIE}.wav'), mix[:n])
     ecrire(os.path.join(R, 'assets/musique/musique-originale.wav'), m[:n]); ecrire(os.path.join(R, 'assets/sons/sound-design.wav'), s[:n]); ecrire(os.path.join(R, 'assets/voix-off/voix-off-montee.wav'), np.stack([v, v], 1)[:n] * .9)
+    # pistes séparées au niveau du mixage (leur somme = le mixage final) : pour le montage dans Blender
+    if SORTIE == 'burtos-audio':
+        os.makedirs(os.path.join(R, 'rendus/pistes'), exist_ok=True)
+        for nom, piste in (('voix', pv), ('musique', pm), ('bruitages', ps)): ecrire(os.path.join(R, f'rendus/pistes/{nom}.wav'), (piste * 1.15 * g)[:n])
     print('audio ok', n / SR, 's')

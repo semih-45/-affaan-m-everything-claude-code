@@ -84,3 +84,11 @@ Aperçu temps réel dans un navigateur : ouvrir `src/index.html?play=1` (ajouter
 
 - Les 3 avis sont des **exemples** : les remplacer par de vrais témoignages autorisés.
 - La mention « MISE EN SITUATION » de la conversation est masquée (`mentionSituation` dans `config/contenu.js`).
+
+## Montage dans Blender
+
+`./outils/export_blender.sh h` (ou `v`) crée `blender/BURTOS-blender-….zip` : un fichier `.blend` (éditeur vidéo,
+Blender 4.2+) avec la pub découpée en 7 clips par scène, les trois pistes son séparées (voix, musique, bruitages),
+les éléments réutilisables (logo, photos, polices) et un mode d'emploi. Nécessite les images du rendu
+(`node outils/rendu.js h|v`), les pistes (`python3 outils/audio.py`) et Blender (`BLENDER=/chemin/vers/blender`).
+Le dossier `blender/` n'est pas versionné (archives trop lourdes).
