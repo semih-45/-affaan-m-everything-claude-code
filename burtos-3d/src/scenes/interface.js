@@ -30,7 +30,7 @@ export function creerInterface() {
       vertexShader: `varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
       fragmentShader: `uniform float temps; varying vec3 vP;
         float ligne(float x, float l){ float f=abs(fract(x)-.5); return smoothstep(l, 0., f-.5+l); }
-        void main(){ vec2 g=vP.xz/1.6; vec2 w=fwidth(g); vec2 a=smoothstep(w*1.2,vec2(0.),abs(fract(g)-.5)-.5+w*.6);
+        void main(){ vec2 g=vP.xz/1.6; vec2 w=max(fwidth(g),vec2(1e-4)); vec2 a=smoothstep(w*1.2,vec2(0.),abs(fract(g)-.5)-.5+w*.6);
           float grille=max(a.x,a.y)*.5; float d=length(vP.xz-vec2(0.,1.)); float att=exp(-d*.075);
           vec3 c=vec3(.004,.0045,.007)+vec3(.9,.6,.12)*grille*att*.14+vec3(.35,.22,.05)*exp(-d*d*.02)*.05;
           float anneau=smoothstep(.06,0.,abs(d-${R.toFixed(1)}-.0))*.0; c+=vec3(1.,.7,.2)*anneau;
@@ -57,7 +57,7 @@ export function creerInterface() {
     // faisceau sur le produit choisi
     faisceau = new THREE.Mesh(new THREE.CylinderGeometry(.5, 2.1, 9, 48, 1, true), new THREE.ShaderMaterial({ uniforms: { alpha: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       vertexShader: `varying vec2 vUv; varying vec3 vN, vV; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
-      fragmentShader: `uniform float alpha; varying vec2 vUv; varying vec3 vN, vV; void main(){ float e=pow(abs(dot(normalize(vN),vV)),2.); gl_FragColor=vec4(vec3(1.,.8,.45)*pow(1.-vUv.y,1.4)*e*alpha*.35,1.); }` }));
+      fragmentShader: `uniform float alpha; varying vec2 vUv; varying vec3 vN, vV; void main(){ float e=pow(abs(dot(normalize(vN),vV)),2.); gl_FragColor=vec4(vec3(1.,.8,.45)*pow(clamp(1.-vUv.y,0.,1.),1.4)*e*alpha*.35,1.); }` }));
     faisceau.position.set(0, 4.5, R); scene.add(faisceau);
     // poussière dorée
     const n = 900, r = M.rng(3), pos = new Float32Array(n * 3), ph = new Float32Array(n);

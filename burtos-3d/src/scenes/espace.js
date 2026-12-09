@@ -48,7 +48,7 @@ function creerTerre(T, sc) {
         vec3 col=jour*j*vec3(1.25,1.15,1.)*1.1 + (lum+base)*n;
         float bord=pow(clamp(1.-abs(mu)*3.2,0.,1.),2.);
         col+=vec3(1.,.38,.08)*bord*.22*(.3+j);
-        vec3 Vd=normalize(camPos-vP); float fr=pow(1.-max(dot(N,Vd),0.),4.);
+        vec3 Vd=normalize(camPos-vP); float fr=pow(clamp(1.-dot(N,Vd),0.,1.),4.);
         col+=vec3(.25,.5,1.)*fr*.25*j + vec3(.05,.09,.22)*fr*.15;
         gl_FragColor=vec4(col,1.);
       }`,
@@ -120,7 +120,7 @@ function creerEtoiles(sc) {
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
     fragmentShader: BRUIT + `uniform vec3 axe; varying vec2 vUv;
       void main(){ float lo=(vUv.x-.5)*6.2831853, la=(vUv.y-.5)*3.1415927; vec3 vD=vec3(cos(la)*cos(lo), sin(la), -cos(la)*sin(lo));
-        float b=exp(-pow(dot(vD,axe)*3.2,2.)); float n=fbm(vD*3.5); float m=smoothstep(.45,.95,n)*b;
+        float da=dot(vD,axe)*3.2; float b=exp(-da*da); float n=fbm(vD*3.5); float m=smoothstep(.45,.95,n)*b;
         vec3 c=mix(vec3(.05,.03,.12),vec3(.25,.12,.05),fbm(vD*2.+5.))*m*.6 + vec3(.02,.025,.05)*b*.5; gl_FragColor=vec4(c,1.); }` }));
   const sNeb = new THREE.Scene(); sNeb.add(qNeb); const cNeb = new THREE.Camera();
   M.renderer.setRenderTarget(rtNeb); M.renderer.render(sNeb, cNeb); M.renderer.setRenderTarget(null);
@@ -149,7 +149,7 @@ function creerLogo(T, sc, env) {
   const reflet = new THREE.Mesh(new THREE.CircleGeometry(1, 128), new THREE.ShaderMaterial({
     uniforms: { k: { value: -1 }, alpha: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader: `uniform float k, alpha; varying vec2 vUv; void main(){ float x=(vUv.x+vUv.y)*.5; float b=exp(-pow((x-k)*9.,2.)); gl_FragColor=vec4(vec3(1.,.93,.75)*b*.85*alpha,1.); }`,
+    fragmentShader: `uniform float k, alpha; varying vec2 vUv; void main(){ float x=(vUv.x+vUv.y)*.5; float dx=(x-k)*9.; float b=exp(-dx*dx); gl_FragColor=vec4(vec3(1.,.93,.75)*b*.85*alpha,1.); }`,
   }));
   reflet.position.z = .073; g.add(reflet);
   // aura

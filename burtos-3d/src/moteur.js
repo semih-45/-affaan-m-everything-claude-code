@@ -134,7 +134,8 @@ const FINAL = {
     vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
     vec3 srgb(vec3 c){ return mix(c*12.92, 1.055*pow(c, vec3(1./2.4)) - .055, step(.0031308, c)); }
     float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
-    vec3 lire(vec2 uv, vec2 d){ return vec3(texture2D(tDiffuse, uv + d*ca).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - d*ca).b); }
+    vec3 sain(vec3 c){ return (any(isnan(c)) || any(isinf(c))) ? vec3(0.) : min(max(c, vec3(0.)), vec3(64.)); }
+    vec3 lire(vec2 uv, vec2 d){ return sain(vec3(texture2D(tDiffuse, uv + d*ca).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - d*ca).b)); }
     void main(){
       vec2 uv = vUv, d = uv - zoomC; float L = length(d * vec2(res.x/res.y, 1.));
       vec2 dir = normalize(d + 1e-5) * (.35 + L);
@@ -144,6 +145,12 @@ const FINAL = {
         for (int i = 0; i < 18; i++) { float k = float(i)/17.; float w = 1. - k*.6; col += lire(zoomC + d*(1. - zoom*k*L*1.6), dir) * w; tot += w; }
         col /= tot;
       } else col = lire(uv, dir);
+      #ifdef DIAG
+        vec3 brut = texture2D(tDiffuse, uv).rgb;
+        if (any(isnan(brut))) { gl_FragColor = vec4(1., 0., 1., 1.); return; }
+        if (any(isinf(brut))) { gl_FragColor = vec4(0., 1., 1., 1.); return; }
+        if (max(brut.r, max(brut.g, brut.b)) > 6.) { gl_FragColor = vec4(0., 1., 0., 1.); return; }
+      #endif
       col *= expo * teinte;
       col += flashCol * flash;
       col = aces(col);
@@ -170,7 +177,14 @@ export function initialiserRendu() {
   composer.addPass(renderPass);
   const br = Number(Q.get('bloomres') || .35);                 // résolution de travail du halo lumineux (fraction de l'image)
   bloom = new UnrealBloomPass(new THREE.Vector2(Math.round(pw * br), Math.round(ph * br)), .6, .5, .8);
+  // le filtre d'entrée du halo ignore les pixels invalides (NaN / infini) : sinon ils s'étalent en taches carrées
+  const hp = bloom.materialHighPassFilter;
+  hp.fragmentShader = hp.fragmentShader.replace('vec4 texel = texture2D( tDiffuse, vUv );',
+    'vec4 texel = texture2D( tDiffuse, vUv ); if ( any( isnan( texel.rgb ) ) || any( isinf( texel.rgb ) ) ) texel = vec4( 0.0 ); texel.rgb = min( max( texel.rgb, vec3( 0.0 ) ), vec3( 64.0 ) );');
+  if (!hp.fragmentShader.includes('isnan')) throw new Error('filtre du halo non modifié');
+  hp.needsUpdate = true;
   composer.addPass(bloom);
+  if (Q.get('diag')) { FINAL.defines = { DIAG: 1 }; }
   final = new ShaderPass(FINAL); final.uniforms.res.value.set(pw, ph);
   composer.addPass(final);
 }
@@ -196,7 +210,7 @@ export function rendre(t) {
     if (o.userData.toujours) return;
     o.visible = o.userData.cache ? false : a > .002;
   });
-  bloom.strength = fx.bloom ?? .7; bloom.radius = fx.rayon ?? .55; bloom.threshold = fx.seuil ?? .85;
+  bloom.strength = Q.get('diag') ? 0 : (fx.bloom ?? .7); bloom.radius = fx.rayon ?? .55; bloom.threshold = fx.seuil ?? .85;
   const u = final.uniforms;
   u.zoom.value = fx.zoom || 0; u.zoomC.value.set(fx.zx ?? .5, fx.zy ?? .5); u.ca.value = fx.ca ?? .0008;
   u.flash.value = fx.flash || 0; u.flashCol.value.set(fx.flashCol || 0xffffff); u.expo.value = fx.expo ?? 1; u.sat.value = fx.sat ?? 1.06;

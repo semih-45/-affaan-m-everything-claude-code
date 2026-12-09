@@ -22,7 +22,7 @@ export function creerCarte() {
       vertexShader: `varying vec2 vUv; varying vec3 vP; void main(){ vUv=uv; vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
       fragmentShader: `uniform sampler2D tex; uniform float rayon, balayage, temps; varying vec2 vUv; varying vec3 vP;
         void main(){ vec3 c=texture2D(tex,vUv).rgb; float l=dot(c,vec3(.3,.55,.15)); c=mix(vec3(l)*vec3(1.,.82,.55),c,.65)*.62;
-          vec2 g=vP.xz/2000.; vec2 w=fwidth(g); vec2 a=smoothstep(w*1.5,vec2(0.),abs(fract(g)-.5)-.5+w*.7); c+=vec3(.12,.1,.06)*max(a.x,a.y)*.25;
+          vec2 g=vP.xz/2000.; vec2 w=max(fwidth(g),vec2(1e-4)); vec2 a=smoothstep(w*1.5,vec2(0.),abs(fract(g)-.5)-.5+w*.7); c+=vec3(.12,.1,.06)*max(a.x,a.y)*.25;
           float d=length(vP.xz); float dedans=1.-smoothstep(rayon-250.,rayon,d);
           c+=vec3(1.,.72,.12)*dedans*(.004+.03*smoothstep(rayon*.55,rayon,d));
           float ang=atan(vP.z,vP.x); float s=fract((ang/6.2832)-balayage); c+=vec3(1.,.75,.2)*pow(s,14.)*dedans*.1;
@@ -58,7 +58,7 @@ export function creerCarte() {
       // faisceau vertical + halo
       const faisceau = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true), new THREE.ShaderMaterial({ uniforms: { alpha: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
         vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-        fragmentShader: `uniform float alpha; varying vec2 vUv; void main(){ gl_FragColor=vec4(vec3(1.,.75,.25)*pow(1.-vUv.y,2.)*alpha,1.); }` }));
+        fragmentShader: `uniform float alpha; varying vec2 vUv; void main(){ gl_FragColor=vec4(vec3(1.,.75,.25)*pow(clamp(1.-vUv.y,0.,1.),2.)*alpha,1.); }` }));
       g.add(faisceau);
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloT, color: new THREE.Color(2.5, 1.6, .35), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); g.add(halo);
       // étiquette

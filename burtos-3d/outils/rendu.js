@@ -8,19 +8,34 @@ const NB = Number(process.argv[5] || 3), MSAA = Number(process.env.MSAA ?? 4);
 (async () => {
   const { srv, url } = await serveur(racine);
   const t0 = Date.now(); let fait = 0, total = 0;
-  const travail = async w => {
+  const ouvrir = async () => {
     const b = await chromium.launch({ args: ['--force-color-profile=srgb', '--disable-lcd-text', '--js-flags=--max-old-space-size=4096'] });
     const pg = await b.newPage({ viewport: v ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 }, deviceScaleFactor: ECH });
-    pg.on('pageerror', e => { console.error('ERREUR PAGE', e.message); process.exit(1); });
-    await pg.goto(`${url}/index.html?format=${fmt}&msaa=${MSAA}`); await pg.waitForFunction('window.READY===true', null, { timeout: 300000 });
+    pg.setDefaultTimeout(600000);
+    pg.on('pageerror', e => console.error('ERREUR PAGE', e.message));
+    await pg.goto(`${url}/index.html?format=${fmt}&msaa=${MSAA}`); await pg.waitForFunction('window.READY===true', null, { timeout: 600000 });
+    return { b, pg };
+  };
+  const travail = async w => {
+    let { b, pg } = await ouvrir();
     const duree = await pg.evaluate('window.DUREE');
     const n = Math.ceil(duree * IPS - 1e-6), f0 = Math.round(parseFloat(process.argv[3] || 0) * IPS), f1 = Math.min(n, process.argv[4] ? Math.round(parseFloat(process.argv[4]) * IPS) : n);
     if (w === 0) { total = f1 - f0; console.log(`${fmt} : ${total} images (${duree.toFixed(3)} s), ${NB} travailleurs`); }
     for (let f = f0 + w; f < f1; f += NB) {
       const fic = path.join(dir, String(f).padStart(5, '0') + '.jpg');
       if (fs.existsSync(fic)) { fait++; continue; }
-      await pg.evaluate(t => renderAt(t), f / IPS);
-      await pg.screenshot({ path: fic + '.tmp', type: 'jpeg', quality: 94 }); fs.renameSync(fic + '.tmp', fic);
+      for (let essai = 1; ; essai++) {
+        try {
+          await pg.evaluate(t => renderAt(t), f / IPS);
+          await pg.screenshot({ path: fic + '.tmp', type: 'jpeg', quality: 94, timeout: 600000 }); fs.renameSync(fic + '.tmp', fic);
+          break;
+        } catch (e) {
+          console.error(`image ${f} : échec (essai ${essai}) — ${String(e.message).split('\n')[0]}`);
+          if (essai >= 4) throw e;
+          try { await b.close(); } catch (_) { }
+          ({ b, pg } = await ouvrir());
+        }
+      }
       if (++fait % 25 === 0) { const s = (Date.now() - t0) / 1000; console.log(`${fmt} : ${fait}/${total} — ${s.toFixed(0)} s — reste ~${((total - fait) * s / fait / 60).toFixed(0)} min`); }
     }
     await b.close();

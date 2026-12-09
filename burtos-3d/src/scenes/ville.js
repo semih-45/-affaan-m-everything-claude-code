@@ -115,7 +115,7 @@ export function creerVille() {
           vec3 base=mix(vec3(.028,.03,.038),vec3(.045,.042,.046),vMur.z);
           float lune=max(dot(N,normalize(vec3(-.35,.75,.45))),0.)*.38+.1;
           vec3 c=base*lune*vec3(.55,.68,1.)*mix(1.,.7,toit);
-          c+=vec3(1.,.55,.22)*exp(-vMur.y/5.)*.08*(1.-toit);
+          c+=vec3(1.,.55,.22)*exp(-max(vMur.y,0.)/5.)*.08*(1.-toit);
           if(toit<.5){
             float etage=3.05, cel=3.3; float fl=floor(vMur.y/etage), fy=fract(vMur.y/etage), cx=floor(vMur.x/cel), fx=fract(vMur.x/cel);
             float fen=step(.2,fx)*step(fx,.8)*step(.3,fy)*step(fy,.85)*step(1.,fl)*step(vMur.y,vMur.w-1.2);
@@ -123,7 +123,7 @@ export function creerVille() {
             vec3 wc=mix(vec3(1.,.66,.34),vec3(.72,.82,1.),step(.82,h21(vec2(fl,cx)+3.7)));
             float px=fwidth(vMur.x)+fwidth(vMur.y); float loin=smoothstep(.35,.9,px);
             vec3 emi=lit*wc*(.7+1.5*h21(vec2(cx+1.,fl)));
-            c+=mix(fen*emi, wc*.16, loin)*mix(.2,1.,vM);
+            c+=mix(fen*emi, wc*.16, loin)*mix(.2,1.,vM)*mix(1.,.3,smoothstep(260.,900.,cameraPosition.y));   // fenêtres atténuées en altitude (sinon taches de halo en 4K)
           }
           vec3 L=tour-vP; float dl=length(L); L/=dl;
           c+=vec3(1.,.66,.25)*tourLum*max(dot(N,L),0.)*5000./(dl*dl+6000.);
@@ -151,11 +151,11 @@ export function creerVille() {
       fragmentShader: `uniform float temps, brDens, vague; uniform vec3 brCol; varying vec3 vR, vP;
         float h11(float x){ return fract(sin(x*127.1)*43758.5); }
         void main(){ float imp=vR.z, s=vR.y; float i0=imp<1.5?1.:imp<2.5?.85:imp<3.5?.6:imp<4.5?.42:.3;
-          float bord=1.-s*s; vec3 c=vec3(1.,.58,.2)*i0*.3*pow(bord,1.5);
+          float bord=max(1.-s*s,0.); vec3 c=vec3(1.,.58,.2)*i0*.3*pow(bord,1.5);
           float voie=step(0.,s); float vit=mix(13.,22.,step(imp,2.5)); float esp=mix(70.,38.,step(imp,2.5));
           float x=(vR.x+(voie>.5?-1.:1.)*temps*vit)/esp; float id=floor(x); float f=fract(x);
           float voit=step(.55,h11(id+imp*13.+voie*7.))*smoothstep(.06,.0,abs(f-.5))*smoothstep(.15,.6,abs(s));
-          c+=mix(vec3(1.,.12,.05)*1.5,vec3(1.,.95,.85)*2.,voie)*voit*step(imp,4.5);
+          c+=mix(vec3(1.,.12,.05)*1.5,vec3(1.,.95,.85)*2.,voie)*voit*step(imp,4.5)*(1.-smoothstep(500.,1100.,cameraPosition.y));   // phares visibles seulement à basse altitude
           c*=smoothstep(vague+200.,vague-300.,length(vP.xz))*.85+.15;
           float f2=1.-exp(-pow(brDens*length(vP-cameraPosition),2.)); gl_FragColor=vec4(c*(1.-f2),1.); }`,
     });
@@ -207,7 +207,7 @@ export function creerVille() {
     // faisceaux de projecteurs
     const fm = () => new THREE.ShaderMaterial({ uniforms: { alpha: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       vertexShader: `varying vec2 vUv; varying vec3 vN, vV; void main(){ vUv=uv; vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
-      fragmentShader: `uniform float alpha; varying vec2 vUv; varying vec3 vN, vV; void main(){ float e=pow(abs(dot(normalize(vN),vV)),1.5); float a=pow(vUv.y,1.6)*e*alpha; gl_FragColor=vec4(vec3(1.,.78,.4)*a*.22,1.); }` });
+      fragmentShader: `uniform float alpha; varying vec2 vUv; varying vec3 vN, vV; void main(){ float e=pow(abs(dot(normalize(vN),vV)),1.5); float a=pow(clamp(vUv.y,0.,1.),1.6)*e*alpha; gl_FragColor=vec4(vec3(1.,.78,.4)*a*.22,1.); }` });
     for (let i = 0; i < 6; i++) {
       const a = i / 6 * Math.PI * 2 + .3, base = new THREE.Vector3(Math.cos(a) * 60, 4, Math.sin(a) * 60);
       const cible = new THREE.Vector3(Math.cos(a + 2.2) * 25, 330, Math.sin(a + 2.2) * 25), dir = cible.clone().sub(base), L = dir.length(); dir.normalize();
@@ -244,7 +244,7 @@ export function creerVille() {
     onde.rotation.x = -Math.PI / 2; onde.position.y = 2; scene.add(onde);
     coque = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), new THREE.ShaderMaterial({ uniforms: { alpha: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `varying vec3 vN, vV; void main(){ vN=normalize(normalMatrix*normal); vec4 mv=modelViewMatrix*vec4(position,1.); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
-      fragmentShader: `uniform float alpha; varying vec3 vN, vV; void main(){ float f=pow(1.-abs(dot(vN,vV)),4.); gl_FragColor=vec4(vec3(1.,.75,.3)*f*alpha*.7,1.); }` }));
+      fragmentShader: `uniform float alpha; varying vec3 vN, vV; void main(){ float f=pow(max(1.-abs(dot(normalize(vN),normalize(vV))),0.),4.); gl_FragColor=vec4(vec3(1.,.75,.3)*f*alpha*.7,1.); }` }));
     scene.add(coque);
   }
 
