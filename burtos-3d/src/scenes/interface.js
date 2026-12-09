@@ -71,7 +71,7 @@ export function creerInterface() {
     poussiere.frustumCulled = false; scene.add(poussiere);
     // ondes de choc + étincelles sur les coups de la musique (sélection du tacos, du burger, « commander »)
     ondes = CHOCS.map(() => {
-      const m = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 128), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.1, .45), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      const m = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 128), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.1, 1.4, .32), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
       m.rotation.x = -Math.PI / 2; m.position.set(0, .06, R); scene.add(m); return m;
     });
     const ne = 420, re = M.rng(91), dir = new Float32Array(ne * 4);
@@ -174,7 +174,7 @@ export function creerInterface() {
     CHOCS.forEach((k, j) => {                                                  // ondes de choc (au ralenti, avec la musique)
       const d = t - tb(k), o = ondes[j];
       if (d < 0 || d > 1) { o.material.opacity = 0; return; }
-      o.scale.setScalar(.6 + E.out3(d) * 10); o.material.opacity = (1 - d) ** 1.6 * .8;
+      o.scale.setScalar(.6 + E.out3(d) * 7); o.material.opacity = (1 - d) ** 1.8 * .42;
     });
     let dmin = 99; for (const k of CHOCS) { const d = t - tb(k); if (d >= 0 && d < dmin) dmin = d; }
     etincelles.material.uniforms.tau.value = dmin < 1.3 ? dmin : -1; etincelles.material.uniforms.alpha.value = dmin < 1.3 ? 1 : 0;
