@@ -149,7 +149,7 @@ export function creerInterface() {
     const phi = angle(t);
     const choix = t < tb(7) ? 0 : t < tb(11) ? 1 : -1;
     // intensité de sélection de chaque produit choisi : montée sur le coup, descente douce (aucun changement brutal de lumière ni de taille)
-    const SEL = [[tb(5), tb(6.7), tb(7.1)], [tb(9), tb(11.8), tb(12.5)]];          // [coup, début de la descente, fin de la descente]
+    const SEL = [[tb(5), tb(6.55), tb(7.05)], [tb(9), tb(11.8), tb(12.5)]];          // [coup, début de la descente, fin de la descente]
     const sel = SEL.map(([a, b, c]) => E.out3(p(t, a, a + .3)) * (1 - M.smooth(p(t, b, c))));
     const leveS = SEL.map(([a, b, c]) => E.out4(p(t, a, a + .8)) * (1 - M.smooth(p(t, b, c))));
     const focus = M.smooth(p(t, tb(5), tb(5) + .3)) * (1 - M.smooth(p(t, tb(11.8), tb(12.6))));   // les autres produits s'assombrissent pendant les choix
