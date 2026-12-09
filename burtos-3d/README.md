@@ -1,4 +1,4 @@
-# BURTOS 3D — publicité motion design (33,6 s, 4K)
+# BURTOS 3D — publicité motion design (33,6 s, 4K 16:9)
 
 Film 3D temps réel (three.js) rendu image par image en 4K, calé sur le tempo de **BRODYAGA FUNK**
 (129,2 BPM, drop à 10,40 s dans la vidéo).
@@ -23,11 +23,11 @@ Les photos des produits détourées sont dans `assets/produits/` (PNG transparen
 npm install                                   # three.js
 node outils/apercu.js h 12.5 20 x0.5          # images d'aperçu (h ou v ; x0.5 = 960x540, x2 = 4K)
 python3 outils/audio.py                       # musique + bruitages -> rendus/audio/
-node outils/rendu.js h                        # rendu 4K 16:9 image par image (v = 9:16), reprend où il s'est arrêté
-./outils/encoder.sh h                         # encode images + audio -> rendus/BURTOS-3D-16x9-4K.mp4
+node outils/rendu.js h                        # rendu 4K 16:9 image par image (reprend où il s'est arrêté)
+./outils/livrables.sh h                       # vidéos finales : 4K et 1080p, avec et sans musique -> rendus/
 ```
-Aperçu en direct dans un navigateur : servir le dossier (ex. `npx http-server`) et ouvrir `index.html?play=1`
-(`&format=v` pour le vertical).
+Aperçu en direct dans un navigateur : servir le dossier (ex. `npx http-server`) et ouvrir `index.html?play=1`.
+Le format livré est le 16:9 ; le code sait aussi composer un 9:16 (`format=v`), non utilisé.
 
 Préparation des données (déjà faite, résultats dans `assets/`) :
 `outils/telecharger_ign.py` (IGN), `outils/preparer_geo.py` (ville 3D, carte, lumières de nuit),
