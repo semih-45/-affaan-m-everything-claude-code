@@ -1,4 +1,4 @@
-# BURTOS 3D — publicité motion design (33,6 s, 4K 16:9)
+# BURTOS 3D — publicité motion design (33,6 s, 4K, vertical 9:16 et 16:9)
 
 Film 3D temps réel (three.js) rendu image par image en 4K, calé sur le tempo de **BRODYAGA FUNK**
 (129,2 BPM, drop à 10,40 s dans la vidéo).
@@ -27,17 +27,20 @@ node outils/rendu.js h                        # rendu 4K 16:9 image par image (r
 ./outils/livrables.sh h                       # vidéos finales : 4K et 1080p, avec et sans musique -> rendus/
 ```
 Aperçu en direct dans un navigateur : servir le dossier (ex. `npx http-server`) et ouvrir `index.html?play=1`.
-Le format livré est le 16:9 ; le code sait aussi composer un 9:16 (`format=v`), non utilisé.
+Formats livrés : vertical 9:16 (`node outils/rendu.js v` puis `./outils/livrables.sh v`) et 16:9 (`h`).
 
 Préparation des données (déjà faite, résultats dans `assets/`) :
 `outils/telecharger_ign.py` (IGN), `outils/preparer_geo.py` (ville 3D, carte, lumières de nuit),
 `outils/detourer.py` + `outils/nettoyer_tacos.py` (détourage des produits).
 
-## Musique
-- `rendus/audio/burtos-3d-mix.wav` : musique originale (générée par `outils/audio.py`, sans échantillon tiers) + bruitages.
-- `rendus/audio/burtos-3d-bruitages.wav` : bruitages seuls. Pour utiliser **BRODYAGA FUNK** à la place, l'ajouter dans
-  l'application (TikTok, Instagram, Snapchat, CapCut) en **démarrant le morceau à 0:09,6** : son drop tombe alors
-  exactement sur l'explosion (10,40 s), et les changements de scène tombent sur les temps forts.
+## Son
+- **Voix off** : l'enregistrement fourni (`assets/voix-off/voix-off.mp3`) est découpé en 6 morceaux calés sur les scènes
+  (tableau `VOIX` en haut de `outils/audio.py` : début, fin dans l'enregistrement, position dans la vidéo).
+  La musique et les bruitages baissent automatiquement quand la voix parle.
+- `rendus/audio/burtos-3d-mix.wav` : voix off + musique originale (générée par `outils/audio.py`, sans échantillon tiers) + bruitages.
+- `rendus/audio/burtos-3d-bruitages.wav` : voix off + bruitages, **sans musique**. Pour utiliser **BRODYAGA FUNK**, l'ajouter
+  dans l'application (TikTok, Instagram, Snapchat, CapCut) en **démarrant le morceau à 0:09,6** et en baissant son volume
+  pour laisser passer la voix : son drop tombe alors exactement sur l'explosion (10,40 s).
   Ce morceau n'est pas libre de droits : il n'est pas inclus dans les fichiers.
 
 ## Crédits

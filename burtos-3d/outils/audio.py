@@ -3,7 +3,7 @@ bruitages synchronisés sur l'image, mixage.
 
 Usage : python3 outils/audio.py
   -> rendus/audio/burtos-3d-mix.wav          musique originale + bruitages
-  -> rendus/audio/burtos-3d-bruitages.wav    bruitages seuls (pour ajouter BRODYAGA FUNK dans l'application,
+  -> rendus/audio/burtos-3d-bruitages.wav    voix off + bruitages, sans musique (pour ajouter BRODYAGA FUNK dans l'application,
                                               en démarrant le morceau à 0:09.56 : son drop tombe alors à 10,40 s)
   -> rendus/audio/burtos-3d-musique.wav      musique seule
 Toute la musique est synthétisée par ce script (aucun échantillon tiers)."""
@@ -302,6 +302,33 @@ def bruitages():
     put(s, tb(48), scintille(1.4), .6)
     return reverb(s, ri(1.8, 8000), .22)
 
+# ---------------- VOIX OFF ----------------
+# Enregistrement fourni : assets/voix-off/voix-off.mp3. Chaque morceau : (début, fin dans l'enregistrement, position dans la vidéo)
+VOIX = [
+    (0.00, 5.10, 0.30),     # « La nuit tombe sur Orléans, mais chez Burtos, la gourmandise ne dort jamais. »    -> espace
+    (5.38, 8.54, 7.15),     # « Tacos généreux et burgers gourmands, »                                          -> la tour (avant le drop)
+    (8.74, 12.38, 12.40),   # « il y a de quoi satisfaire toutes les envies, même au milieu de la nuit. »        -> interface
+    (12.86, 17.46, 16.30),  # « Une petite faim, quelques messages suffisent, notre équipe s'occupe du reste. »  -> téléphone
+    (18.84, 26.62, 21.00),  # « Livraison également disponible sur Orléans et ses agglomérations, jusqu'à 30 km,
+                            #   un minimum de commande selon la distance. »                                     -> carte
+    (26.86, 31.50, 28.95),  # « Burtos, disponible de 20h jusqu'à 5h tous les soirs. »                          -> final
+]
+def voix():
+    import subprocess
+    src = os.path.join(R, 'assets/voix-off/voix-off.mp3')
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    a = np.frombuffer(raw, np.float32).astype(np.float64)
+    a = filt(a, 'high', 90)
+    v = np.zeros(N)
+    for a0, a1, pos in VOIX:
+        seg = fade(a[int(a0 * SR):int(a1 * SR)], .015, .04)
+        i = int(pos * SR); v[i:i + len(seg)] += seg[:N - i]
+    # compression douce + présence
+    e = np.sqrt(signal.sosfilt(signal.butter(1, 15, 'low', fs=SR, output='sos'), v ** 2) + 1e-9); seuil = .06
+    v *= np.where(e > seuil, (seuil / e) ** .4, 1)
+    v += filt(v, 'band', [2500, 6500]) * .3
+    return v / (np.abs(v).max() + 1e-9)
+
 def ecrire(chemin, x):
     os.makedirs(os.path.dirname(chemin), exist_ok=True)
     x = np.clip(x, -1, 1)
@@ -314,12 +341,19 @@ def maitriser(x, cible=.89):
 
 if __name__ == '__main__':
     n = int(round(DUREE * SR))
-    m = musique(); s = bruitages()
+    m = musique(); s = bruitages(); v = voix()
     m = m / np.abs(m).max(); s = s / np.abs(s).max()
-    mix = maitriser(m * .78 + s * .62)
-    seuls = maitriser(s * .9, .8)
+    # la musique et les bruitages baissent quand la voix parle
+    env = np.sqrt(signal.sosfilt(signal.butter(1, 6, 'low', fs=SR, output='sos'), v ** 2))
+    env = np.roll(env, -int(.06 * SR)); parle = np.clip(env / .05, 0, 1)
+    parle = signal.sosfilt(signal.butter(1, 3, 'low', fs=SR, output='sos'), parle)
+    gm = 1 - .62 * parle; gs = 1 - .45 * parle
+    V2 = np.stack([v, v], 1)
+    mix = maitriser(m * .78 * gm[:, None] + s * .62 * gs[:, None] + V2 * .95)
+    sans_musique = maitriser(s * .62 * gs[:, None] + V2 * .95, .85)
     out = os.path.join(R, 'rendus/audio')
     ecrire(os.path.join(out, 'burtos-3d-mix.wav'), mix[:n])
-    ecrire(os.path.join(out, 'burtos-3d-bruitages.wav'), seuls[:n])
+    ecrire(os.path.join(out, 'burtos-3d-bruitages.wav'), sans_musique[:n])     # voix + bruitages (sans musique)
     ecrire(os.path.join(out, 'burtos-3d-musique.wav'), maitriser(m, .85)[:n])
+    ecrire(os.path.join(out, 'burtos-3d-voix.wav'), (V2 * .9)[:n])
     print('audio ok', round(n / SR, 3), 's')
