@@ -399,13 +399,21 @@ if __name__ == '__main__':
     ecrire(os.path.join(out, 'burtos-3d-musique.wav'), maitriser(m, .85)[:n])
     ecrire(os.path.join(out, 'burtos-3d-voix.wav'), (V2 * .9)[:n])
     if bro is not None:
-        # niveaux : la voix doit dominer d'environ 9 dB la musique quand elle parle
-        vparle = V2[parle > .5]; bparle = bro[parle > .5]
-        lv, lb = lufs_approx(vparle), lufs_approx(bparle)
-        gb = 10 ** ((lv - 9 - lb) / 20) / (1 - .55)          # gain du morceau hors voix
-        print(f'sonie : voix {lv:.1f}, morceau {lb:.1f} LUFS -> gain morceau {20 * np.log10(gb):+.1f} dB')
-        gmb = 1 - .55 * parle                                     # le morceau baisse de ~7 dB sous la voix
-        mb = bro * gb * gmb[:, None] + s * .30 * gs[:, None] + V2 * .95
+        # Mixage « musique de fond » : le morceau reste bien présent (pas de bruitages ajoutés).
+        # - avant le drop, l'intro du morceau est naturellement très douce : on la remonte de 6 dB, sans la baisser sous la voix ;
+        # - après le drop, le morceau baisse seulement de 2,5 dB quand la voix parle ;
+        # - et l'on creuse 6 dB dans la bande de la voix (0,9 - 4 kHz) pendant qu'elle parle : la voix passe, la basse et la batterie restent.
+        lv, lb = lufs_approx(V2[parle > .5]), lufs_approx(bro[tb(1) * SR < np.arange(N)])
+        gb = 10 ** ((lv - 1.5 - lb) / 20)                         # après le drop : le morceau à ~1,5 dB sous la voix
+        print(f'sonie : voix {lv:.1f}, morceau après le drop {lb:.1f} LUFS -> gain morceau {20 * np.log10(gb):+.1f} dB')
+        tt = np.arange(N) / SR
+        intro = np.clip((D - .05 - tt) / .15, 0, 1)               # 1 avant le drop, 0 après (transition de 0,15 s juste avant le drop)
+        g_intro = 10 ** (6 / 20) * intro + (1 - intro)
+        bande = np.stack([signal.sosfiltfilt(signal.butter(3, [900, 4000], 'band', fs=SR, output='sos'), bro[:, c]) for c in range(2)], 1)
+        reste = bro - bande
+        g_plein = 1 - (1 - 10 ** (-2.5 / 20)) * parle * (1 - intro)
+        g_bande = 1 - (1 - 10 ** (-6 / 20)) * parle
+        mb = (reste * g_plein[:, None] + bande * (g_plein * g_bande)[:, None]) * (gb * g_intro)[:, None] + V2 * .95
         mb = maitriser(mb, .89)
         ecrire(os.path.join(out, 'burtos-3d-mix-brodyaga.wav'), mb[:n])
         print('mix BRODYAGA FUNK : sonie', round(lufs_approx(mb[:n]), 1), 'LUFS')

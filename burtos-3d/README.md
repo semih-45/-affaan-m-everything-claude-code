@@ -24,7 +24,7 @@ npm install                                   # three.js
 node outils/apercu.js h 12.5 20 x0.5          # images d'aperçu (h ou v ; x0.5 = 960x540, x2 = 4K)
 python3 outils/audio.py                       # musique + bruitages -> rendus/audio/
 node outils/rendu.js v                        # rendu 4K vertical image par image (h = 16:9 ; reprend où il s'est arrêté)
-./outils/livrables.sh v                       # vidéos finales : 4K et 1080p (BRODYAGA FUNK + version musique libre) -> rendus/
+./outils/livrables.sh v                       # vidéos finales 4K et 1080p (BRODYAGA FUNK + voix off) -> rendus/
 ```
 Aperçu en direct dans un navigateur : servir le dossier (ex. `npx http-server`) et ouvrir `index.html?play=1`.
 Formats livrés : vertical 9:16 (`node outils/rendu.js v` puis `./outils/livrables.sh v`) et 16:9 (`h`).
@@ -34,15 +34,15 @@ Préparation des données (déjà faite, résultats dans `assets/`) :
 `outils/detourer.py` + `outils/nettoyer_tacos.py` (détourage des produits).
 
 ## Son
-- **Musique** : BRODYAGA FUNK (Eternxlkz), fichier fourni par le client, lu dans `donnees/musique/brodyaga-funk.mp3`
-  (non versionné). Extrait à partir de 9,568 s : le drop du morceau (19,968 s) tombe sur l'explosion (10,40 s).
-  Fin : le filtre se referme sur les deux derniers temps. Les droits d'utilisation sont à la charge du client.
-- **Voix off** : l'enregistrement fourni (`assets/voix-off/voix-off.mp3`) est découpé en 6 morceaux calés sur les scènes
+- **Musique** : BRODYAGA FUNK (Eternxlkz), fichier fourni par le client pour un usage personnel, lu dans
+  `donnees/musique/brodyaga-funk.mp3` (non versionné). Extrait à partir de 9,568 s : le drop du morceau (19,968 s)
+  tombe sur l'explosion (10,40 s). Fin : le filtre se referme sur les deux derniers temps.
+- **Voix off** : l'enregistrement fourni (`assets/voix-off/voix-off.mp3`), découpé en 6 morceaux calés sur les scènes
   (tableau `VOIX` en haut de `outils/audio.py` : début, fin dans l'enregistrement, position dans la vidéo).
-  La musique baisse d'environ 7 dB quand la voix parle.
-- Fichiers (`rendus/audio/`) : `burtos-3d-mix-brodyaga.wav` (version principale), `burtos-3d-mix.wav`
-  (même mixage avec une musique originale synthétisée par `outils/audio.py`, libre de droits), `burtos-3d-bruitages.wav`
-  (voix + bruitages sans musique).
+- **Mixage** (`rendus/audio/burtos-3d-mix-brodyaga.wav`) : uniquement la musique et la voix, sans bruitage ajouté.
+  Après le drop, la musique est au niveau de la voix ; elle ne baisse que de 2,5 dB quand la voix parle, et l'on creuse
+  6 dB dans la bande de la voix (0,9 - 4 kHz) pour qu'elle reste compréhensible. L'intro du morceau, très douce, est remontée de 6 dB.
+- `outils/audio.py` sait aussi produire une musique originale et des bruitages (`burtos-3d-mix.wav`), non utilisés dans la version finale.
 
 ## Effets synchronisés sur la musique (`config/contenu.js`)
 - `accents` : sur chaque coup fort du morceau, coup de zoom, secousse, aberration chromatique et éclat de lumière.
