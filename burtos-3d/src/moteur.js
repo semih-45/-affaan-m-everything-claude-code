@@ -198,10 +198,20 @@ export const ajouter = s => scenes.push(s);
 let derniere = null;
 // ---------- vitesse variable (ralentis rythmiques) ----------
 export function remap(t) {
-  for (const [k0, k1, a] of CFG.ralentis || []) {
+  for (const [k0, k1, a, type] of CFG.ralentis || []) {
     if (t < tb(k0) || t >= tb(k1)) continue;
     const k = Math.floor((t - D) / B + 1e-9), u = (t - tb(k)) / B;
-    return tb(k) + B * (a * u + (1 - a) * u * u * u);
+    if (type !== 'doux') return tb(k) + B * (a * u + (1 - a) * u * u * u);
+    // « doux » : vitesse continue 1 - A·cos(2πu) (ralenti sur chaque temps, accélération entre deux temps),
+    // avec une entrée (premier temps) et une sortie (dernier temps) progressives : jamais de saut de vitesse
+    const A = 1 - a, w = 2 * Math.PI, sn = Math.sin(w * u), cs = Math.cos(w * u);
+    const premier = k === k0, dernier = k === k1 - 1;
+    let s;
+    if (premier && dernier) s = u;
+    else if (premier) s = u - A * (u * sn / w + (cs - 1) / (w * w));
+    else if (dernier) s = u - A * (sn / w - u * sn / w - (cs - 1) / (w * w));
+    else s = u - A * sn / w;
+    return tb(k) + B * s;
   }
   return t;
 }
@@ -212,13 +222,14 @@ function effetsMusique(t) {
   let meilleur = 0;
   (CFG.accents || []).forEach(([k, f0], i) => {
     const d = t - tb(k); if (d < 0 || d > 1.2) return;
-    const att = (CFG.attenuation || []).find(([a, b]) => k >= a && k < b), f = f0 * (att ? att[2] : 1);
+    const att = (CFG.attenuation || []).find(([a, b]) => k >= a && k < b);
+    const f = f0 * (att ? att[2] : 1), fc = f0 * (att ? (att[3] ?? att[2]) : 1);   // f : mouvements (zoom, rotation, secousse) ; fc : couleur et lumière
     const e = Math.exp(-11 * d);
     r.punch += .13 * f * e;                                                   // coup de zoom
     r.rot += (i % 2 ? 1 : -1) * .04 * f * Math.exp(-8 * d) * Math.cos(d * 17);   // coup de rotation (± 2,3°) qui revient en oscillant
-    if (f >= .7) { const a = hash(k) * 6.283, amp = 30 * f * Math.exp(-10 * d); r.sx += Math.cos(a + d * 42) * amp; r.sy += Math.sin(a * 1.7 + d * 35) * amp; }
-    r.ca += .016 * f * Math.exp(-12 * d); r.expo += .14 * f * Math.exp(-16 * d); r.flou += .07 * f * Math.exp(-16 * d);   // (pas d'éclat additif : il délave les noirs)
-    const lk = f >= .85 ? f * Math.exp(-7 * d) : 0; if (lk > meilleur) { meilleur = lk; r.leak = .25 * lk; r.lx = i % 2 ? .02 : .98; r.ly = .04 + hash(k + 7.7) * .3; }   // lueur dans un coin, alternée
+    if (f0 >= .7) { const a = hash(k) * 6.283, amp = 30 * f * Math.exp(-10 * d); r.sx += Math.cos(a + d * 42) * amp; r.sy += Math.sin(a * 1.7 + d * 35) * amp; }
+    r.ca += .016 * fc * Math.exp(-12 * d); r.expo += .14 * fc * Math.exp(-16 * d); r.flou += .07 * f * Math.exp(-16 * d);   // (pas d'éclat additif : il délave les noirs)
+    const lk = f0 >= .85 ? fc * Math.exp(-7 * d) : 0; if (lk > meilleur) { meilleur = lk; r.leak = .25 * lk; r.lx = i % 2 ? .02 : .98; r.ly = .04 + hash(k + 7.7) * .3; }   // lueur dans un coin, alternée
   });
   const P = CFG.pulsations;
   if (P) {

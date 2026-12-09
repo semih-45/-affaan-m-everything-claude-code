@@ -128,7 +128,7 @@ export function creerInterface() {
 
   // angle du carrousel : tourne vite puis se pose sur le 1er choix, puis sur le 2e
   function angle(t) {
-    const a1 = -iSel[0] * PAS, a2 = -iSel[1] * PAS - Math.PI * 2;
+    const a1 = -iSel[0] * PAS, a2 = -iSel[1] * PAS;                     // du tacos au burger : le menu tourne d'un seul cran, sans tour complet
     if (t < tb(5)) return mix(a1 + Math.PI * 2.4, a1, E.out4(p(t, T0, tb(5))));
     if (t < tb(7)) return a1;
     if (t < tb(9)) return mix(a1, a2, E.io3(p(t, tb(7), tb(9))));
@@ -140,7 +140,8 @@ export function creerInterface() {
   function update(t) {
     U.temps.value = t;
     // caméra : légère orbite, poussées sur les temps forts
-    const pousse = M.impulsion(t, tb(5), 3) + M.impulsion(t, tb(9), 3);
+    const doux = t0 => t < t0 ? 0 : (1 - Math.exp(-14 * (t - t0))) * Math.exp(-2.5 * (t - t0));   // poussée de caméra progressive (plus de saut)
+    const pousse = doux(tb(5)) + doux(tb(9));
     const recul = E.io3(p(t, tb(12), tb(14)));
     const ang = Math.sin(t * .35) * .08 + mix(-.06, .06, p(t, T0, T1));
     const dist = F(13.6, 17.5) - pousse * .6 + recul * F(1.6, 2.4) + (1 - E.out3(p(t, T0, T0 + .9))) * 6;
@@ -214,7 +215,7 @@ export function creerInterface() {
     if (ou > 0 && ou < 1) { const r = ui.cmd.getBoundingClientRect(); M.css(ui.onde, { left: r.left - ou * 80 + 'px', top: r.top - ou * 80 + 'px', width: r.width + ou * 160 + 'px', height: r.height + ou * 160 + 'px', opacity: 1 - ou }); }
     else ui.onde.style.opacity = 0;
     const entree = 1 - p(t, T0, T0 + .35);
-    return { bloom: .32 + .3 * pousse, rayon: .45, seuil: .97, flash: E.in2(entree) * .65 + M.impulsion(t, tb(15), 8) * .3 + E.in3(p(t, tb(15.4), T1)) * .7, flashCol: 0xffc640,
+    return { bloom: .32 + .3 * pousse, rayon: .45, seuil: .97, flash: E.in2(entree) * .65 + doux(tb(15)) * .14 + E.in3(p(t, tb(15.4), T1)) * .7, flashCol: 0xffc640,
       zoom: E.in2(entree) * .4 + E.in3(p(t, tb(15.4), T1)) * .45, ca: .0008 + pousse * .002, vign: .7 };
   }
   const B2 = M.B * 2;

@@ -20,8 +20,8 @@ window.BURTOS3D = {
   pulsations: { debut: 1, fin: 51, sauf: [[28.6, 31.4]], force: .14 },   // petite pulsation sur chaque temps (sauf pendant la coupure)
   // ralentis rythmiques : [premier temps, dernier temps, vitesse au moment du temps (1 = normal)]
   // l'image ralentit juste après chaque temps puis accélère pour retomber pile sur le suivant
-  ralentis: [[4, 6, .3], [9, 16, .3], [16, 28, .45], [40, 52, .35]],   // pas de ralenti par temps entre le panier du tacos et le choix du burger (temps 6 à 9)
-  attenuation: [[4, 28, .55]],     // effets des accents adoucis sur le menu et le téléphone (textes lisibles, pas d'effet de « bug »)
+  ralentis: [[4, 6, .4, 'doux'], [9, 16, .45, 'doux'], [16, 28, .5, 'doux'], [40, 52, .35]],   // 'doux' : vitesse continue, sans à-coup
+  attenuation: [[4, 28, 0, .5]],   // menu et téléphone : pas de coup de zoom / rotation / secousse (aucun effet de coupure), lumière adoucie
   // coupes de cadrage sur les temps : [premier temps, dernier temps, [[échelle, décalage x, décalage y] (en fraction de l'image), ...]]
   coupes: [[1, 4, [[1.28, .08, .05], [1, 0, 0], [1.18, -.06, -.04]]]],   // pendant le bullet time (pas sur les écrans avec du texte)
 
