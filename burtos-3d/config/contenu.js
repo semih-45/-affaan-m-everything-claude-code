@@ -15,12 +15,14 @@ window.BURTOS3D = {
 
   // ---- Effets calés sur la musique (positions en temps musicaux, 0 = drop) ----
   // accents du morceau : [temps, force] -> coup de zoom, secousse, aberration chromatique, éclat
-  accents: [[-0.5, .7], [0, 1], [0.5, .5], [1, .9], [5, .8], [8.5, .5], [9, .8], [13, .8], [17, .8], [21, .8], [24.5, .5], [25, .8],
-            [31.5, 1], [32, .8], [32.5, .7], [33, .8], [37, .8], [40.5, .5], [41, .9], [45, .8], [48.5, .5], [49, .8]],
+  accents: [[-19.94, .6], [-8.4, .5], [-0.5, .7], [0, 1], [0.5, .5], [1, .9], [5, .85], [8.5, .5], [9, .85], [13, .85], [17, .85], [21, .85], [24.5, .5], [25, .85],
+            [31.5, 1], [32, .85], [32.5, .8], [33, .85], [37, .85], [40.5, .5], [41, 1], [45, .85], [48.5, .5], [49, .85]],
   pulsations: { debut: 1, fin: 51, sauf: [[28.6, 31.4]], force: .14 },   // petite pulsation sur chaque temps (sauf pendant la coupure)
   // ralentis rythmiques : [premier temps, dernier temps, vitesse au moment du temps (1 = normal)]
   // l'image ralentit juste après chaque temps puis accélère pour retomber pile sur le suivant
-  ralentis: [[4, 16, .45], [16, 28, .55], [40, 48, .5]],
+  ralentis: [[4, 16, .3], [16, 28, .45], [40, 52, .35]],
+  // coupes de cadrage sur les temps : [premier temps, dernier temps, [[échelle, décalage x, décalage y] (en fraction de l'image), ...]]
+  coupes: [[1, 4, [[1.28, .08, .05], [1, 0, 0], [1.18, -.06, -.04]]]],   // pendant le bullet time (pas sur les écrans avec du texte)
 
   marque: {
     logo: 'assets/logo/logo-disque.png',

@@ -169,7 +169,7 @@ export function creerCarte() {
     // textes
     M.lettresMontent(ui.t1, t, T0 + .25, .4, .02); M.lettresMontent(ui.t2, t, T0 + .45, .4, .018);
     ui.titre.style.opacity = 1 - p(t, tb(31.2), tb(31.5));
-    M.motsClaquent(ui.km, t, tb(31.5) - .05, M.B / 2, .26); ui.km.style.opacity = 1 - envol;     // un mot par coup : 31,5 / 32 / 32,5
+    M.motsClaquent(ui.km, t, tb(31.5) - .04, M.B / 2, .22, 3.2); ui.km.style.opacity = 1 - envol;     // un mot par coup : 31,5 / 32 / 32,5
     ui.km.style.transform = `scale(${1 + p(t, tb(31.5), T1) * .05})`;
     const mk = E.out4(p(t, tb(35), tb(35.7))); M.css(ui.min, { opacity: mk * (1 - envol), transform: `translateX(-50%) translateY(${(1 - mk) * 40}px)` });
     ui.src.style.opacity = p(t, T0 + .5, T0 + 1) * (1 - envol);

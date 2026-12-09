@@ -83,11 +83,12 @@ export function lettresMontent(el, t, t0, duree = .5, ecart = .022, amp = 1) {
     l.style.transform = `translate3d(0,${(1 - e) * 0.55 * amp}em,0) rotateX(${(1 - e) * -70}deg)`;
   });
 }
-export function motsClaquent(el, t, t0, ecart = .07, duree = .32) {
+export function motsClaquent(el, t, t0, ecart = .07, duree = .32, depart = 1.8) {
   el.mots.forEach((m, i) => {
     const k = p(t, t0 + i * ecart, t0 + i * ecart + duree), e = E.back(k);
     m.style.opacity = clamp(k * 3);
-    m.style.transform = `translate3d(0,${(1 - e) * 40}px,0) scale(${mix(1.8, 1, E.out3(k))})`;
+    m.style.transform = `translate3d(0,${(1 - e) * 40}px,0) scale(${mix(depart, 1, E.out3(k))})`;
+    m.style.filter = k > 0 && k < 1 ? `blur(${(1 - E.out3(k)) * 10}px)` : '';
   });
 }
 export function disparait(el, t, t0, duree = .35) {
@@ -126,10 +127,11 @@ const FINAL = {
     tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, zoom: { value: 0 }, zoomC: { value: new THREE.Vector2(.5, .5) },
     ca: { value: 0.0006 }, flash: { value: 0 }, flashCol: { value: new THREE.Color(1, 1, 1) }, expo: { value: 1 }, sat: { value: 1.05 },
     vign: { value: .55 }, grain: { value: .035 }, graine: { value: 0 }, noir: { value: 0 }, teinte: { value: new THREE.Vector3(1, 1, 1) }, contraste: { value: 1.04 },
+    leak: { value: 0 }, leakPos: { value: new THREE.Vector2(.5, .5) },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 res, zoomC; uniform float zoom, ca, flash, expo, sat, vign, grain, graine, noir, contraste; uniform vec3 flashCol, teinte;
+    uniform sampler2D tDiffuse; uniform vec2 res, zoomC, leakPos; uniform float zoom, ca, flash, expo, sat, vign, grain, graine, noir, contraste, leak; uniform vec3 flashCol, teinte;
     varying vec2 vUv;
     vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
     vec3 srgb(vec3 c){ return mix(c*12.92, 1.055*pow(c, vec3(1./2.4)) - .055, step(.0031308, c)); }
@@ -153,6 +155,7 @@ const FINAL = {
       #endif
       col *= expo * teinte;
       col += flashCol * flash;
+      vec2 lq = (uv - leakPos) * vec2(res.x/res.y, 1.); col += vec3(1., .5, .1) * leak * exp(-dot(lq, lq) * 12.);   // lueur chaude sur les coups
       col = aces(col);
       float l = dot(col, vec3(.2126, .7152, .0722)); col = mix(vec3(l), col, sat);
       col = (col - .5) * contraste + .5;
@@ -205,20 +208,31 @@ export function remap(t) {
 // ---------- effets sur les accents de la musique ----------
 const hash = x => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 function effetsMusique(t) {
-  let punch = 0, ca = 0, expo = 0, sx = 0, sy = 0, flou = 0;
-  for (const [k, f] of CFG.accents || []) {
-    const d = t - tb(k); if (d < -.02 || d > 1.2) continue;
-    const e = d < 0 ? 0 : Math.exp(-8 * d), e2 = d < 0 ? 0 : Math.exp(-14 * d);
-    punch += .05 * f * e; ca += .006 * f * e2; expo += .28 * f * e2; flou += .12 * f * e2;
-    if (f >= .7 && d >= 0) { const a = hash(k) * 6.283, amp = 16 * f * Math.exp(-9 * d); sx += Math.cos(a + d * 40) * amp; sy += Math.sin(a * 1.7 + d * 33) * amp; }
-  }
+  const r = { punch: 0, rot: 0, sx: 0, sy: 0, ca: 0, expo: 0, flou: 0, flash: 0, leak: 0, lx: .5, ly: .3 };
+  let meilleur = 0;
+  (CFG.accents || []).forEach(([k, f], i) => {
+    const d = t - tb(k); if (d < 0 || d > 1.2) return;
+    const e = Math.exp(-11 * d);
+    r.punch += .13 * f * e;                                                   // coup de zoom
+    r.rot += (i % 2 ? 1 : -1) * .04 * f * Math.exp(-8 * d) * Math.cos(d * 17);   // coup de rotation (± 2,3°) qui revient en oscillant
+    if (f >= .7) { const a = hash(k) * 6.283, amp = 30 * f * Math.exp(-10 * d); r.sx += Math.cos(a + d * 42) * amp; r.sy += Math.sin(a * 1.7 + d * 35) * amp; }
+    r.ca += .016 * f * Math.exp(-12 * d); r.expo += .14 * f * Math.exp(-16 * d); r.flou += .07 * f * Math.exp(-16 * d);   // (pas d'éclat additif : il délave les noirs)
+    const lk = f >= .85 ? f * Math.exp(-7 * d) : 0; if (lk > meilleur) { meilleur = lk; r.leak = .25 * lk; r.lx = i % 2 ? .02 : .98; r.ly = .04 + hash(k + 7.7) * .3; }   // lueur dans un coin, alternée
+  });
   const P = CFG.pulsations;
   if (P) {
     const kk = Math.floor((t - D) / B), d = t - tb(kk);
     const exclu = (P.sauf || []).some(([a, b]) => kk >= a && kk <= b);
-    if (kk >= P.debut && kk <= P.fin && !exclu) { const e = Math.exp(-10 * d); punch += .012 * (P.force / .14) * e; expo += .06 * e; }
+    if (kk >= P.debut && kk <= P.fin && !exclu) { const e = Math.exp(-10 * d); r.punch += .02 * (P.force / .14) * e; r.expo += .08 * e; }
   }
-  return { punch, ca, expo, sx, sy, flou };
+  return r;
+}
+// coupes de cadrage sur les temps (« zoom cuts ») : [premier temps, dernier temps, [[échelle, décalage x, décalage y], ...]]
+function cadrage(t) {
+  for (const [k0, k1, liste] of CFG.coupes || []) {
+    if (t >= tb(k0) && t < tb(k1)) { const j = Math.floor((t - tb(k0)) / B + 1e-9); return liste[j % liste.length]; }
+  }
+  return [1, 0, 0];
 }
 
 export function rendre(t) {
@@ -249,11 +263,20 @@ export function rendre(t) {
   u.contraste.value = fx.contraste ?? 1.04;
   if (fx.teinte) u.teinte.value.set(...fx.teinte); else u.teinte.value.set(1, 1, 1);
   // effets synchronisés sur la musique (temps de sortie) + flou de vitesse pendant les accélérations
-  const m = Q.get('sanseffets') ? { punch: 0, ca: 0, expo: 0, sx: 0, sy: 0, flou: 0 } : effetsMusique(tSortie);
-  u.zoom.value += m.flou + Math.max(0, vitesse - 1.25) * .09; u.ca.value += m.ca; u.expo.value *= 1 + m.expo;
+  const m = Q.get('sanseffets') ? { punch: 0, rot: 0, sx: 0, sy: 0, ca: 0, expo: 0, flou: 0, flash: 0, leak: 0, lx: .5, ly: .3 } : effetsMusique(tSortie);
+  u.zoom.value += m.flou + Math.max(0, vitesse - 1.25) * .04; u.ca.value += m.ca; u.expo.value *= 1 + m.expo;
+  if (m.flash > 1e-3) {                                                         // éclat blanc chaud, mélangé à l'éclat de la scène
+    const fs = u.flash.value, cs = u.flashCol.value.clone(), cm = new THREE.Color(1, .9, .68);
+    u.flash.value = fs + m.flash; u.flashCol.value.copy(cs.multiplyScalar(fs).add(cm.multiplyScalar(m.flash)).multiplyScalar(1 / (fs + m.flash)));
+  }
+  u.leak.value = m.leak; u.leakPos.value.set(m.lx, 1 - m.ly);
+  // caméra virtuelle : coup de zoom + rotation + secousse + coupes de cadrage, sans jamais laisser voir de bord noir
+  const [sc, ox, oy] = Q.get('sanseffets') ? [1, 0, 0] : cadrage(tSortie);
+  const tx = m.sx + ox * W, ty = m.sy + oy * H, th = m.rot, c = Math.cos(th), sn = Math.abs(Math.sin(th));
+  const couvre = Math.max((W * c + H * sn + 2 * Math.abs(tx)) / W, (W * sn + H * c + 2 * Math.abs(ty)) / H);
+  const ech = Math.max(sc * (1 + m.punch), couvre);
   const cont = document.getElementById('scene');
-  const ech = 1 + m.punch + (Math.abs(m.sx) + Math.abs(m.sy) > .01 ? .035 : 0);
-  cont.style.transform = (m.punch > 1e-4 || Math.abs(m.sx) > .01) ? `translate(${m.sx.toFixed(2)}px,${m.sy.toFixed(2)}px) scale(${ech.toFixed(4)})` : '';
+  cont.style.transform = (ech > 1.0001 || Math.abs(tx) + Math.abs(ty) > .01 || Math.abs(th) > 1e-5) ? `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) rotate(${th.toFixed(5)}rad) scale(${ech.toFixed(4)})` : '';
   u.graine.value = (tSortie * 30 | 0) * 1.618;
   if (Q.get('chrono')) {
     const gl = renderer.getContext(), px = new Uint8Array(4), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);

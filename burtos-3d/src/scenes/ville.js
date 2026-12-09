@@ -266,9 +266,9 @@ export function creerVille() {
       // orbite au ralenti autour de la tour, puis recul après l'explosion
       const u = t - 8.35;
       const ang = 2.15 + ralentiOrbite(t);
-      const ap = p(t, D, T1), recul = E.out3(p(t, D, D + 1.6));
-      const rad = mix(900, 175, E.out3(p(t, 8.35, 9.8))) + recul * 120 - E.in3(p(t, tb(3), T1)) * 150;
-      const y = mix(520, 70, E.out3(p(t, 8.35, 9.8))) + mix(0, 90, E.io2(p(t, 9.2, D))) + recul * 40 - E.in3(p(t, tb(3), T1)) * 30;
+      const ap = p(t, D, T1), recul = E.out3(p(t, D, D + 1.6)), grue = Math.sin(Math.PI * p(t, D, D + 1.5));
+      const rad = mix(900, 175, E.out3(p(t, 8.35, 9.8))) + recul * 55 - grue * 25 - E.in3(p(t, tb(3), T1)) * 120;
+      const y = mix(520, 70, E.out3(p(t, 8.35, 9.8))) + mix(0, 90, E.io2(p(t, 9.2, D))) + recul * 25 + grue * 45 - E.in3(p(t, tb(3), T1)) * 30;
       cam.position.set(Math.cos(ang) * rad, y, Math.sin(ang) * rad);
       regard.set(0, mix(110, 150, E.io2(p(t, 8.6, D))) + recul * 10, 0);
       cam.up.set(0, 1, 0); cam.lookAt(regard);
@@ -276,10 +276,11 @@ export function creerVille() {
     }
     cam.near = Math.max(1, cam.position.y * .02); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   }
-  function ralentiOrbite(t) { return M.ralenti(t, [[8.35, .55], [9.4, .22], [D - .1, .16], [D + .05, .06], [D + 1.4, .05], [T1, .5]]); }
+  // bullet time : au drop, l'explosion est au ralenti mais la caméra tourne vite autour (≈ 110°), puis ralentit
+  function ralentiOrbite(t) { return M.ralenti(t, [[8.35, .55], [9.4, .22], [D - .1, .14], [D + .08, 1.75], [D + 1.0, 1.5], [D + 1.55, .25], [T1, .55]]); }
 
   let camD = null;
-  const tauExp = t => M.ralenti(t, [[D, 2.6], [D + .1, 1.8], [D + .24, .26], [D + 1.25, .2], [tb(3), .7], [T1, 2.2]]);
+  const tauExp = t => M.ralenti(t, [[D, 2.6], [D + .1, 1.8], [D + .24, .2], [D + 1.2, .14], [tb(3), .7], [T1, 2.2]]);
 
   function update(t) {
     U.temps.value = t;
@@ -305,7 +306,7 @@ export function creerVille() {
         s.position.set(0, d.y + flotte, 0); s.material.rotation = Math.sin(t * .8 + i) * .02; s.material.opacity = allumage;
         s.scale.set(d.w, d.h, 1);
       } else {
-        if (!camD) { const c = camera.clone(); poseCamera(D, c); camD = c.position.clone(); }
+        if (!camD) { const c = camera.clone(); poseCamera(D + 1.3, c); camD = c.position.clone(); }   // le burger file vers l'objectif pendant le bullet time
         let dir, portee = 250;
         if (i === 2) { dir = camD.clone().sub(new THREE.Vector3(0, d.y, 0)); portee = dir.length() * 1.15; dir.normalize(); dir.x += .1; dir.y += .06; dir.normalize(); }
         else { const a = Math.atan2(camD.z, camD.x) + Math.PI * .5 + i * 1.45, up = .08 + (i - 2) * .14; dir = new THREE.Vector3(Math.cos(a), up, Math.sin(a)).normalize(); }

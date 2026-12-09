@@ -10,7 +10,7 @@ const { chromium } = require('playwright'); const path = require('path'); const 
   const pg = await b.newPage({ viewport: v ? { width: 1080, height: 1920 } : { width: 1920, height: 1080 }, deviceScaleFactor: dpr });
   pg.on('console', m => { if (['error', 'warning'].includes(m.type())) console.log('console:', m.text().slice(0, 300)); });
   pg.on('pageerror', e => console.log('ERREUR:', e.message));
-  await pg.goto(`${url}/index.html?format=${fmt}&msaa=${dpr >= 1 ? 4 : 0}`);
+  await pg.goto(`${url}/index.html?format=${fmt}&msaa=${dpr >= 1 ? 4 : 0}${process.env.EXTRA ? "&" + process.env.EXTRA : ""}`);
   await pg.waitForFunction('window.READY===true', null, { timeout: 180000 });
   for (const t of ts) {
     const t0 = Date.now(); await pg.evaluate(t => renderAt(t), parseFloat(t));

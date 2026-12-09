@@ -155,7 +155,31 @@ function creerLogo(T, sc, env) {
   // aura
   const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.haloDoux, color: new THREE.Color(1.0, .62, .12), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .3 }));
   aura.scale.set(3.6, 3.6, 1); aura.position.z = -.2; g.add(aura);
-  return { g, reflet, aura, face };
+  // onde de choc (dans le plan du logo) et éclairs d'énergie (rubans régénérés à chaque image, de façon déterministe)
+  const onde = new THREE.Mesh(new THREE.RingGeometry(1, 1.07, 160), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.3, .38), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  onde.position.z = .1; g.add(onde);
+  const NB = 8, SEG = 16, pos = new Float32Array(NB * (SEG + 1) * 2 * 3), idx = [];
+  for (let b = 0; b < NB; b++) for (let j = 0; j < SEG; j++) { const o = b * (SEG + 1) * 2 + j * 2; idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
+  const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); eg.setIndex(idx);
+  const eclairs = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ color: new THREE.Color(2.3, 1.7, .65), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  eclairs.position.z = .12; eclairs.frustumCulled = false; g.add(eclairs);
+  eclairs.maj = (graine, n) => {
+    const r = M.rng(graine); pos.fill(0);
+    for (let b = 0; b < Math.min(n, NB); b++) {
+      const a0 = r() * 6.283, a1 = a0 + (r() - .5) * .9, r1 = 1.45 + r() * 1.1, pts = [];
+      for (let j = 0; j <= SEG; j++) {
+        const s = j / SEG, rr = mix(1.04, r1, s), aa = mix(a0, a1, s), dev = (r() - .5) * .34 * Math.sin(Math.PI * s);
+        pts.push([Math.cos(aa) * rr - Math.sin(aa) * dev, Math.sin(aa) * rr + Math.cos(aa) * dev]);
+      }
+      for (let j = 0; j <= SEG; j++) {
+        const pa = pts[Math.max(0, j - 1)], pb = pts[Math.min(SEG, j + 1)], dx = pb[0] - pa[0], dy = pb[1] - pa[1], L = Math.hypot(dx, dy) || 1;
+        const w = .032 * (1 - .75 * j / SEG), nx = -dy / L * w, ny = dx / L * w, o = (b * (SEG + 1) * 2 + j * 2) * 3;
+        pos.set([pts[j][0] + nx, pts[j][1] + ny, 0, pts[j][0] - nx, pts[j][1] - ny, 0], o);
+      }
+    }
+    eg.attributes.position.needsUpdate = true;
+  };
+  return { g, reflet, aura, face, onde, eclairs };
 }
 
 function creerSoleil(T, sc) {
@@ -269,12 +293,20 @@ export function creerEspace(mode) {
       const cible = O.clone().addScaledVector(NORD, alt * .35);
       const m = new THREE.Matrix4().lookAt(camera.position, cible, NORD); q1.setFromRotationMatrix(m);
       camera.quaternion.copy(q0).slerp(q1, E.io3(p(u, .05, .8)));
+      // tonneau pendant la chute (jusqu'à ~30°, puis retour) + tremblement qui augmente avec la vitesse
+      camera.rotateZ(Math.sin(Math.PI * E.io2(p(u, .05, .95))) * .52);
+      const tr = .007 * E.in2(u); camera.rotateX(Math.sin(t * 61) * tr); camera.rotateY(Math.cos(t * 53) * tr);
       zoom = E.in2(p(u, .35, 1)) * .55;
       terre.patch.material.uniforms.alpha.value = p(u, .55, .85);
       terre.U.detail.value = p(u, .2, .7);
     } else { terre.patch.material.uniforms.alpha.value = 0; terre.U.detail.value = 0; }
     // logo : surgit de la profondeur, flotte, puis la caméra le traverse
-    const lk = p(t, 1.15, 2.35), le = E.out4(lk);
+    const lk = p(t, 1.09, 1.8), le = E.out4(lk);                 // le logo jaillit sur l'accent de l'intro du morceau (1,19 s)
+    { const d = t - 1.3, o = logo.onde;
+      if (d >= 0 && d < .9) { o.scale.setScalar(1 + E.out3(d / .9) * 4.5); o.material.opacity = (1 - d / .9) ** 1.4; } else o.material.opacity = 0;
+      const im = Math.floor(t * 15), I = d >= 0 && d < .6 ? Math.exp(-3 * d) : 0;
+      if (I > 0) logo.eclairs.maj(im * 131 + 5, 6);
+      logo.eclairs.material.opacity = I * (M.rng(im * 7 + 1)() > .25 ? 1 : .25); }
     if (!LOGO0) { const c = camera.clone(); poseIntro(2.4, c); c.updateMatrixWorld(); LOGO0 = { p: pointEcran(c, 0, F(.42, .45), F(2.25, 2.9)), f: new THREE.Vector3(0, 0, -1).applyQuaternion(c.quaternion) }; }
     logo.g.position.copy(LOGO0.p).addScaledVector(LOGO0.f, (1 - le) * 6);
     logo.g.quaternion.copy(camera.quaternion);
@@ -321,7 +353,15 @@ export function creerEspace(mode) {
     logo.g.quaternion.copy(camera.quaternion); logo.g.rotateY((1 - E.out3(lk)) * 3.4 + Math.sin(u * .8) * .08);
     logo.g.scale.setScalar(lk > 0 ? F(.3, .36) * mix(2.4, 1, E.out3(lk)) : 0); logo.g.visible = lk > 0;
     logo.reflet.material.uniforms.k.value = mix(-.3, 1.3, p(u, tl + .3, tl + 1.2));
-    logo.aura.material.opacity = .25 * clamp(lk * 2) * (1 + .6 * M.impulsion(u, tl, 4));
+    logo.aura.material.opacity = .25 * clamp(lk * 2) * (1 + .2 * M.impulsion(u, tl, 5) + .25 * M.impulsion(u, tb(45) - t0, 5) + .25 * M.impulsion(u, tb(49) - t0, 5));
+    { const d = u - tl, o = logo.onde;                                              // onde de choc du logo
+      if (d >= 0 && d < .9) { o.scale.setScalar(1 + E.out3(d / .9) * 4.5); o.material.opacity = (1 - d / .9) ** 1.4; } else o.material.opacity = 0; }
+    { let n = 0, I = 0; const im = Math.floor(t * 15);                              // éclairs : salve au coup du logo, puis sur les coups 45 et 49
+      const d0 = u - tl; if (d0 >= 0 && d0 < .75) { n = 8; I = Math.exp(-2.6 * d0); }
+      for (const k of [45, 49]) { const d = t - tb(k); if (d >= 0 && d < .3) { n = Math.max(n, 4); I = Math.max(I, Math.exp(-6 * d)); } }
+      const clignote = M.rng(im * 7 + 3)() > .25 ? 1 : .25;
+      if (n) logo.eclairs.maj(im * 131 + 17, n);
+      logo.eclairs.material.opacity = n ? I * clignote : 0; }
     const vis = visibiliteSoleil(camera);
     soleil.coeur.material.opacity = vis; soleil.halo.material.opacity = .4 + .6 * vis; soleil.trait.material.opacity = vis * .9;
     etoiles.m.uniforms.temps.value = t; etoiles.m.uniforms.alpha.value = p(u, .3, 1.2);
@@ -335,7 +375,7 @@ export function creerEspace(mode) {
     contacts.items.forEach((e, i) => { const q = p(u, tb(44.5 + i * .5) - t0, tb(44.5 + i * .5) - t0 + .4); e.style.opacity = clamp(q * 3); e.style.transform = `translateY(${(1 - E.back(q)) * 40}px) scale(${mix(.7, 1, E.back(q))})`; });
     credit.style.opacity = .35 * p(u, 1, 2);
     const nuage = 1 - p(u, 0, .45);
-    return { bloom: .6 + .8 * M.impulsion(u, tl, 5), rayon: .55, seuil: .8, zoom, flash: E.in2(nuage) * 1.4 + M.impulsion(u, tl, 9) * .3, flashCol: u < .5 ? 0x2a3550 : 0xffd27a, ca: .0008 + zoom * .004, vign: .7 };
+    return { bloom: .6 + .3 * M.impulsion(u, tl, 7), rayon: .55, seuil: .8, zoom, flash: E.in2(nuage) * 1.4 + M.impulsion(u, tl, 12) * .15, flashCol: u < .5 ? 0x2a3550 : 0xffd27a, ca: .0008 + zoom * .004, vign: .7 };
   }
   function impulsionDouce(t, t0, d) { return t < t0 ? 0 : Math.exp(-(t - t0) / d * 3) * clamp((t - t0) / .06); }
 

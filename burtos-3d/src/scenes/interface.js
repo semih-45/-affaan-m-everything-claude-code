@@ -13,7 +13,8 @@ export function creerInterface() {
   const items = [], ui = {};
   const iSel = CFG.selection.map(id => CFG.produits.findIndex(q => q.id === id));
   const U = { temps: { value: 0 } };
-  let sol, faisceau, poussiere;
+  let sol, faisceau, poussiere, ondes = [], etincelles;
+  const CHOCS = [5, 9, 13];
 
   async function init() {
     const texs = await Promise.all(CFG.produits.map(q => M.tex(`assets/produits/${q.id}.png`, { aniso: 8 })));
@@ -68,6 +69,21 @@ export function creerInterface() {
         vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; vA=.5+.5*sin(temps*2.+phase*3.); gl_PointSize=(1.5+2.*fract(phase*7.))*dpr*12./max(-mv.z,1.); }`,
       fragmentShader: `varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vec3(1.,.75,.3)*smoothstep(1.,0.,d)*vA*.8,1.); }` }));
     poussiere.frustumCulled = false; scene.add(poussiere);
+    // ondes de choc + étincelles sur les coups de la musique (sélection du tacos, du burger, « commander »)
+    ondes = CHOCS.map(() => {
+      const m = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 128), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.1, .45), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      m.rotation.x = -Math.PI / 2; m.position.set(0, .06, R); scene.add(m); return m;
+    });
+    const ne = 700, re = M.rng(91), dir = new Float32Array(ne * 4);
+    for (let i = 0; i < ne; i++) { const a = re() * 6.283, el = .15 + re() * 1.2, v = 3 + re() ** 1.5 * 9; dir.set([Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el), v], i * 4); }
+    const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ne * 3), 3)); ge.setAttribute('aDir', new THREE.BufferAttribute(dir, 4));
+    etincelles = new THREE.Points(ge, new THREE.ShaderMaterial({ uniforms: { tau: { value: -1 }, alpha: { value: 0 }, dpr: { value: window.devicePixelRatio }, hEcran: { value: M.H } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `attribute vec4 aDir; uniform float tau, dpr, hEcran; varying float vA;
+        void main(){ float t=max(tau,0.); vec3 p=vec3(0.,1.7,${R.toFixed(1)})+aDir.xyz*aDir.w*(1.-exp(-2.2*t))/2.2+vec3(0.,-4.5*t*t,0.);
+          vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; vA=(1.-smoothstep(.25,1.2,t))*step(0.,tau);
+          gl_PointSize=(2.+fract(aDir.w*7.31)*3.)*dpr*(14./max(-mv.z,1.))*(hEcran/1080.); }`,
+      fragmentShader: `varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vec3(2.6,1.7,.45)*vA*smoothstep(1.,.1,d),1.); }` }));
+    etincelles.frustumCulled = false; scene.add(etincelles);
     construireUI();
   }
 
@@ -150,6 +166,13 @@ export function creerInterface() {
       it.halo.material.opacity = (estChoisi ? .35 * leve + ajout * .4 : .06 * front);
       it.anneau.material.color.setRGB(2.2 * (estChoisi ? 1.6 : .6 + front * .4), 1.45 * (estChoisi ? 1.6 : .6 + front * .4), .3);
     });
+    CHOCS.forEach((k, j) => {                                                  // ondes de choc (au ralenti, avec la musique)
+      const d = t - tb(k), o = ondes[j];
+      if (d < 0 || d > 1) { o.material.opacity = 0; return; }
+      o.scale.setScalar(.6 + E.out3(d) * 10); o.material.opacity = (1 - d) ** 1.6;
+    });
+    let dmin = 99; for (const k of CHOCS) { const d = t - tb(k); if (d >= 0 && d < dmin) dmin = d; }
+    etincelles.material.uniforms.tau.value = dmin < 1.3 ? dmin : -1; etincelles.material.uniforms.alpha.value = dmin < 1.3 ? 1 : 0;
     faisceau.material.uniforms.alpha.value = choix >= 0 ? E.out3(p(t, choix ? tb(9) : tb(5), (choix ? tb(9) : tb(5)) + .3)) : 0;
     // HUD
     M.css(ui.tete, { opacity: p(t, T0 + .2, T0 + .6), transform: `translateX(${(1 - E.out4(p(t, T0 + .2, T0 + .7))) * -60}px)` });
