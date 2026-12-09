@@ -210,8 +210,9 @@ const hash = x => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s
 function effetsMusique(t) {
   const r = { punch: 0, rot: 0, sx: 0, sy: 0, ca: 0, expo: 0, flou: 0, flash: 0, leak: 0, lx: .5, ly: .3 };
   let meilleur = 0;
-  (CFG.accents || []).forEach(([k, f], i) => {
+  (CFG.accents || []).forEach(([k, f0], i) => {
     const d = t - tb(k); if (d < 0 || d > 1.2) return;
+    const att = (CFG.attenuation || []).find(([a, b]) => k >= a && k < b), f = f0 * (att ? att[2] : 1);
     const e = Math.exp(-11 * d);
     r.punch += .13 * f * e;                                                   // coup de zoom
     r.rot += (i % 2 ? 1 : -1) * .04 * f * Math.exp(-8 * d) * Math.cos(d * 17);   // coup de rotation (± 2,3°) qui revient en oscillant

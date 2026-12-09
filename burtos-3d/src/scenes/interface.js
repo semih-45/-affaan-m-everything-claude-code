@@ -74,13 +74,13 @@ export function creerInterface() {
       const m = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 128), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.1, .45), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
       m.rotation.x = -Math.PI / 2; m.position.set(0, .06, R); scene.add(m); return m;
     });
-    const ne = 700, re = M.rng(91), dir = new Float32Array(ne * 4);
+    const ne = 420, re = M.rng(91), dir = new Float32Array(ne * 4);
     for (let i = 0; i < ne; i++) { const a = re() * 6.283, el = .15 + re() * 1.2, v = 3 + re() ** 1.5 * 9; dir.set([Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el), v], i * 4); }
     const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(new Float32Array(ne * 3), 3)); ge.setAttribute('aDir', new THREE.BufferAttribute(dir, 4));
     etincelles = new THREE.Points(ge, new THREE.ShaderMaterial({ uniforms: { tau: { value: -1 }, alpha: { value: 0 }, dpr: { value: window.devicePixelRatio }, hEcran: { value: M.H } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec4 aDir; uniform float tau, dpr, hEcran; varying float vA;
-        void main(){ float t=max(tau,0.); vec3 p=vec3(0.,1.7,${R.toFixed(1)})+aDir.xyz*aDir.w*(1.-exp(-2.2*t))/2.2+vec3(0.,-4.5*t*t,0.);
-          vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; vA=(1.-smoothstep(.25,1.2,t))*step(0.,tau);
+        void main(){ float t=max(tau,0.); float r0=.75+fract(aDir.w*3.71)*.8; vec3 p=vec3(0.,1.7,${R.toFixed(1)})+aDir.xyz*(r0+aDir.w*(1.-exp(-2.2*t))/2.2)+vec3(0.,-4.5*t*t,0.);
+          vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; vA=smoothstep(0.,.08,t)*(1.-smoothstep(.25,1.2,t))*step(0.,tau)*.75;
           gl_PointSize=(2.+fract(aDir.w*7.31)*3.)*dpr*(14./max(-mv.z,1.))*(hEcran/1080.); }`,
       fragmentShader: `varying float vA; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vec3(2.6,1.7,.45)*vA*smoothstep(1.,.1,d),1.); }` }));
     etincelles.frustumCulled = false; scene.add(etincelles);
@@ -148,32 +148,36 @@ export function creerInterface() {
     camera.lookAt(0, F(1.55, 1.2) + recul * .2, R - 3.2); camera.updateMatrixWorld();
     const phi = angle(t);
     const choix = t < tb(7) ? 0 : t < tb(11) ? 1 : -1;
+    // intensité de sélection de chaque produit choisi : montée sur le coup, descente douce (aucun changement brutal de lumière ni de taille)
+    const SEL = [[tb(5), tb(6.7), tb(7.1)], [tb(9), tb(11.8), tb(12.5)]];          // [coup, début de la descente, fin de la descente]
+    const sel = SEL.map(([a, b, c]) => E.out3(p(t, a, a + .3)) * (1 - M.smooth(p(t, b, c))));
+    const leveS = SEL.map(([a, b, c]) => E.out4(p(t, a, a + .8)) * (1 - M.smooth(p(t, b, c))));
+    const focus = M.smooth(p(t, tb(5), tb(5) + .3)) * (1 - M.smooth(p(t, tb(11.8), tb(12.6))));   // les autres produits s'assombrissent pendant les choix
     items.forEach((it, i) => {
       const a = i * PAS + phi, x = Math.sin(a) * R, z = Math.cos(a) * R;
       const front = clamp(1 - Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / (PAS * .8));
       const atterrit = E.out3(p(t, T0 + i * .03, T0 + .55 + i * .03));
       it.g.position.set(x, (1 - atterrit) * 6, z);
       it.g.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z);
-      const estChoisi = choix >= 0 && i === iSel[choix];
-      const leve = estChoisi ? E.out4(p(t, choix ? tb(9) : tb(5), (choix ? tb(9) : tb(5)) + .8)) : 0;   // montée au ralenti après le coup
-      const ajout = estChoisi ? M.impulsion(t, choix ? tb(10) : tb(6), 5) : 0;
-      const s = 1 + leve * .18 + ajout * .12 + Math.sin(t * 1.4 + i) * .01;
-      it.plan.scale.setScalar(s); it.refl.scale.setScalar(s); it.plan.position.y = (.38 + it.hgt / 2) * s + leve * .25 + Math.sin(t * 1.2 + i * 1.7) * .06;
+      const j = iSel.indexOf(i), si = j >= 0 ? sel[j] : 0, lv = j >= 0 ? leveS[j] : 0;
+      const ajout = j >= 0 ? M.impulsion(t, j ? tb(10) : tb(6), 5) : 0;
+      const s = 1 + lv * .18 + ajout * .12 + Math.sin(t * 1.4 + i) * .01;
+      it.plan.scale.setScalar(s); it.refl.scale.setScalar(s); it.plan.position.y = (.38 + it.hgt / 2) * s + lv * .25 + Math.sin(t * 1.2 + i * 1.7) * .06;
       it.refl.position.y = -it.plan.position.y;
-      const lum = choix < 0 ? .72 + .2 * front : mix(.3, .95, estChoisi ? 1 : front * .4);
+      const lum = mix(.72 + .2 * front, mix(.3 + .2 * front, .95, si), focus);
       it.mat.color.setScalar(lum); it.mat.opacity = atterrit;
       it.refl.material.uniforms.alpha.value = .28 * atterrit * lum;
-      it.halo.material.opacity = (estChoisi ? .35 * leve + ajout * .4 : .06 * front);
-      it.anneau.material.color.setRGB(2.2 * (estChoisi ? 1.6 : .6 + front * .4), 1.45 * (estChoisi ? 1.6 : .6 + front * .4), .3);
+      it.halo.material.opacity = .06 * front * (1 - si) + .35 * lv + ajout * .4 * si;
+      const ka = mix(.6 + front * .4, 1.6, si); it.anneau.material.color.setRGB(2.2 * ka, 1.45 * ka, .3);
     });
     CHOCS.forEach((k, j) => {                                                  // ondes de choc (au ralenti, avec la musique)
       const d = t - tb(k), o = ondes[j];
       if (d < 0 || d > 1) { o.material.opacity = 0; return; }
-      o.scale.setScalar(.6 + E.out3(d) * 10); o.material.opacity = (1 - d) ** 1.6;
+      o.scale.setScalar(.6 + E.out3(d) * 10); o.material.opacity = (1 - d) ** 1.6 * .8;
     });
     let dmin = 99; for (const k of CHOCS) { const d = t - tb(k); if (d >= 0 && d < dmin) dmin = d; }
     etincelles.material.uniforms.tau.value = dmin < 1.3 ? dmin : -1; etincelles.material.uniforms.alpha.value = dmin < 1.3 ? 1 : 0;
-    faisceau.material.uniforms.alpha.value = choix >= 0 ? E.out3(p(t, choix ? tb(9) : tb(5), (choix ? tb(9) : tb(5)) + .3)) : 0;
+    faisceau.material.uniforms.alpha.value = Math.max(sel[0], sel[1]);
     // HUD
     M.css(ui.tete, { opacity: p(t, T0 + .2, T0 + .6), transform: `translateX(${(1 - E.out4(p(t, T0 + .2, T0 + .7))) * -60}px)` });
     const pk = p(t, T0 + .3, T0 + .7); M.css(ui.panier, { opacity: pk, transform: `translateY(${(1 - E.out4(pk)) * -40}px) scale(${1 + .18 * (M.impulsion(t, tb(7), 6) + M.impulsion(t, tb(11), 6))})` });
