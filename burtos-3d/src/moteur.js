@@ -193,8 +193,39 @@ export function initialiserRendu() {
 export const scenes = [];
 export const ajouter = s => scenes.push(s);
 let derniere = null;
+// ---------- vitesse variable (ralentis rythmiques) ----------
+export function remap(t) {
+  for (const [k0, k1, a] of CFG.ralentis || []) {
+    if (t < tb(k0) || t >= tb(k1)) continue;
+    const k = Math.floor((t - D) / B + 1e-9), u = (t - tb(k)) / B;
+    return tb(k) + B * (a * u + (1 - a) * u * u * u);
+  }
+  return t;
+}
+// ---------- effets sur les accents de la musique ----------
+const hash = x => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+function effetsMusique(t) {
+  let punch = 0, ca = 0, expo = 0, sx = 0, sy = 0, flou = 0;
+  for (const [k, f] of CFG.accents || []) {
+    const d = t - tb(k); if (d < -.02 || d > 1.2) continue;
+    const e = d < 0 ? 0 : Math.exp(-8 * d), e2 = d < 0 ? 0 : Math.exp(-14 * d);
+    punch += .05 * f * e; ca += .006 * f * e2; expo += .28 * f * e2; flou += .12 * f * e2;
+    if (f >= .7 && d >= 0) { const a = hash(k) * 6.283, amp = 16 * f * Math.exp(-9 * d); sx += Math.cos(a + d * 40) * amp; sy += Math.sin(a * 1.7 + d * 33) * amp; }
+  }
+  const P = CFG.pulsations;
+  if (P) {
+    const kk = Math.floor((t - D) / B), d = t - tb(kk);
+    const exclu = (P.sauf || []).some(([a, b]) => kk >= a && kk <= b);
+    if (kk >= P.debut && kk <= P.fin && !exclu) { const e = Math.exp(-10 * d); punch += .012 * (P.force / .14) * e; expo += .06 * e; }
+  }
+  return { punch, ca, expo, sx, sy, flou };
+}
+
 export function rendre(t) {
   t = clamp(t, 0, DUREE - 1e-4);
+  const tSortie = t;
+  t = remap(t);                                                  // temps de la scène (ralentis)
+  const vitesse = (remap(Math.min(tSortie + .005, DUREE - 1e-4)) - remap(Math.max(tSortie - .005, 0))) / .01;
   const s = scenes.find(s => t >= s.t0 && t < s.t1) || scenes[scenes.length - 1];
   for (const o of scenes) if (o.dom) o.dom.style.display = o === s ? 'block' : 'none';
   if (derniere !== s && s.entree) s.entree();
@@ -217,6 +248,13 @@ export function rendre(t) {
   u.vign.value = fx.vign ?? .6; u.grain.value = fx.grain ?? .03; u.graine.value = (t * 30 | 0) * 1.618; u.noir.value = fx.noir || 0;
   u.contraste.value = fx.contraste ?? 1.04;
   if (fx.teinte) u.teinte.value.set(...fx.teinte); else u.teinte.value.set(1, 1, 1);
+  // effets synchronisés sur la musique (temps de sortie) + flou de vitesse pendant les accélérations
+  const m = Q.get('sanseffets') ? { punch: 0, ca: 0, expo: 0, sx: 0, sy: 0, flou: 0 } : effetsMusique(tSortie);
+  u.zoom.value += m.flou + Math.max(0, vitesse - 1.25) * .09; u.ca.value += m.ca; u.expo.value *= 1 + m.expo;
+  const cont = document.getElementById('scene');
+  const ech = 1 + m.punch + (Math.abs(m.sx) + Math.abs(m.sy) > .01 ? .035 : 0);
+  cont.style.transform = (m.punch > 1e-4 || Math.abs(m.sx) > .01) ? `translate(${m.sx.toFixed(2)}px,${m.sy.toFixed(2)}px) scale(${ech.toFixed(4)})` : '';
+  u.graine.value = (tSortie * 30 | 0) * 1.618;
   if (Q.get('chrono')) {
     const gl = renderer.getContext(), px = new Uint8Array(4), sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     const T = []; let t0 = performance.now();

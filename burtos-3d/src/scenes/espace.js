@@ -314,7 +314,7 @@ export function creerEspace(mode) {
     const zoom = (1 - E.out3(p(u, 0, .9))) * .7;
     terre.patch.material.uniforms.alpha.value = 1 - p(u, .1, .7); terre.U.detail.value = 1 - p(u, 0, .6);
     // logo : claque sur le temps 42
-    const tl = tb(42) - t0, lk = p(u, tl - .25, tl + .35), le = E.back(lk);
+    const tl = tb(41) - t0, lk = p(u, tl - .25, tl + .35), le = E.back(lk);      // le logo claque sur le coup du temps 41
     const fwd = tmp.set(0, 0, -1).applyQuaternion(camera.quaternion);
     const haut = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
     logo.g.position.copy(camera.position).addScaledVector(fwd, F(2.6, 3.2)).addScaledVector(haut, F(.43, .75));

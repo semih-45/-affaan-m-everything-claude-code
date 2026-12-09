@@ -10,8 +10,17 @@ window.BURTOS3D = {
   // ---- Musique : tout le montage est calé sur cette grille ----
   // BRODYAGA FUNK (Eternxlkz) : 129,2 BPM, drop à 19,958 s dans le morceau.
   // La vidéo commence à 9,558 s du morceau, donc le drop tombe à 10,40 s dans la vidéo.
-  musique: { bpm: 129.2, drop: 10.40, debutDansLeMorceau: 9.558 },
-  dureeTemps: 50,            // la vidéo s'arrête 50 temps après le drop (≈ 33,6 s au total)
+  musique: { bpm: 129.933, drop: 10.40, debutDansLeMorceau: 9.568 },   // tempo mesuré sur le morceau (et non 129,2)
+  dureeTemps: 52,            // la vidéo s'arrête 52 temps après le drop (≈ 34,4 s au total)
+
+  // ---- Effets calés sur la musique (positions en temps musicaux, 0 = drop) ----
+  // accents du morceau : [temps, force] -> coup de zoom, secousse, aberration chromatique, éclat
+  accents: [[-0.5, .7], [0, 1], [0.5, .5], [1, .9], [5, .8], [8.5, .5], [9, .8], [13, .8], [17, .8], [21, .8], [24.5, .5], [25, .8],
+            [31.5, 1], [32, .8], [32.5, .7], [33, .8], [37, .8], [40.5, .5], [41, .9], [45, .8], [48.5, .5], [49, .8]],
+  pulsations: { debut: 1, fin: 51, sauf: [[28.6, 31.4]], force: .14 },   // petite pulsation sur chaque temps (sauf pendant la coupure)
+  // ralentis rythmiques : [premier temps, dernier temps, vitesse au moment du temps (1 = normal)]
+  // l'image ralentit juste après chaque temps puis accélère pour retomber pile sur le suivant
+  ralentis: [[4, 16, .45], [16, 28, .55], [40, 48, .5]],
 
   marque: {
     logo: 'assets/logo/logo-disque.png',

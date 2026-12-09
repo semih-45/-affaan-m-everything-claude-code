@@ -1,12 +1,11 @@
-"""BURTOS 3D — bande son : musique originale style « funk / phonk » (129,2 BPM, drop à 10,40 s),
-bruitages synchronisés sur l'image, mixage.
+"""BURTOS 3D — bande son : BRODYAGA FUNK (fourni par le client) ou musique originale de secours,
+voix off, bruitages synchronisés sur l'image, mixage.
 
 Usage : python3 outils/audio.py
-  -> rendus/audio/burtos-3d-mix.wav          musique originale + bruitages
-  -> rendus/audio/burtos-3d-bruitages.wav    voix off + bruitages, sans musique (pour ajouter BRODYAGA FUNK dans l'application,
-                                              en démarrant le morceau à 0:09.56 : son drop tombe alors à 10,40 s)
-  -> rendus/audio/burtos-3d-musique.wav      musique seule
-Toute la musique est synthétisée par ce script (aucun échantillon tiers)."""
+  -> rendus/audio/burtos-3d-mix-brodyaga.wav   BRODYAGA FUNK (extrait à partir de 9,568 s) + voix off + bruitages
+  -> rendus/audio/burtos-3d-mix.wav            musique originale (synthétisée ici, libre de droits) + voix off + bruitages
+  -> rendus/audio/burtos-3d-bruitages.wav      voix off + bruitages, sans musique
+Le morceau BRODYAGA FUNK n'est pas versionné : il est lu dans donnees/musique/brodyaga-funk.mp3."""
 import os
 import numpy as np
 from scipy import signal
@@ -14,9 +13,10 @@ import wave
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SR = 48000
-BPM = 129.2; B = 60 / BPM; D = 10.40
+BPM = 129.933; B = 60 / BPM; D = 10.40          # tempo mesuré de BRODYAGA FUNK ; drop à 10,40 s
 def tb(k): return D + k * B
-DUREE = tb(50)
+DUREE = tb(52)
+OFF_MORCEAU = 9.568                              # le drop du morceau (19,968 s) tombe à 10,40 s dans la vidéo
 N = int(np.ceil(DUREE * SR)) + SR
 rng = np.random.default_rng(45)
 
@@ -197,8 +197,11 @@ def musique():
     for k in (-8, -7, -6, -5, -4, -3, -2):
         put(bat, tb(k), Kl if k >= -4 else K, .35 + .08 * (k + 8))
     # --- après le drop : beat funk (tamborzão) ---
-    def mesure(b0, intensite=1.0, accord=0, melodie=True, legere=False):
+    def mesure(b0, intensite=1.0, accord=0, melodie=True, legere=False, garde=lambda s: True):
         s16 = lambda s: b0 + s * pas
+        put_ = globals()['put']
+        def put(buf, t, x, g=1.0, pan=0.0):
+            if garde(round((t - b0) / pas)): put_(buf, t, x, g, pan)
         for s in (0, 3, 7, 8, 10, 14) if not legere else (0, 8, 10):
             put(bat, s16(s), K, .95 * intensite)
         for s in (4, 12): put(bat, s16(s), CL, .7 * intensite, -.05)
@@ -220,8 +223,17 @@ def musique():
     plan = [(0, 1.0, True, False), (4, 1.0, True, False), (8, 1.0, True, False), (12, .9, True, False),   # bouffe + interface
             (16, .8, False, True), (20, .82, True, True), (24, .85, True, False),                           # téléphone (plus léger)
             (28, 1.0, True, False), (32, 1.0, True, False), (36, 1.0, True, False),                         # carte
-            (40, 1.0, True, False), (44, 1.0, True, False)]                                                 # final
-    for i, (k, it, melo, leg) in enumerate(plan): mesure(tb(k), it, i, melo, leg)
+            (40, 1.0, True, False), (44, 1.0, True, False), (48, .9, True, False)]                          # final
+    for i, (k, it, melo, leg) in enumerate(plan):
+        if k == 28: mesure(tb(k), it, i, melo, leg, garde=lambda s: s < 4)        # coupure de la basse (temps 29 à 31,5)
+        elif k == 32: mesure(tb(k), it, i, melo, leg, garde=lambda s: s >= 4)     # reprise après les trois coups
+        else: mesure(tb(k), it, i, melo, leg)
+    for k, g in ((31.5, 1.0), (32, .9), (32.5, .85)):                             # les trois coups
+        put(bat, tb(k), Kl, g); put(bat, tb(k), CL, .7 * g); put(bas, tb(k), basse808(RAC[0] + (0, 3, 7)[int((k - 31.5) * 2)], .45), .95 * g)
+    put(amb, tb(29), nappe([62, 66, 69, 74], 2.5 * B, 1500) * .22)               # nappe filtrée pendant la coupure
+    for k in (1, 5, 9, 13, 17, 21, 25, 33, 37, 41, 45, 49):                       # gros coups (comme le morceau)
+        put(bat, tb(k), Kl, .75); put(bas, tb(k), basse808(RAC[(k // 4) % 4], 1.6 * B), .85)
+        put(bat, tb(k), hat(True), .35, -.2)
     # ponctuations : drop, entrée de la carte, retour dans l'espace, fin
     put(amb, tb(0), nappe([66, 69, 73, 78], 8 * B, 4000) * .18)
     put(amb, tb(28), nappe([62, 66, 69, 74], 6 * B, 4000) * .14)
@@ -270,33 +282,35 @@ def bruitages():
     # interface
     put(s, tb(4), stereo(impact(.6, .9)), .45)
     for i in range(10): put(s, tb(4) + .05 + i * .085 * (1 + i * .12), clic(1800 + i * 40, .02), .25, ((-1) ** i) * .4)   # le carrousel tourne
-    for k in (6, 10):
+    for k in (5, 9):                                                    # sélection sur les coups 5 et 9
         put(s, tb(k), bip(660, 1320, .16), .3); put(s, tb(k) + .06, bip(1320, d=.12), .2)          # sélection
         put(s, tb(k + 1), cloche(1568, .25), .22, .3); put(s, tb(k + 1) + .07, cloche(2093, .35), .2, .3)   # ajout au panier
         put(s, tb(k + 2), pop(400, 1200, .08), .35, .6)                                                     # le panier se met à jour
-    put(s, tb(8), stereo(souffle(2 * B, True, 300, 4000) * .5), .5)                                         # rotation vers le burger
+    put(s, tb(7), stereo(souffle(2 * B, True, 300, 4000) * .5), .5)                                         # rotation vers le burger
     put(s, tb(13), pop(300, 900, .09), .4); put(s, tb(15), clic(1200, .05), .6); put(s, tb(15) + .04, cloche(1318.5, .4), .25)
     put(s, tb(15.2), stereo(souffle(.6, True, 400, 9000)), .7)
     # téléphone
     put(s, tb(16), stereo(souffle(1.0, False, 200, 3000)), .6)
-    for i in range(14): put(s, tb(16.9) + i * .036 + rng.random() * .01, tape(), .25 + rng.random() * .1, .2)
+    put(s, tb(17), stereo(impact(.6, .9)), .45)                                                             # le téléphone se pose
+    for i in range(14): put(s, tb(17) + .03 + i * .03 + rng.random() * .008, tape(), .25 + rng.random() * .1, .2)
     put(s, tb(18), bip(500, 1400, .11), .35, .2); put(s, tb(18), stereo(souffle(.3, True, 1500, 9000) * .4), .5)      # envoi
-    for i in range(3): put(s, tb(18.6) + i * .25, pop(700, 900, .04), .08, -.2)
-    put(s, tb(20), cloche(1318.5, .22), .3, -.2); put(s, tb(20) + .09, cloche(1975.5, .3), .28, -.2)                 # réception
-    put(s, tb(23), bip(500, 1400, .11), .35, .2); put(s, tb(23) + .1, pop(250, 700, .1), .45, .2)                       # position partagée
-    put(s, tb(25.5), stereo(montee(tb(28) - tb(25.5))), .55)
+    for i in range(3): put(s, tb(19) + i * .25, pop(700, 900, .04), .08, -.2)
+    put(s, tb(21), cloche(1318.5, .22), .3, -.2); put(s, tb(21) + .09, cloche(1975.5, .3), .28, -.2)                 # réception
+    put(s, tb(25), bip(500, 1400, .11), .35, .2); put(s, tb(25) + .1, pop(250, 700, .1), .45, .2)                       # position partagée
+    put(s, tb(26), stereo(montee(tb(28) - tb(26))), .55)
     # carte
     put(s, tb(28), stereo(impact(.7, 1.2)), .5)
     gamme = [78, 81, 83, 85, 88, 90, 93, 95, 97, 100]
-    for i in range(6): put(s, tb(28.6 + i * .5), pop(220, 600, .08), .45, -.5 + i * .2); put(s, tb(28.6 + i * .5) + .02, cloche(mtof(gamme[i] - 12), .2), .14)
+    for i in range(6): put(s, tb(28.5 + i * .5), pop(220, 600, .08), .45, -.5 + i * .2); put(s, tb(28.5 + i * .5) + .02, cloche(mtof(gamme[i] - 12), .2), .14)
     put(s, tb(31.5), stereo(souffle(tb(34) - tb(31.5), False, 150, 2500) * .6), .6)
-    put(s, tb(32), stereo(impact(1.0, 1.6)), .75); put(s, tb(32), balayage(1.4), .35)
+    for k, g in ((31.5, 1.0), (32, .8), (32.5, .75)): put(s, tb(k), stereo(impact(g, 1.4)), .7)          # « JUSQU'À » « 30 » « KM »
+    put(s, tb(31.5), balayage(1.4), .35)
     for i in range(8): put(s, tb(33 + i * .5), pop(260, 700, .08), .4, (-.6, .6)[i % 2] * .7); put(s, tb(33 + i * .5) + .02, cloche(mtof(gamme[i % 10]), .18), .13)
     put(s, tb(35), stereo(souffle(.5, True, 600, 5000) * .3), .5)
     put(s, tb(38.8), stereo(souffle(tb(40) - tb(38.8) + .3, True, 200, 7000)), .9)                                  # envol
     # final
     put(s, tb(40), stereo(souffle(1.0, False, 300, 6000)), .7)
-    put(s, tb(42) - .3, stereo(souffle(.3, True, 1000, 12000)), .7); put(s, tb(42), stereo(impact(1.1, 2.0)), .85); put(s, tb(42), scintille(1.6), .9)
+    put(s, tb(41) - .3, stereo(souffle(.3, True, 1000, 12000)), .7); put(s, tb(41), stereo(impact(1.1, 2.0)), .85); put(s, tb(41), scintille(1.6), .9)
     for i in range(3): put(s, tb(42.5 + i * .75), bip(1200 + i * 200, 1600 + i * 200, .06), .1)
     for i in range(2): put(s, tb(44.5 + i * .5), pop(300, 1000, .08), .4, (-.4, .4)[i]); put(s, tb(44.5 + i * .5) + .03, cloche(2349, .25), .12)
     put(s, tb(48), scintille(1.4), .6)
@@ -311,7 +325,7 @@ VOIX = [
     (12.86, 17.46, 16.30),  # « Une petite faim, quelques messages suffisent, notre équipe s'occupe du reste. »  -> téléphone
     (18.84, 26.62, 21.00),  # « Livraison également disponible sur Orléans et ses agglomérations, jusqu'à 30 km,
                             #   un minimum de commande selon la distance. »                                     -> carte
-    (26.86, 31.50, 28.95),  # « Burtos, disponible de 20h jusqu'à 5h tous les soirs. »                          -> final
+    (26.86, 31.50, 28.78),  # « Burtos, disponible de 20h jusqu'à 5h tous les soirs. »                          -> final
 ]
 def voix():
     import subprocess
@@ -339,9 +353,37 @@ def maitriser(x, cible=.89):
     x = np.tanh(x * 1.2) / np.tanh(1.2)
     return x / (np.abs(x).max() + 1e-9) * cible
 
+# ---------------- BRODYAGA FUNK (fichier du client) ----------------
+def brodyaga():
+    import subprocess
+    src = os.path.join(R, 'donnees/musique/brodyaga-funk.mp3')
+    if not os.path.exists(src): return None
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2).astype(np.float64)
+    i0 = int(round(OFF_MORCEAU * SR)); x = x[i0:i0 + N]
+    out = np.zeros((N, 2)); out[:len(x)] = x
+    out[:int(.25 * SR)] *= np.linspace(0, 1, int(.25 * SR))[:, None] ** 2          # entrée douce
+    # fin : le filtre se referme (passe-bas) sur les deux derniers temps, puis fondu
+    a, b = int(tb(50.5) * SR), int(DUREE * SR)
+    sourd = np.stack([filt(out[:, c], 'low', 380, 4) for c in range(2)], 1)
+    k = np.zeros(N); k[a:b] = np.linspace(0, 1, b - a) ** .7; k[b:] = 1
+    out = out * (1 - k[:, None]) + sourd * k[:, None]
+    g = np.ones(N); c0 = int((DUREE - .45) * SR); g[c0:b] = np.linspace(1, 0, b - c0) ** 1.6; g[b:] = 0
+    return out * g[:, None]
+
+def lufs_approx(x):
+    """Sonie approximative (pondération K simplifiée), pour équilibrer les niveaux."""
+    y = filt(x.mean(1) if x.ndim == 2 else x, 'high', 100)
+    y = y + filt(y, 'high', 1500) * .58
+    blocs = [y[i:i + int(.4 * SR)] for i in range(0, len(y) - int(.4 * SR), int(.1 * SR))]
+    p = np.array([np.mean(b ** 2) for b in blocs]); p = p[p > 10 ** (-70 / 10)]
+    if not len(p): return -99.0
+    p = p[p > np.mean(p) * 10 ** (-10 / 10)]
+    return -0.691 + 10 * np.log10(np.mean(p) + 1e-12)
+
 if __name__ == '__main__':
     n = int(round(DUREE * SR))
-    m = musique(); s = bruitages(); v = voix()
+    m = musique(); s = bruitages(); v = voix(); bro = brodyaga()
     m = m / np.abs(m).max(); s = s / np.abs(s).max()
     # la musique et les bruitages baissent quand la voix parle
     env = np.sqrt(signal.sosfilt(signal.butter(1, 6, 'low', fs=SR, output='sos'), v ** 2))
@@ -356,4 +398,15 @@ if __name__ == '__main__':
     ecrire(os.path.join(out, 'burtos-3d-bruitages.wav'), sans_musique[:n])     # voix + bruitages (sans musique)
     ecrire(os.path.join(out, 'burtos-3d-musique.wav'), maitriser(m, .85)[:n])
     ecrire(os.path.join(out, 'burtos-3d-voix.wav'), (V2 * .9)[:n])
+    if bro is not None:
+        # niveaux : la voix doit dominer d'environ 9 dB la musique quand elle parle
+        vparle = V2[parle > .5]; bparle = bro[parle > .5]
+        lv, lb = lufs_approx(vparle), lufs_approx(bparle)
+        gb = 10 ** ((lv - 9 - lb) / 20) / (1 - .55)          # gain du morceau hors voix
+        print(f'sonie : voix {lv:.1f}, morceau {lb:.1f} LUFS -> gain morceau {20 * np.log10(gb):+.1f} dB')
+        gmb = 1 - .55 * parle                                     # le morceau baisse de ~7 dB sous la voix
+        mb = bro * gb * gmb[:, None] + s * .30 * gs[:, None] + V2 * .95
+        mb = maitriser(mb, .89)
+        ecrire(os.path.join(out, 'burtos-3d-mix-brodyaga.wav'), mb[:n])
+        print('mix BRODYAGA FUNK : sonie', round(lufs_approx(mb[:n]), 1), 'LUFS')
     print('audio ok', round(n / SR, 3), 's')

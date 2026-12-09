@@ -64,7 +64,7 @@ export function creerCarte() {
       // étiquette
       const et = M.h('div', 'lieu' + (proche ? ' proche' : '') + (nom === 'ORLÉANS' ? ' centre' : ''), dom, `<span>${nom}</span>${proche || !L.km ? '' : `<em>${Math.round(L.km)} KM</em>`}`);
       const trait = M.h('div', 'lieu-trait', dom), point = M.h('div', 'lieu-point', dom);
-      const t0 = proche ? tb(28.6 + idx * .5) : tb(33 + idx * .5);
+      const t0 = proche ? tb(28.5 + idx * .5) : tb(33 + idx * .5);
       lieux.push({ nom, g, pos, contour, remplis, faisceau, halo, et, trait, point, t0, proche, place: (V && CFG.carte.etiquettesVertical && CFG.carte.etiquettesVertical[nom]) || (CFG.carte.etiquettes || {})[nom] || [0, 36] });
     });
     construireUI();
@@ -100,20 +100,23 @@ export function creerCarte() {
   function update(t) {
     U.temps.value = t;
     // caméra : de la place du Martroi vers l'agglomération, puis le rayon de 30 km, puis on s'envole
-    const z1 = E.io3(p(t, T0, tb(30))), z2 = E.io3(p(t, tb(31.5), tb(34))), envol = E.in3(p(t, tb(38.8), T1));
+    // ralenti pendant la coupure de la basse (temps 29 à 31,5), puis coup de fouet sur les trois coups 31,5 - 32 - 32,5
+    const tc = T0 + M.ralenti(t, [[T0, 1], [tb(28.9), 1], [tb(29.1), .3], [tb(31.4), .3], [tb(31.55), 2.4], [tb(33), 1]]);
+    const coup = M.smooth(p(t, tb(28.9), tb(29.2))) * (1 - p(t, tb(31.45), tb(31.5)));   // la coupure (pour l'étalonnage)
+    const z1 = E.out3(p(tc, T0, tb(30))), z2 = E.out3(p(t, tb(31.5), tb(33.2))), envol = E.in3(p(t, tb(38.8), T1));
     const alt = Math.exp(mix(mix(Math.log(1100), Math.log(F(19000, 26000)), z1), Math.log(F(72000, 98000)), z2)) * (1 + envol * 3);
     const incl = mix(mix(0, .62, z1), .72, z2);                     // inclinaison (rad depuis la verticale)
-    const azim = -.35 + (t - T0) * .045;
+    const azim = -.35 + (tc - T0) * .045;
     const recul = Math.tan(incl) * alt;
     camera.position.set(Math.sin(azim) * recul, alt, Math.cos(azim) * recul);
     camera.up.set(-Math.sin(azim), 0, -Math.cos(azim)).lerp(new THREE.Vector3(0, 1, 0), clamp(incl * 1.4)).normalize();
     camera.lookAt(0, 0, mix(0, F(2500, 4000), z2));
     camera.near = Math.max(5, alt * .01); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     // anneau de 30 km
-    const r = 30000 * E.out4(p(t, tb(32), tb(33.3)));
-    U.rayon.value = r; U.balayage.value = (t - tb(32)) * .45;
+    const r = 30000 * E.out4(p(t, tb(31.5), tb(33)));
+    U.rayon.value = r; U.balayage.value = (t - tb(31.5)) * .45;
     anneau.scale.setScalar(Math.max(r, 1)); anneau.visible = r > 10;
-    const pulse = M.impulsion(t, tb(33.3), 4);
+    const pulse = Math.max(M.impulsion(t, tb(32), 6), M.impulsion(t, tb(32.5), 6), M.impulsion(t, tb(33), 4));
     anneau.fort.material.opacity = 1; anneau.doux.material.opacity = .6 + pulse;
     anneau.r10.material.opacity = anneau.r20.material.opacity = p(t, tb(33), tb(34)) * .8;
     // lieux
@@ -127,7 +130,7 @@ export function creerCarte() {
       L.contour.material.opacity = vis ? clamp(k * 2) * (L.proche ? .9 : .7) : 0;
       L.remplis.forEach(m => { m.material.opacity = vis ? (.05 + .12 * M.impulsion(t, L.t0, 4)) * clamp(k * 2) : 0; });
       const [sx, sy, sz] = ecran(L.pos);
-      const cache = L.proche && L.nom !== 'ORLÉANS' ? 1 - p(t, tb(31.6), tb(32.4)) : 1;
+      const cache = L.proche && L.nom !== 'ORLÉANS' ? 1 - p(t, tb(31.2), tb(31.7)) : 1;
       L.al = vis && sz < 1 ? clamp(k * 3) * (1 - envol) * cache : 0;
       let ang = L.place[0] * Math.PI / 180; const len = L.place[1] * mix(.4, 1, E.out3(k));
       const w = L.et.offsetWidth, hh = L.et.offsetHeight;
@@ -165,14 +168,14 @@ export function creerCarte() {
     });
     // textes
     M.lettresMontent(ui.t1, t, T0 + .25, .4, .02); M.lettresMontent(ui.t2, t, T0 + .45, .4, .018);
-    ui.titre.style.opacity = 1 - p(t, tb(31.6), tb(32));
-    M.motsClaquent(ui.km, t, tb(32), .12, .3); ui.km.style.opacity = 1 - envol;
-    ui.km.style.transform = `scale(${1 + p(t, tb(32), T1) * .05})`;
+    ui.titre.style.opacity = 1 - p(t, tb(31.2), tb(31.5));
+    M.motsClaquent(ui.km, t, tb(31.5) - .05, M.B / 2, .26); ui.km.style.opacity = 1 - envol;     // un mot par coup : 31,5 / 32 / 32,5
+    ui.km.style.transform = `scale(${1 + p(t, tb(31.5), T1) * .05})`;
     const mk = E.out4(p(t, tb(35), tb(35.7))); M.css(ui.min, { opacity: mk * (1 - envol), transform: `translateX(-50%) translateY(${(1 - mk) * 40}px)` });
     ui.src.style.opacity = p(t, T0 + .5, T0 + 1) * (1 - envol);
     const entree = 1 - p(t, T0, T0 + .3);
-    return { bloom: .55 + pulse * .6, rayon: .5, seuil: .8, flash: E.in2(entree) * .7 + M.impulsion(t, tb(32), 7) * .25 + envol * .95, flashCol: t > tb(38) ? 0x2a3550 : 0xffc640,
-      zoom: E.in2(entree) * .3 + M.impulsion(t, tb(32), 6) * .2 + envol * .7, ca: .0008, vign: .72 };
+    return { bloom: .55 + pulse * .6, rayon: .5, seuil: .8, flash: E.in2(entree) * .7 + M.impulsion(t, tb(31.5), 7) * .3 + envol * .95, flashCol: t > tb(38) ? 0x2a3550 : 0xffc640,
+      zoom: E.in2(entree) * .3 + M.impulsion(t, tb(31.5), 6) * .2 + envol * .7, ca: .0008 + coup * .0015, vign: .72 + coup * .18, sat: 1.06 - coup * .35, contraste: 1.04 + coup * .06 };
   }
   return { id: 'carte', t0: T0, t1: T1, scene, camera, dom, init, update };
 }

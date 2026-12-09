@@ -159,8 +159,8 @@ export function creerTelephone() {
     // messages
     let y = 530;
     const conv = CFG.conversation;
-    const apparitions = [tb(18), tb(20), tb(23)];
-    const ecritBurtos = t >= tb(18.6) && t < tb(20);
+    const apparitions = [tb(18), tb(21), tb(25)];          // messages calés sur les coups de la musique
+    const ecritBurtos = t >= tb(19) && t < tb(21);
     conv.forEach((m, i) => {
       const a = apparitions[i]; if (t < a) return;
       const k = E.back(p(t, a, a + .32)), al = clamp(p(t, a, a + .12) * 1.5);
@@ -189,7 +189,7 @@ export function creerTelephone() {
       g.restore();
     });
     if (ecritBurtos) {                                 // BURTOS écrit…
-      g.globalAlpha = clamp(p(t, tb(18.6), tb(18.6) + .1)); bulle(g, 60, y, 240, 120, 58, '#FFD21A', 'g');
+      g.globalAlpha = clamp(p(t, tb(19), tb(19) + .1)); bulle(g, 60, y, 240, 120, 58, '#FFD21A', 'g');
       for (let i = 0; i < 3; i++) { g.fillStyle = '#121212'; g.beginPath(); g.arc(122 + i * 58, y + 60 - Math.max(0, Math.sin(t * 13 - i * .9)) * 14, 14, 0, 7); g.fill(); }
       g.globalAlpha = 1;
     }
@@ -197,12 +197,12 @@ export function creerTelephone() {
     const yb = H - 190; g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(0, yb - 30, W, 220);
     bulle(g, 50, yb, W - 230, 112, 56, '#1f1f25');
     let saisie = '';
-    const tape = conv[0].texte, ta = tb(16.9), tz = tb(18) - .08;
+    const tape = conv[0].texte, ta = tb(17), tz = tb(18) - .08;
     if (t >= ta && t < tb(18)) saisie = [...tape].slice(0, Math.ceil([...tape].length * p(t, ta, tz))).join('');
     g.font = '600 52px Mont, "Noto Color Emoji"';
     if (saisie) { g.fillStyle = '#fff'; const vis = saisie.length > 24 ? '…' + saisie.slice(-24) : saisie; g.fillText(vis, 100, yb + 58); if ((t * 2.5 | 0) % 2 === 0) { g.fillStyle = '#FFD21A'; g.fillRect(100 + g.measureText(vis).width + 6, yb + 30, 5, 56); } }
     else { g.fillStyle = 'rgba(255,255,255,.38)'; g.fillText('Message…', 100, yb + 58); }
-    const pulse = M.impulsion(t, tb(18), 8) + M.impulsion(t, tb(23), 8);
+    const pulse = M.impulsion(t, tb(18), 8) + M.impulsion(t, tb(25), 8);
     g.fillStyle = '#FFD21A'; g.beginPath(); g.arc(W - 110, yb + 56, 56 * (1 + pulse * .25), 0, 7); g.fill();
     g.fillStyle = '#111'; g.beginPath(); g.moveTo(W - 132, yb + 32); g.lineTo(W - 80, yb + 56); g.lineTo(W - 132, yb + 80); g.lineTo(W - 122, yb + 56); g.closePath(); g.fill();
     ecranTex.needsUpdate = true;
@@ -214,14 +214,14 @@ export function creerTelephone() {
     dessiner(t);
     const u = t - T0;
     // entrée : le téléphone monte en tournant (dos visible), ralenti, puis se pose face caméra
-    const k = E.out4(p(t, T0, tb(18)));
-    const ry = mix(Math.PI * 1.15, 0, E.io3(p(t, T0, tb(17.6)))) + Math.sin(u * .9) * .07 * k;
+    const k = E.out4(p(t, T0, tb(17)));                    // le téléphone se pose sur le coup du temps 17
+    const ry = mix(Math.PI * 1.15, 0, E.io3(p(t, T0, tb(17)))) + Math.sin(u * .9) * .07 * k;
     tel.rotation.set(mix(.5, -.04, k) + Math.sin(u * .7) * .03, ry, mix(-.35, .02, k) + Math.sin(u * .6) * .015);
     tel.position.set(0, mix(-24, 0, k), 0);
     // caméra : plan d'ensemble à l'entrée, puis gros plan qui suit les messages, puis plongée dans la carte
     tel.updateMatrixWorld();
-    const fin = E.in3(p(t, tb(25.5), T1));
-    const yl = mix(mix(mix(F(3.2, 2.2), F(1.2, .8), E.io2(p(t, tb(19.6), tb(20.6)))), F(-2.2, -1.6), E.io2(p(t, tb(22.6), tb(23.6)))), 0, 0);
+    const fin = E.in3(p(t, tb(26), T1));
+    const yl = mix(mix(mix(F(3.2, 2.2), F(1.2, .8), E.io2(p(t, tb(20.4), tb(21.4)))), F(-2.2, -1.6), E.io2(p(t, tb(24.4), tb(25.4)))), 0, 0);
     const proche = E.io3(p(t, tb(17.4), tb(18.4)));
     const dist = mix(F(41, 37), F(24, 27), proche);
     const cible = tel.localToWorld(new THREE.Vector3(0, mix(0, yl, proche), PD / 2));
@@ -233,7 +233,7 @@ export function creerTelephone() {
       camera.position.set(cx, cy, cz); camera.lookAt(mix(cible.x, pc.x, fin), mix(cible.y, pc.y, fin), pc.z);
     } else { camera.position.set(cx, cy, cz); camera.lookAt(cible); }
     bokeh.forEach((s, i) => { s.position.x = s.userData.x + Math.sin(t * .3 + s.userData.ph) * 2 - u * 1.2; s.position.y = s.userData.y + Math.cos(t * .25 + s.userData.ph) * 1.5; });
-    legendes.forEach((e, i) => { const a = i < 2 ? tb(18) : tb(20), kk = p(t, a + i % 2 * .12, a + i % 2 * .12 + .45); M.lettresMontent(e, t, a + i % 2 * .12, .4, .018); e.style.opacity = 1 - p(t, tb(25), tb(26)); });
+    legendes.forEach((e, i) => { const a = i < 2 ? tb(18) : tb(21), kk = p(t, a + i % 2 * .12, a + i % 2 * .12 + .45); M.lettresMontent(e, t, a + i % 2 * .12, .4, .018); e.style.opacity = 1 - p(t, tb(26), tb(26.8)); });
     const entree = 1 - p(t, T0, T0 + .22);
     return { bloom: .35, rayon: .4, seuil: .95, flash: E.in2(entree) * .55 + E.in3(p(t, tb(27.2), T1)) * 1.1, flashCol: 0xffc640, zoom: fin * .35 + E.in2(entree) * .3, ca: .0007, vign: .75 };
   }

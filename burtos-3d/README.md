@@ -1,7 +1,7 @@
-# BURTOS 3D — publicité motion design (33,6 s, 4K, vertical 9:16 et 16:9)
+# BURTOS 3D — publicité motion design (34,4 s, 4K, vertical 9:16)
 
 Film 3D temps réel (three.js) rendu image par image en 4K, calé sur le tempo de **BRODYAGA FUNK**
-(129,2 BPM, drop à 10,40 s dans la vidéo).
+(129,93 BPM mesurés, drop à 10,40 s dans la vidéo, 52 temps après le drop).
 
 | Temps | Scène |
 |---|---|
@@ -23,8 +23,8 @@ Les photos des produits détourées sont dans `assets/produits/` (PNG transparen
 npm install                                   # three.js
 node outils/apercu.js h 12.5 20 x0.5          # images d'aperçu (h ou v ; x0.5 = 960x540, x2 = 4K)
 python3 outils/audio.py                       # musique + bruitages -> rendus/audio/
-node outils/rendu.js h                        # rendu 4K 16:9 image par image (reprend où il s'est arrêté)
-./outils/livrables.sh h                       # vidéos finales : 4K et 1080p, avec et sans musique -> rendus/
+node outils/rendu.js v                        # rendu 4K vertical image par image (h = 16:9 ; reprend où il s'est arrêté)
+./outils/livrables.sh v                       # vidéos finales : 4K et 1080p (BRODYAGA FUNK + version musique libre) -> rendus/
 ```
 Aperçu en direct dans un navigateur : servir le dossier (ex. `npx http-server`) et ouvrir `index.html?play=1`.
 Formats livrés : vertical 9:16 (`node outils/rendu.js v` puis `./outils/livrables.sh v`) et 16:9 (`h`).
@@ -34,14 +34,23 @@ Préparation des données (déjà faite, résultats dans `assets/`) :
 `outils/detourer.py` + `outils/nettoyer_tacos.py` (détourage des produits).
 
 ## Son
+- **Musique** : BRODYAGA FUNK (Eternxlkz), fichier fourni par le client, lu dans `donnees/musique/brodyaga-funk.mp3`
+  (non versionné). Extrait à partir de 9,568 s : le drop du morceau (19,968 s) tombe sur l'explosion (10,40 s).
+  Fin : le filtre se referme sur les deux derniers temps. Les droits d'utilisation sont à la charge du client.
 - **Voix off** : l'enregistrement fourni (`assets/voix-off/voix-off.mp3`) est découpé en 6 morceaux calés sur les scènes
   (tableau `VOIX` en haut de `outils/audio.py` : début, fin dans l'enregistrement, position dans la vidéo).
-  La musique et les bruitages baissent automatiquement quand la voix parle.
-- `rendus/audio/burtos-3d-mix.wav` : voix off + musique originale (générée par `outils/audio.py`, sans échantillon tiers) + bruitages.
-- `rendus/audio/burtos-3d-bruitages.wav` : voix off + bruitages, **sans musique**. Pour utiliser **BRODYAGA FUNK**, l'ajouter
-  dans l'application (TikTok, Instagram, Snapchat, CapCut) en **démarrant le morceau à 0:09,6** et en baissant son volume
-  pour laisser passer la voix : son drop tombe alors exactement sur l'explosion (10,40 s).
-  Ce morceau n'est pas libre de droits : il n'est pas inclus dans les fichiers.
+  La musique baisse d'environ 7 dB quand la voix parle.
+- Fichiers (`rendus/audio/`) : `burtos-3d-mix-brodyaga.wav` (version principale), `burtos-3d-mix.wav`
+  (même mixage avec une musique originale synthétisée par `outils/audio.py`, libre de droits), `burtos-3d-bruitages.wav`
+  (voix + bruitages sans musique).
+
+## Effets synchronisés sur la musique (`config/contenu.js`)
+- `accents` : sur chaque coup fort du morceau, coup de zoom, secousse, aberration chromatique et éclat de lumière.
+- `pulsations` : petite pulsation sur chaque temps.
+- `ralentis` : ralentis rythmiques (« speed ramp ») — l'image ralentit juste après chaque temps puis accélère pour
+  retomber pile sur le suivant, avec un flou de vitesse pendant les accélérations.
+- Scènes : explosion de la tour au ralenti sur le drop ; carte au ralenti et désaturée pendant la coupure de la
+  basse (temps 29 à 31,5), puis « JUSQU'À » / « 30 » / « KM » sur les trois coups qui suivent ; logo final sur le coup du temps 41.
 
 ## Crédits
 - Terre (nuit, nuages) : Solar System Scope, CC BY 4.0 · Terre (jour) : NASA Blue Marble

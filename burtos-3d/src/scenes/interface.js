@@ -113,9 +113,9 @@ export function creerInterface() {
   // angle du carrousel : tourne vite puis se pose sur le 1er choix, puis sur le 2e
   function angle(t) {
     const a1 = -iSel[0] * PAS, a2 = -iSel[1] * PAS - Math.PI * 2;
-    if (t < tb(6)) return mix(a1 + Math.PI * 2.4, a1, E.out4(p(t, T0, tb(6))));
-    if (t < tb(8)) return a1;
-    if (t < tb(10)) return mix(a1, a2, E.io3(p(t, tb(8), tb(10))));
+    if (t < tb(5)) return mix(a1 + Math.PI * 2.4, a1, E.out4(p(t, T0, tb(5))));
+    if (t < tb(7)) return a1;
+    if (t < tb(9)) return mix(a1, a2, E.io3(p(t, tb(7), tb(9))));
     return a2 - E.in2(p(t, tb(12), T1)) * .9;
   }
   const v3 = new THREE.Vector3();
@@ -124,14 +124,14 @@ export function creerInterface() {
   function update(t) {
     U.temps.value = t;
     // caméra : légère orbite, poussées sur les temps forts
-    const pousse = M.impulsion(t, tb(6), 3) + M.impulsion(t, tb(10), 3);
+    const pousse = M.impulsion(t, tb(5), 3) + M.impulsion(t, tb(9), 3);
     const recul = E.io3(p(t, tb(12), tb(14)));
     const ang = Math.sin(t * .35) * .08 + mix(-.06, .06, p(t, T0, T1));
     const dist = F(13.6, 17.5) - pousse * .6 + recul * F(1.6, 2.4) + (1 - E.out3(p(t, T0, T0 + .9))) * 6;
     camera.position.set(Math.sin(ang) * dist, F(2.6, 3.6) + recul * .8, R + Math.cos(ang) * dist - R);
     camera.lookAt(0, F(1.55, 1.2) + recul * .2, R - 3.2); camera.updateMatrixWorld();
     const phi = angle(t);
-    const choix = t < tb(8) ? 0 : t < tb(12) ? 1 : -1;
+    const choix = t < tb(7) ? 0 : t < tb(11) ? 1 : -1;
     items.forEach((it, i) => {
       const a = i * PAS + phi, x = Math.sin(a) * R, z = Math.cos(a) * R;
       const front = clamp(1 - Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / (PAS * .8));
@@ -139,8 +139,8 @@ export function creerInterface() {
       it.g.position.set(x, (1 - atterrit) * 6, z);
       it.g.rotation.y = Math.atan2(camera.position.x - x, camera.position.z - z);
       const estChoisi = choix >= 0 && i === iSel[choix];
-      const leve = estChoisi ? E.out3(p(t, choix ? tb(10) : tb(6), (choix ? tb(10) : tb(6)) + .35)) : 0;
-      const ajout = estChoisi ? M.impulsion(t, choix ? tb(11) : tb(7), 5) : 0;
+      const leve = estChoisi ? E.out4(p(t, choix ? tb(9) : tb(5), (choix ? tb(9) : tb(5)) + .8)) : 0;   // montée au ralenti après le coup
+      const ajout = estChoisi ? M.impulsion(t, choix ? tb(10) : tb(6), 5) : 0;
       const s = 1 + leve * .18 + ajout * .12 + Math.sin(t * 1.4 + i) * .01;
       it.plan.scale.setScalar(s); it.refl.scale.setScalar(s); it.plan.position.y = (.38 + it.hgt / 2) * s + leve * .25 + Math.sin(t * 1.2 + i * 1.7) * .06;
       it.refl.position.y = -it.plan.position.y;
@@ -150,30 +150,30 @@ export function creerInterface() {
       it.halo.material.opacity = (estChoisi ? .35 * leve + ajout * .4 : .06 * front);
       it.anneau.material.color.setRGB(2.2 * (estChoisi ? 1.6 : .6 + front * .4), 1.45 * (estChoisi ? 1.6 : .6 + front * .4), .3);
     });
-    faisceau.material.uniforms.alpha.value = choix >= 0 ? E.out3(p(t, choix ? tb(10) : tb(6), (choix ? tb(10) : tb(6)) + .3)) : 0;
+    faisceau.material.uniforms.alpha.value = choix >= 0 ? E.out3(p(t, choix ? tb(9) : tb(5), (choix ? tb(9) : tb(5)) + .3)) : 0;
     // HUD
     M.css(ui.tete, { opacity: p(t, T0 + .2, T0 + .6), transform: `translateX(${(1 - E.out4(p(t, T0 + .2, T0 + .7))) * -60}px)` });
-    const pk = p(t, T0 + .3, T0 + .7); M.css(ui.panier, { opacity: pk, transform: `translateY(${(1 - E.out4(pk)) * -40}px) scale(${1 + .18 * (M.impulsion(t, tb(8), 6) + M.impulsion(t, tb(12), 6))})` });
-    const nb = t < tb(8) ? 0 : t < tb(12) ? 1 : 2; ui.nb.textContent = nb; ui.tot.textContent = `${nb * 8} ${CFG.devise}`;
+    const pk = p(t, T0 + .3, T0 + .7); M.css(ui.panier, { opacity: pk, transform: `translateY(${(1 - E.out4(pk)) * -40}px) scale(${1 + .18 * (M.impulsion(t, tb(7), 6) + M.impulsion(t, tb(11), 6))})` });
+    const nb = t < tb(7) ? 0 : t < tb(11) ? 1 : 2; ui.nb.textContent = nb; ui.tot.textContent = `${nb * 8} ${CFG.devise}`;
     ui.fiches.forEach((f, k) => {
-      const a = k ? tb(10) : tb(6), b = k ? tb(12.6) : tb(8.6);
+      const a = k ? tb(9) : tb(5), b = k ? tb(11.6) : tb(7.6);
       const kin = E.out4(p(t, a, a + .4)), kout = p(t, b, b + .3);
       M.css(f, { opacity: kin * (1 - kout), transform: `translateX(${(1 - kin) * -80 - kout * 60}px)` });
     });
-    const ab = (t >= tb(6) && t < tb(8.6)) || (t >= tb(10) && t < tb(12.6));
-    const ap = t < tb(8.6) ? p(t, tb(6.2), tb(6.6)) * (1 - p(t, tb(8.2), tb(8.6))) : p(t, tb(10.2), tb(10.6)) * (1 - p(t, tb(12.2), tb(12.6)));
-    const appui = M.impulsion(t, tb(7), 9) + M.impulsion(t, tb(11), 9);
+    const ab = (t >= tb(5) && t < tb(7.6)) || (t >= tb(9) && t < tb(11.6));
+    const ap = t < tb(7.6) ? p(t, tb(5.2), tb(5.6)) * (1 - p(t, tb(7.2), tb(7.6))) : p(t, tb(9.2), tb(9.6)) * (1 - p(t, tb(11.2), tb(11.6)));
+    const appui = M.impulsion(t, tb(6), 9) + M.impulsion(t, tb(10), 9);
     M.css(ui.ajout, { opacity: ab ? ap : 0, transform: `scale(${1 - appui * .08})` });
     // reticule autour du produit choisi
     if (choix >= 0) {
       const it = items[iSel[choix]], c = it.g.position, hh = it.hgt * it.plan.scale.y;
       const [x0, y0] = ecran(v3.set(c.x - it.w * .62, c.y + .2, c.z)), [x1, y1] = ecran(new THREE.Vector3(c.x + it.w * .62, c.y + .55 + hh * 1.05, c.z));
-      const k = E.out3(p(t, choix ? tb(10) : tb(6), (choix ? tb(10) : tb(6)) + .25)), m = (1 - k) * 60;
-      M.css(ui.reticule, { left: Math.min(x0, x1) - m + 'px', top: Math.min(y0, y1) - m + 'px', width: Math.abs(x1 - x0) + 2 * m + 'px', height: Math.abs(y1 - y0) + 2 * m + 'px', opacity: k * (1 - p(t, choix ? tb(11.6) : tb(7.6), choix ? tb(12) : tb(8))) });
+      const k = E.out3(p(t, choix ? tb(9) : tb(5), (choix ? tb(9) : tb(5)) + .25)), m = (1 - k) * 60;
+      M.css(ui.reticule, { left: Math.min(x0, x1) - m + 'px', top: Math.min(y0, y1) - m + 'px', width: Math.abs(x1 - x0) + 2 * m + 'px', height: Math.abs(y1 - y0) + 2 * m + 'px', opacity: k * (1 - p(t, choix ? tb(10.6) : tb(6.6), choix ? tb(11) : tb(7))) });
     } else ui.reticule.style.opacity = 0;
     // vol vers le panier
     ui.vols.forEach((im, k) => {
-      const a = k ? tb(11) : tb(7), u = p(t, a, a + B2);
+      const a = k ? tb(10) : tb(6), u = p(t, a, a + M.B);
       if (u <= 0 || u >= 1) { im.style.opacity = 0; return; }
       const it = items[iSel[k]], c = it.g.position; const [sx, sy] = ecran(new THREE.Vector3(c.x, c.y + 1.6, c.z));
       const r = ui.panier.getBoundingClientRect(), cx = (r.left + 40) / (window.devicePixelRatio ? 1 : 1), cy = r.top + 40;
