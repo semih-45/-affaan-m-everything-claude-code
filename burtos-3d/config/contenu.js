@@ -39,7 +39,8 @@ window.BURTOS3D = {
   orleans: { nom: 'ORLÉANS', coord: '47.90° N · 1.91° E' },
 
   // ---- Tour de burgers (de bas en haut) puis explosion sur le drop ----
-  tour: ['le-montagnard', 'le-big-states', 'le-burtos', 'le-spicy', 'le-mac-10'],
+  // le 3e (au milieu de la tour) est le burger que la caméra suit au ralenti pendant l'explosion : le Big States
+  tour: ['le-montagnard', 'le-burtos', 'le-big-states', 'le-spicy', 'le-mac-10'],
 
   // ---- Interface de sélection ----
   produits: [

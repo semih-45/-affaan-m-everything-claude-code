@@ -4,6 +4,11 @@ import * as M from '../moteur.js';
 const { THREE, V, F, p, mix, E, clamp, CFG, tb } = M;
 
 const T0 = tb(16), T1 = tb(28);
+// déroulé : le téléphone arrive de dos (gravure lisible), se retourne et se pose sur le temps 18 ; le client tape
+// son message et l'envoie sur le temps 19 ; BURTOS écrit… puis répond sur le temps 21 ; position partagée sur le temps 25
+const RETOURNE = tb(17.3), POSE = tb(18), ENVOI = tb(19), ECRIT = tb(19.5), REPONSE = tb(21), POSITION = tb(25);
+// gravure laser au dos (cm) : texte, hauteur de son centre, zone gravée (largeur, hauteur), hauteur des capitales
+const GRAVURE = { texte: 'C’est pas de l’IA', y: -1.2, l: 6.4, h: 1.2, cap: .36, pxcm: 240 };
 // dimensions (1 unité = 1 cm)
 const PW = 7.76, PH = 16.3, PD = .83, PR = 1.28, BORD = .135;
 const EW = 1320, EH = Math.round(EW * (PH - 2 * BORD) / (PW - 2 * BORD));     // écran (px)
@@ -23,6 +28,41 @@ function uvNormalises(g) {
   for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) - b.min.x) / (b.max.x - b.min.x), (pos.getY(i) - b.min.y) / (b.max.y - b.min.y));
   uv.needsUpdate = true; return g;
 }
+// Textures de la gravure : couleur (verre dépoli, plus clair), rugosité (G) et vernis (R : le laser enlève la couche
+// brillante), relief (normales des bords du creux). Elles ne couvrent que la zone gravée : en ClampToEdge, leur bord
+// (dos intact) s'étend à tout le dos. Les UV de ShapeGeometry sont les coordonnées en cm.
+async function gravure() {
+  const G = GRAVURE, w = Math.round(G.l * G.pxcm), h = Math.round(G.h * G.pxcm);
+  const toile = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const police = `500 ${Math.round(G.cap / .727 * G.pxcm)}px Inter`;          // capitales d'Inter : 0,727 em
+  await document.fonts.load(police);
+  const m = toile(), gm = m.getContext('2d', { willReadFrequently: true });
+  gm.fillStyle = '#000'; gm.fillRect(0, 0, w, h);
+  gm.font = police; gm.letterSpacing = '3px'; gm.textAlign = 'center'; gm.fillStyle = '#fff';
+  gm.fillText(G.texte, w / 2, (h + G.cap * G.pxcm) / 2);
+  const b = toile(), gb = b.getContext('2d', { willReadFrequently: true }); gb.filter = 'blur(2.5px)'; gb.drawImage(m, 0, 0);
+  const A = gm.getImageData(0, 0, w, h).data, Hd = gb.getImageData(0, 0, w, h).data;
+  const iC = new ImageData(w, h), iR = new ImageData(w, h), iN = new ImageData(w, h);
+  const fond = [36, 34, 31], grave = [118, 113, 106], prof = 3.5;
+  const hh = (x, y) => Hd[(Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))) * 4] / 255;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4, a = A[i] / 255;
+    for (let c = 0; c < 3; c++) iC.data[i + c] = Math.round(fond[c] + (grave[c] - fond[c]) * a);
+    iR.data[i] = Math.round(255 * (1 - a)); iR.data[i + 1] = Math.round(255 * (.55 + .37 * a));
+    // creux de profondeur prof·hh : n = (-dH/du, -dH/dv, 1) avec H = -prof·hh, v vers le haut (y de la toile vers le bas)
+    const nx = (hh(x + 1, y) - hh(x - 1, y)) / 2 * prof, ny = -(hh(x, y + 1) - hh(x, y - 1)) / 2 * prof, l = Math.hypot(nx, ny, 1);
+    iN.data[i] = Math.round((nx / l * .5 + .5) * 255); iN.data[i + 1] = Math.round((ny / l * .5 + .5) * 255); iN.data[i + 2] = Math.round((1 / l * .5 + .5) * 255);
+    iC.data[i + 3] = iR.data[i + 3] = iN.data[i + 3] = 255;
+  }
+  const tex = (img, srgb) => {
+    const c = toile(); c.getContext('2d').putImageData(img, 0, 0);
+    const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8;
+    t.repeat.set(1 / G.l, 1 / G.h); t.offset.set(.5, -(G.y - G.h / 2) / G.h);
+    return t;
+  };
+  return { couleur: tex(iC, true), rugVernis: tex(iR), relief: tex(iN) };
+}
 
 export function creerTelephone() {
   const scene = new THREE.Scene();
@@ -30,6 +70,8 @@ export function creerTelephone() {
   const dom = M.h('div', 'calque', document.getElementById('ui'));
   const tel = new THREE.Group(); scene.add(tel);
   let ecranTex, ctx, logoImg, avatar, carteImg, bokeh = [], legendes = [];
+  // lumière de présentation du dos : un reflet doux glisse sur le verre (et la gravure) pendant que le téléphone tourne
+  const lumDos = new THREE.PointLight(0xfff1e0, 0, 0, 2); scene.add(lumDos);
   const C = document.createElement('canvas'); C.width = EW; C.height = EH;
 
   async function init() {
@@ -60,8 +102,9 @@ export function creerTelephone() {
     ecran.position.z = PD / 2 + .006; tel.add(ecran);
     const reflet = new THREE.Mesh(new THREE.ShapeGeometry(forme(PW - .1, PH - .1, PR - .05), 24), new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: .03, metalness: 0, clearcoat: 1, clearcoatRoughness: .01, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, envMapIntensity: .55 }));
     reflet.position.z = PD / 2 + .009; tel.add(reflet);
-    // dos : verre givré + plateau photo
-    const dosM = new THREE.MeshPhysicalMaterial({ color: 0x24221f, metalness: .1, roughness: .55, clearcoat: .4, clearcoatRoughness: .5 });
+    // dos : verre givré gravé au laser + plateau photo
+    const gr = await gravure();
+    const dosM = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: gr.couleur, metalness: .1, roughness: 1, roughnessMap: gr.rugVernis, clearcoat: .4, clearcoatMap: gr.rugVernis, clearcoatRoughness: .5, normalMap: gr.relief });
     const dos = new THREE.Mesh(new THREE.ShapeGeometry(forme(PW - .1, PH - .1, PR - .05), 24), dosM); dos.position.z = -PD / 2 - .004; dos.rotation.y = Math.PI; tel.add(dos);
     const plateau = new THREE.Mesh(new THREE.ExtrudeGeometry(forme(PW - .5, 3.3, 1.0), { depth: .12, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 5 }), titane);
     plateau.position.set(0, PH / 2 - 2.05, -PD / 2 - .17); tel.add(plateau);
@@ -205,7 +248,7 @@ export function creerTelephone() {
     g.fillText('iMessage', W / 2, 500); g.fillText('Aujourd’hui 23:46', W / 2, 544); g.textAlign = 'left';
     let y = 576;
     const conv = CFG.conversation;
-    const apparitions = [tb(18), tb(21), tb(25)];          // messages calés sur les coups de la musique
+    const apparitions = [ENVOI, REPONSE, POSITION];        // messages calés sur les coups de la musique
     conv.forEach((m, i) => {
       const a = apparitions[i]; if (t < a) return;
       const client = m.de === 'client', suivant = apparitions[i + 1];
@@ -235,8 +278,8 @@ export function creerTelephone() {
       }
       y += ECART;
     });
-    if (t >= tb(19) && t < tb(21)) {                       // BURTOS est en train d'écrire…
-      const a = tb(19), x = MARGE + 6, w = 165, h = 112;
+    if (t >= ECRIT && t < REPONSE) {                       // BURTOS est en train d'écrire…
+      const a = ECRIT, x = MARGE + 6, w = 165, h = 112;
       const k = E.back(p(t, a, a + .3)), al = clamp(p(t, a, a + .1) * 1.5);
       g.save(); g.globalAlpha = al; g.translate(MARGE, y + h); g.scale(k, k); g.translate(-MARGE, -(y + h));
       g.fillStyle = GRIS;
@@ -252,14 +295,14 @@ export function creerTelephone() {
 
     // ---- barre de saisie : bouton +, champ « iMessage » ----
     const yb = H - 145, x0 = 240, x1 = W - 84, largSaisie = x1 - x0 - 52 - 112;
-    const tape = [...ios(conv[0].texte)], ta = tb(17), tz = tb(18) - .08, n = tape.length;
-    const saisie = t >= ta && t < tb(18) ? tape.slice(0, Math.ceil(n * p(t, ta, tz))).join('') : '';
+    const tape = [...ios(conv[0].texte)], ta = POSE, tz = ENVOI - .08, n = tape.length;
+    const saisie = t >= ta && t < ENVOI ? tape.slice(0, Math.ceil(n * p(t, ta, tz))).join('') : '';
     g.font = TXT;
     if (ligneTapee === null) {                              // instant où le texte tapé passe à la ligne
       ligneTapee = Infinity;
       for (let c = 1; c <= n; c++) if (lignesTexte(g, tape.slice(0, c).join(''), largSaisie).length > 1) { ligneTapee = ta + (c - 1) / n * (tz - ta); break; }
     }
-    const grand = t < tb(18) ? E.out3(p(t, ligneTapee, ligneTapee + .12)) : 1 - E.out3(p(t, tb(18), tb(18) + .15));
+    const grand = t < ENVOI ? E.out3(p(t, ligneTapee, ligneTapee + .12)) : 1 - E.out3(p(t, ENVOI, ENVOI + .15));
     const hf = 120 + LH * grand, fb = yb + 60, ft = fb - hf;
     const appui = Math.sin(Math.PI * p(t, tb(24.3), tb(24.3) + .3)), cp = Math.round(50 + 40 * appui);
     g.save(); g.translate(144, yb); g.scale(1 - .1 * appui, 1 - .1 * appui);
@@ -271,7 +314,7 @@ export function creerTelephone() {
       const lg = lignesTexte(g, saisie, largSaisie);
       g.fillStyle = '#fff'; lg.forEach((l, j) => g.fillText(l, x0 + 52, ft + 77 + j * LH));
       g.fillStyle = BLEU; g.fillRect(x0 + 52 + g.measureText(lg[lg.length - 1]).width + 5, ft + 31 + (lg.length - 1) * LH, 5, 60);
-      const ap = 1 - .14 * Math.sin(Math.PI * p(t, tb(18) - .16, tb(18)));
+      const ap = 1 - .14 * Math.sin(Math.PI * p(t, ENVOI - .16, ENVOI));
       g.save(); g.translate(x1 - 52, fb - 60); g.scale(ap, ap);
       g.fillStyle = BLEU; g.beginPath(); g.arc(0, 0, 40, 0, 7); g.fill();
       g.strokeStyle = '#fff'; g.lineWidth = 6.5; g.beginPath(); g.moveTo(0, 19); g.lineTo(0, -19); g.moveTo(-16, -3); g.lineTo(0, -19); g.lineTo(16, -3); g.stroke();
@@ -290,17 +333,21 @@ export function creerTelephone() {
   function update(t) {
     dessiner(t);
     const u = t - T0;
-    // entrée : le téléphone monte en tournant (dos visible), ralenti, puis se pose face caméra
-    const k = E.out4(p(t, T0, tb(17)));                    // le téléphone se pose sur le coup du temps 17
-    const ry = mix(Math.PI * 1.15, 0, E.io3(p(t, T0, tb(17)))) + Math.sin(u * .9) * .07 * k;
-    tel.rotation.set(mix(.5, -.04, k) + Math.sin(u * .7) * .03, ry, mix(-.35, .02, k) + Math.sin(u * .6) * .015);
-    tel.position.set(0, mix(-24, 0, k), 0);
+    // entrée : le téléphone monte en montrant son dos (presque de face : la gravure se lit), puis se retourne
+    // et se pose face caméra sur le coup du temps 18
+    const dosV = E.out3(p(t, T0, RETOURNE)), k = E.io3(p(t, RETOURNE, POSE));
+    const ry = mix(mix(Math.PI * 1.12, Math.PI * .985, dosV), 0, k) + Math.sin(u * .9) * .07 * k;
+    tel.rotation.set(mix(mix(.42, .12, dosV), -.04, k) + Math.sin(u * .7) * .03, ry, mix(mix(-.3, -.06, dosV), .02, k) + Math.sin(u * .6) * .015);
+    tel.position.set(0, mix(-24, 0, E.out3(p(t, T0, POSE))), 0);
+    lumDos.position.set(7, tel.position.y + 6, 13); lumDos.intensity = 420 * (1 - E.io2(clamp(k / .4)));   // éteinte avant que l'écran ne passe face caméra
     // caméra : plan d'ensemble à l'entrée, puis gros plan qui suit les messages, puis plongée dans la carte
     tel.updateMatrixWorld();
     const fin = E.in3(p(t, tb(26), T1));
     const yl = mix(mix(mix(F(3.2, 2.2), F(1.2, .8), E.io2(p(t, tb(20.4), tb(21.4)))), F(-2.2, -1.6), E.io2(p(t, tb(24.4), tb(25.4)))), 0, 0);
-    const proche = E.io3(p(t, tb(17.4), tb(18.4)));
-    const dist = mix(F(41, 37), F(24, 27), proche);
+    const proche = E.io3(p(t, tb(18.4), tb(19.4)));
+    // léger travelling avant sur le dos gravé, rendu pendant le retournement (cadrage d'origine une fois posé)
+    const avance = F(3, 3) * (E.io2(p(t, T0, RETOURNE)) - E.io2(p(t, RETOURNE, POSE)));
+    const dist = mix(F(41, 37) - avance, F(24, 27), proche);
     const cible = tel.localToWorld(new THREE.Vector3(0, mix(0, yl, proche), PD / 2));
     let cx = cible.x, cy = cible.y, cz = cible.z + dist;
     if (posCarte && fin > 0) {
@@ -310,7 +357,7 @@ export function creerTelephone() {
       camera.position.set(cx, cy, cz); camera.lookAt(mix(cible.x, pc.x, fin), mix(cible.y, pc.y, fin), pc.z);
     } else { camera.position.set(cx, cy, cz); camera.lookAt(cible); }
     bokeh.forEach((s, i) => { s.position.x = s.userData.x + Math.sin(t * .3 + s.userData.ph) * 2 - u * 1.2; s.position.y = s.userData.y + Math.cos(t * .25 + s.userData.ph) * 1.5; });
-    legendes.forEach((e, i) => { const a = i < 2 ? tb(18) : tb(21), kk = p(t, a + i % 2 * .12, a + i % 2 * .12 + .45); M.lettresMontent(e, t, a + i % 2 * .12, .4, .018); e.style.opacity = 1 - p(t, tb(26), tb(26.8)); });
+    legendes.forEach((e, i) => { const a = i < 2 ? ENVOI : REPONSE, kk = p(t, a + i % 2 * .12, a + i % 2 * .12 + .45); M.lettresMontent(e, t, a + i % 2 * .12, .4, .018); e.style.opacity = 1 - p(t, tb(26), tb(26.8)); });
     const entree = 1 - p(t, T0, T0 + .22);
     return { bloom: .35, rayon: .4, seuil: .95, flash: E.in2(entree) * .55 + E.in3(p(t, tb(27.2), T1)) * 1.1, flashCol: 0xffc640, zoom: fin * .35 + E.in2(entree) * .3, ca: .0007, vign: .75 };
   }

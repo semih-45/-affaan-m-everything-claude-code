@@ -287,7 +287,7 @@ export function creerVille() {
   function ralentiOrbite(t) { return M.ralenti(t, [[8.35, .55], [9.4, .22], [D - .1, .14], [D + .08, 1.75], [D + 1.0, 1.5], [D + 1.55, .25], [T1, .55]]); }
 
   const tauExp = t => M.ralenti(t, [[D, 2.6], [D + .1, 1.8], [D + .24, .2], [D + 1.2, .14], [tb(3), .7], [T1, 2.2]]);
-  // burger héros (le BURTOS, au milieu de la tour) : jaillit vers le haut, du côté où passe la caméra en milieu de plan
+  // burger héros (le Big States, au milieu de la tour : 3e de CFG.tour) : jaillit vers le haut, du côté où passe la caméra en milieu de plan
   const vHeros = new THREE.Vector3(); let dirHeros = null;
   function heros(t, out) {
     if (!dirHeros) { const a = 2.15 + ralentiOrbite(D) + 1.1; dirHeros = new THREE.Vector3(Math.cos(a) * .75, .55, Math.sin(a) * .75).normalize(); }

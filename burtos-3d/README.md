@@ -7,9 +7,9 @@ Film 3D temps réel (three.js) rendu image par image en 4K, calé sur le tempo d
 |---|---|
 | 0 – 6,9 s | Espace : la Terre de nuit, lever de soleil, logo BURTOS en 3D, « Burtos vous accompagne toutes les nuits de 20h à 5h » |
 | 4,9 – 7,4 s | Chute depuis l'espace jusqu'à Orléans, traversée des nuages |
-| 7,4 – 12,3 s | Orléans en 3D (vrais bâtiments, rues et Loire — IGN BD TOPO), tour de burgers place du Martroi, **explosion au ralenti sur le drop** |
+| 7,4 – 12,3 s | Orléans en 3D (vrais bâtiments, rues et Loire — IGN BD TOPO), tour de burgers place du Martroi, **explosion au ralenti sur le drop** : la caméra suit le Big States qui jaillit de la tour, puis plonge dedans |
 | 12,3 – 17,8 s | Interface : carrousel de la carte, sélection du tacos Steak Tenders puis du burger Le Spicy, panier, « Commander » |
-| 17,8 – 23,4 s | Smartphone 3D, écran au style iMessage (mode sombre) : conversation client, partage de position (place du Martroi, lieu public) |
+| 17,8 – 23,4 s | Smartphone 3D : il arrive de dos (gravure laser « C’est pas de l’IA »), se retourne ; écran au style iMessage (mode sombre) : conversation client, partage de position (place du Martroi, lieu public) |
 | 23,4 – 29,0 s | Carte : Orléans et son agglomération, puis rayon de 30 km et communes desservies, minimum de commande |
 | 29,0 – 33,6 s | Remontée dans l'espace, logo, « pour vos envies de nuit de 20h jusqu'à 5h du matin », téléphone et Snapchat |
 
