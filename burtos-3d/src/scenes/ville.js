@@ -263,14 +263,21 @@ export function creerVille() {
       cam.up.set(Math.cos(ang + Math.PI) * (1 - tilt) + 0, tilt, Math.sin(ang + Math.PI) * (1 - tilt)).normalize();
       cam.lookAt(regard);
     } else {
-      // orbite au ralenti autour de la tour, puis recul après l'explosion
-      const u = t - 8.35;
+      // orbite au ralenti autour de la tour ; au drop, l'orbite se recentre sur le burger héros qui jaillit de la tour :
+      // la caméra le suit et tourne autour de lui au ralenti (l'explosion et la ville défilent derrière), puis plonge dedans
       const ang = 2.15 + ralentiOrbite(t);
-      const ap = p(t, D, T1), recul = E.out3(p(t, D, D + 1.6)), grue = Math.sin(Math.PI * p(t, D, D + 1.5));
-      const rad = mix(900, 175, E.out3(p(t, 8.35, 9.8))) + recul * 55 - grue * 25 - E.in3(p(t, tb(3), T1)) * 120;
-      const y = mix(520, 70, E.out3(p(t, 8.35, 9.8))) + mix(0, 90, E.io2(p(t, 9.2, D))) + recul * 25 + grue * 45 - E.in3(p(t, tb(3), T1)) * 30;
-      cam.position.set(Math.cos(ang) * rad, y, Math.sin(ang) * rad);
+      const recul = E.out3(p(t, D, D + 1.6)), grue = Math.sin(Math.PI * p(t, D, D + 1.5));
+      let rad = mix(900, 175, E.out3(p(t, 8.35, 9.8))) + recul * 55 - grue * 25;
+      let y = mix(520, 70, E.out3(p(t, 8.35, 9.8))) + mix(0, 90, E.io2(p(t, 9.2, D))) + recul * 25 + grue * 45, cx = 0, cz = 0;
       regard.set(0, mix(110, 150, E.io2(p(t, 8.6, D))) + recul * 10, 0);
+      if (t > D) {
+        const H = heros(t, vHeros), suit = E.io2(p(t, D, D + .6)), approche = E.io2(p(t, D + .1, D + 1.2)), plonge = E.in3(p(t, tb(3), T1));
+        cx = H.x * suit; cz = H.z * suit;
+        rad = mix(mix(rad, F(120, 100), approche), 12, plonge);
+        y = mix(mix(y, H.y + 14, approche), H.y + 2, plonge);
+        regard.lerp(H, E.io2(p(t, D, D + .4)));
+      }
+      cam.position.set(cx + Math.cos(ang) * rad, y, cz + Math.sin(ang) * rad);
       cam.up.set(0, 1, 0); cam.lookAt(regard);
       if (t > D) { const s = M.impulsion(t, D, 3.2) * 4.5; cam.position.x += Math.sin(t * 87) * s; cam.position.y += Math.cos(t * 71) * s; }
     }
@@ -279,8 +286,14 @@ export function creerVille() {
   // bullet time : au drop, l'explosion est au ralenti mais la caméra tourne vite autour (≈ 110°), puis ralentit
   function ralentiOrbite(t) { return M.ralenti(t, [[8.35, .55], [9.4, .22], [D - .1, .14], [D + .08, 1.75], [D + 1.0, 1.5], [D + 1.55, .25], [T1, .55]]); }
 
-  let camD = null;
   const tauExp = t => M.ralenti(t, [[D, 2.6], [D + .1, 1.8], [D + .24, .2], [D + 1.2, .14], [tb(3), .7], [T1, 2.2]]);
+  // burger héros (le BURTOS, au milieu de la tour) : jaillit vers le haut, du côté où passe la caméra en milieu de plan
+  const vHeros = new THREE.Vector3(); let dirHeros = null;
+  function heros(t, out) {
+    if (!dirHeros) { const a = 2.15 + ralentiOrbite(D) + 1.1; dirHeros = new THREE.Vector3(Math.cos(a) * .75, .55, Math.sin(a) * .75).normalize(); }
+    const tau = Math.max(0, tauExp(t)), d = 150 * (1 - Math.exp(-tau * 1.25));
+    return out.set(0, burgers[2].userData.y, 0).addScaledVector(dirHeros, d);
+  }
 
   function update(t) {
     U.temps.value = t;
@@ -306,12 +319,12 @@ export function creerVille() {
         s.position.set(0, d.y + flotte, 0); s.material.rotation = Math.sin(t * .8 + i) * .02; s.material.opacity = allumage;
         s.scale.set(d.w, d.h, 1);
       } else {
-        if (!camD) { const c = camera.clone(); poseCamera(D + 1.3, c); camD = c.position.clone(); }   // le burger file vers l'objectif pendant le bullet time
-        let dir, portee = F(250, 85);                                                  // en vertical, les burgers restent dans le cadre
-        if (i === 2) { dir = camD.clone().sub(new THREE.Vector3(0, d.y, 0)); portee = dir.length() * 1.15; dir.normalize(); dir.x += .1; dir.y += .06; dir.normalize(); }
-        else { const a = Math.atan2(camD.z, camD.x) + Math.PI * .5 + i * 1.45, up = .08 + (i - 2) * .14; dir = new THREE.Vector3(Math.cos(a), up, Math.sin(a)).normalize(); }
-        const dist = portee * (1 - Math.exp(-tau * 1.25));
-        s.position.set(dir.x * dist, d.y + dir.y * dist, dir.z * dist);
+        if (i === 2) heros(t, s.position);                                          // le burger que la caméra suit
+        else {
+          const a = 2.15 + ralentiOrbite(D + 1.3) + Math.PI * .5 + i * 1.45, up = .08 + (i - 2) * .14, dir = new THREE.Vector3(Math.cos(a), up, Math.sin(a)).normalize();
+          const dist = F(250, 110) * (1 - Math.exp(-tau * 1.25));
+          s.position.set(dir.x * dist, d.y + dir.y * dist, dir.z * dist);
+        }
         s.material.rotation = tau * (i % 2 ? .5 : -.45);
         const g = 1 + tau * .06; s.scale.set(d.w * g, d.h * g, 1);
       }

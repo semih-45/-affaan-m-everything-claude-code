@@ -23,7 +23,7 @@ window.BURTOS3D = {
   ralentis: [[4, 6, .4, 'doux'], [9, 16, .45, 'doux'], [16, 28, .5, 'doux'], [40, 52, .35]],   // 'doux' : vitesse continue, sans à-coup
   attenuation: [[4, 28, 0, .5]],   // menu et téléphone : pas de coup de zoom / rotation / secousse (aucun effet de coupure), lumière adoucie
   // coupes de cadrage sur les temps : [premier temps, dernier temps, [[échelle, décalage x, décalage y] (en fraction de l'image), ...]]
-  coupes: [[1, 4, [[1.28, .08, .05], [1, 0, 0], [1.18, -.06, -.04]]]],   // pendant le bullet time (pas sur les écrans avec du texte)
+  coupes: [],   // aucune : pendant le bullet time, la caméra suit le burger en continu (un recadrage sec casserait le ralenti)
 
   marque: {
     logo: 'assets/logo/logo-disque.png',
