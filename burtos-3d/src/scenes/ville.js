@@ -307,7 +307,7 @@ export function creerVille() {
         s.scale.set(d.w, d.h, 1);
       } else {
         if (!camD) { const c = camera.clone(); poseCamera(D + 1.3, c); camD = c.position.clone(); }   // le burger file vers l'objectif pendant le bullet time
-        let dir, portee = 250;
+        let dir, portee = F(250, 85);                                                  // en vertical, les burgers restent dans le cadre
         if (i === 2) { dir = camD.clone().sub(new THREE.Vector3(0, d.y, 0)); portee = dir.length() * 1.15; dir.normalize(); dir.x += .1; dir.y += .06; dir.normalize(); }
         else { const a = Math.atan2(camD.z, camD.x) + Math.PI * .5 + i * 1.45, up = .08 + (i - 2) * .14; dir = new THREE.Vector3(Math.cos(a), up, Math.sin(a)).normalize(); }
         const dist = portee * (1 - Math.exp(-tau * 1.25));
