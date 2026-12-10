@@ -8,7 +8,7 @@ const T0 = tb(16), T1 = tb(28);
 // son message et l'envoie sur le temps 19 ; BURTOS écrit… puis répond sur le temps 21 ; position partagée sur le temps 25
 const RETOURNE = tb(17.3), POSE = tb(18), ENVOI = tb(19), ECRIT = tb(19.5), REPONSE = tb(21), POSITION = tb(25);
 // gravure laser au dos (cm) : texte, hauteur de son centre, zone gravée (largeur, hauteur), hauteur des capitales
-const GRAVURE = { texte: 'C’est pas de l’IA', y: -1.2, l: 6.4, h: 1.2, cap: .36, pxcm: 240 };
+const GRAVURE = { texte: 'C’est pas de l’IA hehehe', y: -1.2, l: 6.8, h: 1.2, cap: .36, pxcm: 240 };
 // dimensions (1 unité = 1 cm)
 const PW = 7.76, PH = 16.3, PD = .83, PR = 1.28, BORD = .135;
 const EW = 1320, EH = Math.round(EW * (PH - 2 * BORD) / (PW - 2 * BORD));     // écran (px)
@@ -34,12 +34,14 @@ function uvNormalises(g) {
 async function gravure() {
   const G = GRAVURE, w = Math.round(G.l * G.pxcm), h = Math.round(G.h * G.pxcm);
   const toile = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-  const police = `500 ${Math.round(G.cap / .727 * G.pxcm)}px Inter`;          // capitales d'Inter : 0,727 em
-  await document.fonts.load(police);
+  let taille = Math.round(G.cap / .727 * G.pxcm);                              // capitales d'Inter : 0,727 em
+  await document.fonts.load(`500 ${taille}px Inter`);
   const m = toile(), gm = m.getContext('2d', { willReadFrequently: true });
   gm.fillStyle = '#000'; gm.fillRect(0, 0, w, h);
-  gm.font = police; gm.letterSpacing = '3px'; gm.textAlign = 'center'; gm.fillStyle = '#fff';
-  gm.fillText(G.texte, w / 2, (h + G.cap * G.pxcm) / 2);
+  gm.letterSpacing = '3px'; gm.textAlign = 'center'; gm.fillStyle = '#fff'; gm.font = `500 ${taille}px Inter`;
+  const lt = gm.measureText(G.texte).width, lmax = w - .4 * G.pxcm;            // le texte tient dans la zone (2 mm de marge)
+  if (lt > lmax) { taille = Math.floor(taille * lmax / lt); gm.font = `500 ${taille}px Inter`; }
+  gm.fillText(G.texte, w / 2, (h + taille * .727) / 2);
   const b = toile(), gb = b.getContext('2d', { willReadFrequently: true }); gb.filter = 'blur(2.5px)'; gb.drawImage(m, 0, 0);
   const A = gm.getImageData(0, 0, w, h).data, Hd = gb.getImageData(0, 0, w, h).data;
   const iC = new ImageData(w, h), iR = new ImageData(w, h), iN = new ImageData(w, h);
