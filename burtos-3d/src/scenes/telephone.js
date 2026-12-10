@@ -1,4 +1,4 @@
-/* SCÈNE TÉLÉPHONE — smartphone haut de gamme modélisé en 3D (titane, verre, bloc photo), écran de messagerie
+/* SCÈNE TÉLÉPHONE — smartphone haut de gamme modélisé en 3D (titane, verre, bloc photo), écran iMessage (mode sombre)
    animé : le client écrit, BURTOS répond, le client partage sa position (place publique d'Orléans). */
 import * as M from '../moteur.js';
 const { THREE, V, F, p, mix, E, clamp, CFG, tb } = M;
@@ -29,7 +29,7 @@ export function creerTelephone() {
   const camera = new THREE.PerspectiveCamera(F(26, 34), M.ASP, .5, 500);
   const dom = M.h('div', 'calque', document.getElementById('ui'));
   const tel = new THREE.Group(); scene.add(tel);
-  let ecranTex, ctx, logoImg, carteImg, bokeh = [], legendes = [];
+  let ecranTex, ctx, logoImg, avatar, carteImg, bokeh = [], legendes = [];
   const C = document.createElement('canvas'); C.width = EW; C.height = EH;
 
   async function init() {
@@ -88,6 +88,8 @@ export function creerTelephone() {
     }
     // ---- images pour l'écran ----
     logoImg = await chargerImg(CFG.marque.logo);
+    avatar = document.createElement('canvas'); avatar.width = avatar.height = 368;           // logo réduit pour l'avatar du contact
+    { const ga = avatar.getContext('2d'); ga.imageSmoothingQuality = 'high'; ga.drawImage(logoImg, 0, 0, 368, 368); }
     carteImg = await dessinerCarte();
     // ---- légendes latérales (format horizontal) ----
     if (!V) {
@@ -98,113 +100,188 @@ export function creerTelephone() {
   }
   function chargerImg(src) { return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.src = src; }); }
 
-  // carte de la position partagée (style sombre) : rues réelles du centre d'Orléans
+  // carte de la position partagée (style Plans, mode sombre) : rues réelles du centre d'Orléans
   async function dessinerCarte() {
     const d = await fetch('assets/geo/ville.json').then(r => r.json());
     const c = document.createElement('canvas'); c.width = 1040; c.height = 620; const g = c.getContext('2d');
     const S = 1.05, cx = c.width / 2, cy = c.height / 2 + 40, X = x => cx + x * S, Y = y => cy - y * S;
-    g.fillStyle = '#1b1e25'; g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = '#1e3550';
+    g.fillStyle = 'rgb(51,52,55)'; g.fillRect(0, 0, c.width, c.height);          // teintes compensées (voir couleurs iOS plus bas)
+    g.fillStyle = 'rgb(46,56,72)';
     d.eau.forEach(e => { g.beginPath(); for (let i = 0; i < e.length; i += 2) g[i ? 'lineTo' : 'moveTo'](X(e[i]), Y(e[i + 1])); g.closePath(); g.fill(); });
-    g.fillStyle = '#23272f';
+    g.fillStyle = 'rgb(57,58,62)';
     d.batiments.forEach(b => { if (Math.abs(b[1]) > 600 || Math.abs(b[2]) > 400) return; g.beginPath(); for (let i = 1; i < b.length; i += 2) g[i > 1 ? 'lineTo' : 'moveTo'](X(b[i]), Y(b[i + 1])); g.closePath(); g.fill(); });
     [5, 4, 3, 2, 1].forEach(imp => {
-      g.strokeStyle = imp <= 2 ? '#8a7440' : imp === 3 ? '#5c6170' : '#3d424e'; g.lineWidth = imp <= 2 ? 9 : imp === 3 ? 7 : imp === 4 ? 5 : 3.2; g.lineCap = g.lineJoin = 'round';
+      g.strokeStyle = imp <= 2 ? 'rgb(104,92,66)' : imp === 3 ? 'rgb(78,79,84)' : 'rgb(66,67,71)'; g.lineWidth = imp <= 2 ? 9 : imp === 3 ? 7 : imp === 4 ? 5 : 3.2; g.lineCap = g.lineJoin = 'round';
       d.rues.forEach(r => { if (r[0] !== imp) return; g.beginPath(); for (let i = 1; i < r.length; i += 2) g[i > 1 ? 'lineTo' : 'moveTo'](X(r[i]), Y(r[i + 1])); g.stroke(); });
     });
-    // repère : place du Martroi
+    // épingle rouge façon Plans sur la place du Martroi
     const px = X(0), py = Y(0);
-    const gr = g.createRadialGradient(px, py, 0, px, py, 90); gr.addColorStop(0, 'rgba(255,210,26,.45)'); gr.addColorStop(1, 'rgba(255,210,26,0)'); g.fillStyle = gr; g.beginPath(); g.arc(px, py, 90, 0, 7); g.fill();
-    g.fillStyle = '#FFD21A'; g.beginPath(); g.moveTo(px, py); g.bezierCurveTo(px - 34, py - 46, px - 34, py - 92, px, py - 92); g.bezierCurveTo(px + 34, py - 92, px + 34, py - 46, px, py); g.fill();
-    g.fillStyle = '#111'; g.beginPath(); g.arc(px, py - 62, 13, 0, 7); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(px, py + 2, 17, 6, 0, 0, 7); g.fill();
+    g.beginPath(); g.moveTo(px, py);
+    g.bezierCurveTo(px - 10, py - 20, px - 34, py - 38, px - 34, py - 64); g.arc(px, py - 64, 34, Math.PI, 0);
+    g.bezierCurveTo(px + 34, py - 38, px + 10, py - 20, px, py); g.closePath();
+    g.fillStyle = '#FF3B30'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(px, py - 64, 12, 0, 7); g.fill();
     return c;
   }
 
-  // ---------- dessin de l'écran de messagerie ----------
-  function bulle(g, x, y, w, h, r, coul, queue) {
-    g.fillStyle = coul; g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
-    g.lineTo(x + w, y + h - (queue === 'd' ? 10 : r)); g.quadraticCurveTo(x + w, y + h, x + w - (queue === 'd' ? 10 : r), y + h);
-    g.lineTo(x + (queue === 'g' ? 10 : r), y + h); g.quadraticCurveTo(x, y + h, x, y + h - (queue === 'g' ? 10 : r)); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.fill();
+  // ---------- écran de messagerie au style iMessage (mode sombre) ----------
+  // tailles relevées sur une capture d'iPhone : l'écran fait 1320 px de large (@3x), comme un vrai écran
+  const POL = (poids, taille) => `${poids} ${taille}px Inter, "Noto Color Emoji", sans-serif`;
+  const TXT = POL(400, 50), LH = 60, PADX = 44, RB = 58, MARGE = 48, BMAX = 900, ECART = 31;
+  // couleurs iOS pré-compensées : l'étalonnage final (contraste, ACES) écrase les gris sombres et sature les bleus ;
+  // ces valeurs (mesurées sur une mire rendue en 3D) redonnent à l'image les teintes d'un vrai écran d'iPhone
+  // (#262628 des bulles grises, #8D8D92 des petits textes, bleu iMessage #5398F7 → #4190F7)
+  const GRIS = 'rgb(53,53,54)', GRIS_TXT = 'rgb(104,104,108)', GRIS_PH = 'rgb(82,82,83)', BLEU = 'rgb(72,108,255)';
+  const VERRE = 'rgb(53,53,54)', CHAMP = 'rgb(50,50,51)';
+  // queue des bulles : de (62,0) à (0,-62), relatif au coin bas-gauche de la bulle
+  const QUEUE = [[52, 8, 40, 18, 29, 20.5], [25, 21.5, 23.5, 18, 26, 15], [31, 6, 33, -4, 28, -9], [18, -17, 0, -35, 0, -62]];
+  const ios = s => s.replace(/'/g, '’').replace(/ ([!?;:])/g, '\u202F$1');     // apostrophe typographique, espace fine insécable
+  function cheminBulle(g, x, y, w, h, cote) {          // cote : 'g' message reçu (queue à gauche), 'd' message envoyé
+    const r = Math.min(RB, h / 2), b = y + h, X = x + w;
+    g.beginPath(); g.moveTo(x + r, y); g.lineTo(X - r, y); g.arcTo(X, y, X, y + r, r);
+    if (cote === 'd') {
+      g.lineTo(X, b - 62);
+      for (let i = QUEUE.length - 1; i >= 0; i--) {     // la même queue, en miroir et parcourue à l'envers
+        const c = QUEUE[i], fin = i > 0 ? QUEUE[i - 1].slice(4) : [62, 0];
+        g.bezierCurveTo(X - c[2], b + c[3], X - c[0], b + c[1], X - fin[0], b + fin[1]);
+      }
+    } else { g.lineTo(X, b - r); g.arcTo(X, b, X - r, b, r); }
+    if (cote === 'g') { g.lineTo(x + 62, b); QUEUE.forEach(c => g.bezierCurveTo(x + c[0], b + c[1], x + c[2], b + c[3], x + c[4], b + c[5])); }
+    else { g.lineTo(x + r, b); g.arcTo(x, b, x, b - r, r); }
+    g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r); g.closePath();
+  }
+  function verre(g, x, y, w, h, r, fond) {            // bouton « verre » d'iOS : fond sombre et liseré lumineux
+    g.fillStyle = fond || VERRE; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill();
+    const l = g.createLinearGradient(0, y, 0, y + h);
+    l.addColorStop(0, 'rgba(255,255,255,.30)'); l.addColorStop(.3, 'rgba(255,255,255,.07)'); l.addColorStop(.72, 'rgba(255,255,255,.04)'); l.addColorStop(1, 'rgba(255,255,255,.20)');
+    g.strokeStyle = l; g.lineWidth = 2.6; g.beginPath(); g.roundRect(x + 1.3, y + 1.3, w - 2.6, h - 2.6, r - 1.3); g.stroke();
   }
   function lignesTexte(g, texte, largeur) {
     const mots = texte.split(' '), lignes = []; let l = '';
     mots.forEach(m => { const essai = l ? l + ' ' + m : m; if (g.measureText(essai).width > largeur && l) { lignes.push(l); l = m; } else l = essai; });
     if (l) lignes.push(l); return lignes;
   }
-  const FONT = '600 64px Mont, "Noto Color Emoji", sans-serif', HAUT_L = 84;
+  let degradeBleu, ligneTapee = null;
   function dessiner(t) {
     const g = ctx || (ctx = C.getContext('2d'));
     const W = EW, H = EH;
-    // fond
-    const fd = g.createLinearGradient(0, 0, 0, H); fd.addColorStop(0, '#121216'); fd.addColorStop(1, '#09090b'); g.fillStyle = fd; g.fillRect(0, 0, W, H);
-    g.globalAlpha = .045; g.fillStyle = '#FFD21A'; for (let y = 420; y < H - 250; y += 64) for (let x = (y / 64 % 2) * 32 + 20; x < W; x += 64) g.fillRect(x, y, 4, 4); g.globalAlpha = 1;
-    // barre d'état + îlot
-    g.fillStyle = '#fff'; g.font = '700 50px Mont'; g.textBaseline = 'middle'; g.fillText(CFG.contact.heure, 92, 82);
-    g.fillStyle = '#000'; bulle(g, W / 2 - 190, 32, 380, 108, 54, '#000');
-    for (let i = 0; i < 4; i++) { g.fillStyle = '#fff'; g.fillRect(W - 330 + i * 22, 98 - 12 - i * 9, 14, 12 + i * 9); }
-    g.font = '700 40px Mont'; g.fillText('5G', W - 232, 84);
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 4; g.beginPath(); g.roundRect(W - 160, 64, 84, 40, 12); g.stroke(); g.fillStyle = '#FFD21A'; g.beginPath(); g.roundRect(W - 154, 70, 58, 28, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(W - 72, 76, 6, 16);
-    // en-tête
-    g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(0, 170, W, 210);
-    g.fillStyle = '#FFD21A'; g.font = '700 80px Mont'; g.fillText('‹', 56, 270);
-    g.save(); g.beginPath(); g.arc(230, 275, 70, 0, 7); g.clip(); g.drawImage(logoImg, 160, 205, 140, 140); g.restore();
-    g.strokeStyle = '#FFD21A'; g.lineWidth = 5; g.beginPath(); g.arc(230, 275, 72, 0, 7); g.stroke();
-    g.fillStyle = '#fff'; g.font = '900 70px Mont'; g.fillText(CFG.contact.nom, 330, 246);
-    g.fillStyle = '#3ddc84'; g.beginPath(); g.arc(344, 312, 11, 0, 7); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.66)'; g.font = '600 42px Mont'; g.fillText(CFG.contact.statut, 368, 316);
-    g.strokeStyle = '#FFD21A'; g.lineWidth = 6; g.beginPath(); g.arc(W - 120, 272, 34, -.9, 2.5); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(0, 380, W, 2);
-    // puce de date
-    g.font = '700 32px Raj'; g.fillStyle = 'rgba(255,255,255,.08)'; bulle(g, W / 2 - 170, 420, 340, 58, 29, 'rgba(255,255,255,.08)'); g.fillStyle = 'rgba(255,255,255,.6)'; g.textAlign = 'center'; g.fillText("AUJOURD'HUI · 23:46", W / 2, 451); g.textAlign = 'left';
-    // messages
-    let y = 530;
+    if (!degradeBleu) { degradeBleu = g.createLinearGradient(0, 0, 0, H); degradeBleu.addColorStop(0, 'rgb(76,113,255)'); degradeBleu.addColorStop(1, 'rgb(68,105,255)'); }
+    g.globalAlpha = 1; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+
+    // ---- barre d'état ----
+    g.fillStyle = '#fff'; g.font = POL(600, 54); g.textAlign = 'center'; g.fillText(CFG.contact.heure, 268, 116); g.textAlign = 'left';
+    [19, 26, 33, 40].forEach((hb, i) => { g.beginPath(); g.roundRect(W - 375 + i * 17, 119 - hb, 10.5, hb, 5); g.fill(); });
+    const wx = W - 260, wy = 117, ang = -Math.PI / 2;
+    g.beginPath(); g.moveTo(wx, wy); g.arc(wx, wy, 14, ang - .7, ang + .7); g.closePath(); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); g.lineWidth = 8;
+    [23, 36].forEach(rr => { g.beginPath(); g.arc(wx, wy, rr, ang - .68, ang + .68); g.stroke(); });
+    const bx = W - 207;
+    g.fillStyle = 'rgba(255,255,255,.38)'; g.beginPath(); g.roundRect(bx, 76, 79, 41, 12.5); g.fill();
+    g.save(); g.clip(); g.fillStyle = '#fff'; g.fillRect(bx, 76, 79 * .86, 41); g.restore();
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(bx + 81, 96.5, 5.5, 7.5, 0, -Math.PI / 2, Math.PI / 2); g.fill();
+
+    // ---- en-tête : retour, avatar BURTOS, nom, appel vidéo ----
+    verre(g, 48, 187, 237, 129, 64.5);
+    g.strokeStyle = '#fff'; g.lineWidth = 7; g.beginPath(); g.moveTo(117, 226); g.lineTo(90, 252); g.lineTo(117, 278); g.stroke();
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(151, 224, 82, 56, 28); g.fill();
+    g.fillStyle = '#000'; g.font = POL(600, 38); g.textAlign = 'center'; g.fillText('12', 192, 266); g.textAlign = 'left';
+    const ax = W / 2, ay = 276;
+    g.save(); g.beginPath(); g.arc(ax, ay, 90, 0, 7); g.clip(); g.drawImage(avatar, ax - 92, ay - 92, 184, 184); g.restore();
+    g.font = POL(700, 50); const nom = CFG.contact.nom, pw = g.measureText(nom).width + 100, pl = ax - pw / 2;
+    verre(g, pl, 352, pw, 88, 44);
+    g.fillStyle = '#fff'; g.fillText(nom, pl + 41, 414);
+    g.strokeStyle = GRIS_TXT; g.lineWidth = 4.5; const chx = pl + pw - 38;
+    g.beginPath(); g.moveTo(chx - 5, 384); g.lineTo(chx + 4, 396); g.lineTo(chx - 5, 408); g.stroke();
+    const vx = W - 113, vy = 252;
+    verre(g, vx - 64, vy - 64, 128, 128, 64);
+    g.strokeStyle = '#fff'; g.lineWidth = 5;
+    g.beginPath(); g.roundRect(vx - 38, vy - 23, 56, 46, 10); g.stroke();
+    g.beginPath(); g.moveTo(vx + 21, vy - 10); g.lineTo(vx + 38, vy - 19); g.lineTo(vx + 38, vy + 19); g.lineTo(vx + 21, vy + 10); g.closePath(); g.stroke();
+
+    // ---- conversation ----
+    g.fillStyle = GRIS_TXT; g.font = POL(500, 34); g.textAlign = 'center';
+    g.fillText('iMessage', W / 2, 500); g.fillText('Aujourd’hui 23:46', W / 2, 544); g.textAlign = 'left';
+    let y = 576;
     const conv = CFG.conversation;
     const apparitions = [tb(18), tb(21), tb(25)];          // messages calés sur les coups de la musique
-    const ecritBurtos = t >= tb(19) && t < tb(21);
     conv.forEach((m, i) => {
       const a = apparitions[i]; if (t < a) return;
-      const k = E.back(p(t, a, a + .32)), al = clamp(p(t, a, a + .12) * 1.5);
-      g.save(); g.globalAlpha = al;
-      if (m.position) {
-        const w = 900, h = 540 + 180, x = W - 50 - w;
-        g.translate(x + w, y + h); g.scale(k, k); g.translate(-(x + w), -(y + h));
-        bulle(g, x, y, w, h, 46, '#2b2b33', 'd');
-        g.save(); g.beginPath(); g.roundRect(x + 14, y + 14, w - 28, 526, 38); g.clip(); g.drawImage(carteImg, x + 14, y + 14, w - 28, 526); g.restore();
-        g.fillStyle = '#fff'; g.font = '800 56px Mont, "Noto Color Emoji"'; g.fillText('📍 ' + m.position.titre, x + 40, y + 610);
-        g.fillStyle = 'rgba(255,255,255,.72)'; g.font = '600 48px Mont'; g.fillText(m.position.lieu, x + 40, y + 676);
-        posCarte = { x: x + 14, y: y + 14, w: w - 28, h: 526 };
-        y += h + 40;
+      const client = m.de === 'client', suivant = apparitions[i + 1];
+      const k = E.back(p(t, a, a + .32)), al = clamp(p(t, a, a + .12) * 1.5), glisse = client ? (1 - E.out3(p(t, a, a + .3))) * 90 : 0;
+      let w, h, lignes;
+      if (m.position) { w = 860; h = 512 + 158; }
+      else { g.font = TXT; lignes = lignesTexte(g, ios(m.texte), BMAX - 2 * PADX); w = Math.max(...lignes.map(l => g.measureText(l).width)) + 2 * PADX; h = 120 + (lignes.length - 1) * LH; }
+      const x = client ? W - MARGE - w : MARGE, px = client ? x + w : x, py = y + h;
+      g.save(); g.globalAlpha = al; g.translate(px, py + glisse); g.scale(k, k); g.translate(-px, -py);
+      if (m.position) {                                    // position partagée : aperçu Plans + légende
+        cheminBulle(g, x, y, w, h, 'd'); g.fillStyle = GRIS; g.fill();
+        g.save(); g.clip(); g.drawImage(carteImg, x, y, w, 512); g.restore();
+        g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x, y + 512, w, 2);
+        g.fillStyle = '#fff'; g.font = POL(600, 44); g.fillText(m.position.titre, x + PADX, y + 512 + 68);
+        g.fillStyle = GRIS_TXT; g.font = POL(400, 38); g.fillText(m.position.lieu, x + PADX, y + 512 + 119);
+        posCarte = { x, y, w, h: 512 };
       } else {
-        g.font = FONT; const larg = W * .78, lignes = lignesTexte(g, m.texte, larg - 96);
-        const tw = Math.max(...lignes.map(l => g.measureText(l).width)) + 96, th = lignes.length * HAUT_L + 64;
-        const client = m.de === 'client', x = client ? W - 60 - tw : 60;
-        g.translate(client ? x + tw : x, y + th); g.scale(k, k); g.translate(-(client ? x + tw : x), -(y + th));
-        bulle(g, x, y, tw, th, 52, client ? '#30303a' : '#FFD21A', client ? 'd' : 'g');
-        g.fillStyle = client ? '#fff' : '#121212'; lignes.forEach((l, j) => g.fillText(l, x + 48, y + 32 + HAUT_L / 2 + j * HAUT_L + 2));
-        y += th + 18;
-        g.font = '600 36px Mont'; g.fillStyle = 'rgba(255,255,255,.45)'; g.textAlign = client ? 'right' : 'left';
-        g.fillText(client ? (t > a + .5 ? '23:47 · Vu ✓✓' : '23:47 ✓') : '23:47', client ? W - 70 : 70, y + 14); g.textAlign = 'left';
-        y += 64;
+        cheminBulle(g, x, y, w, h, client ? 'd' : 'g'); g.fillStyle = client ? degradeBleu : GRIS; g.fill();
+        g.fillStyle = '#fff'; g.font = TXT; lignes.forEach((l, j) => g.fillText(l, x + PADX, y + 79 + j * LH));
       }
       g.restore();
+      y += h;
+      if (client) {                                        // « Distribué » sous le dernier message envoyé
+        const v = E.io2(p(t, a + .18, a + .4)) * (suivant ? 1 - E.io2(p(t, suivant, suivant + .25)) : 1);
+        if (v > 0) { g.globalAlpha = v; g.fillStyle = GRIS_TXT; g.font = POL(600, 34); g.textAlign = 'right'; g.fillText('Distribué', W - MARGE - 62, y + 49); g.textAlign = 'left'; g.globalAlpha = 1; }
+        y += 52 * v;
+      }
+      y += ECART;
     });
-    if (ecritBurtos) {                                 // BURTOS écrit…
-      g.globalAlpha = clamp(p(t, tb(19), tb(19) + .1)); bulle(g, 60, y, 240, 120, 58, '#FFD21A', 'g');
-      for (let i = 0; i < 3; i++) { g.fillStyle = '#121212'; g.beginPath(); g.arc(122 + i * 58, y + 60 - Math.max(0, Math.sin(t * 13 - i * .9)) * 14, 14, 0, 7); g.fill(); }
-      g.globalAlpha = 1;
+    if (t >= tb(19) && t < tb(21)) {                       // BURTOS est en train d'écrire…
+      const a = tb(19), x = MARGE + 6, w = 165, h = 112;
+      const k = E.back(p(t, a, a + .3)), al = clamp(p(t, a, a + .1) * 1.5);
+      g.save(); g.globalAlpha = al; g.translate(MARGE, y + h); g.scale(k, k); g.translate(-MARGE, -(y + h));
+      g.fillStyle = GRIS;
+      g.beginPath(); g.arc(MARGE + 2, y + h + 17, 8.5, 0, 7); g.fill();
+      g.beginPath(); g.arc(MARGE + 17, y + h - 3, 17, 0, 7); g.fill();
+      g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill();
+      for (let i = 0; i < 3; i++) {
+        const v = .5 + .5 * Math.sin((t - a) * 7.5 - i * 1.05);
+        g.fillStyle = `rgba(122,122,126,${.3 + .7 * v})`; g.beginPath(); g.arc(x + w / 2 + (i - 1) * 35, y + h / 2, 12.5, 0, 7); g.fill();
+      }
+      g.restore();
     }
-    // barre de saisie
-    const yb = H - 190; g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(0, yb - 30, W, 220);
-    bulle(g, 50, yb, W - 230, 112, 56, '#1f1f25');
-    let saisie = '';
-    const tape = conv[0].texte, ta = tb(17), tz = tb(18) - .08;
-    if (t >= ta && t < tb(18)) saisie = [...tape].slice(0, Math.ceil([...tape].length * p(t, ta, tz))).join('');
-    g.font = '600 52px Mont, "Noto Color Emoji"';
-    if (saisie) { g.fillStyle = '#fff'; const vis = saisie.length > 24 ? '…' + saisie.slice(-24) : saisie; g.fillText(vis, 100, yb + 58); if ((t * 2.5 | 0) % 2 === 0) { g.fillStyle = '#FFD21A'; g.fillRect(100 + g.measureText(vis).width + 6, yb + 30, 5, 56); } }
-    else { g.fillStyle = 'rgba(255,255,255,.38)'; g.fillText('Message…', 100, yb + 58); }
-    const pulse = M.impulsion(t, tb(18), 8) + M.impulsion(t, tb(25), 8);
-    g.fillStyle = '#FFD21A'; g.beginPath(); g.arc(W - 110, yb + 56, 56 * (1 + pulse * .25), 0, 7); g.fill();
-    g.fillStyle = '#111'; g.beginPath(); g.moveTo(W - 132, yb + 32); g.lineTo(W - 80, yb + 56); g.lineTo(W - 132, yb + 80); g.lineTo(W - 122, yb + 56); g.closePath(); g.fill();
+
+    // ---- barre de saisie : bouton +, champ « iMessage » ----
+    const yb = H - 145, x0 = 240, x1 = W - 84, largSaisie = x1 - x0 - 52 - 112;
+    const tape = [...ios(conv[0].texte)], ta = tb(17), tz = tb(18) - .08, n = tape.length;
+    const saisie = t >= ta && t < tb(18) ? tape.slice(0, Math.ceil(n * p(t, ta, tz))).join('') : '';
+    g.font = TXT;
+    if (ligneTapee === null) {                              // instant où le texte tapé passe à la ligne
+      ligneTapee = Infinity;
+      for (let c = 1; c <= n; c++) if (lignesTexte(g, tape.slice(0, c).join(''), largSaisie).length > 1) { ligneTapee = ta + (c - 1) / n * (tz - ta); break; }
+    }
+    const grand = t < tb(18) ? E.out3(p(t, ligneTapee, ligneTapee + .12)) : 1 - E.out3(p(t, tb(18), tb(18) + .15));
+    const hf = 120 + LH * grand, fb = yb + 60, ft = fb - hf;
+    const appui = Math.sin(Math.PI * p(t, tb(24.3), tb(24.3) + .3)), cp = Math.round(50 + 40 * appui);
+    g.save(); g.translate(144, yb); g.scale(1 - .1 * appui, 1 - .1 * appui);
+    verre(g, -60, -60, 120, 120, 60, `rgba(${cp},${cp},${cp + 2},.98)`);
+    g.strokeStyle = '#fff'; g.lineWidth = 5.5; g.beginPath(); g.moveTo(-22, 0); g.lineTo(22, 0); g.moveTo(0, -22); g.lineTo(0, 22); g.stroke();
+    g.restore();
+    verre(g, x0, ft, x1 - x0, hf, 60, CHAMP);
+    if (saisie) {
+      const lg = lignesTexte(g, saisie, largSaisie);
+      g.fillStyle = '#fff'; lg.forEach((l, j) => g.fillText(l, x0 + 52, ft + 77 + j * LH));
+      g.fillStyle = BLEU; g.fillRect(x0 + 52 + g.measureText(lg[lg.length - 1]).width + 5, ft + 31 + (lg.length - 1) * LH, 5, 60);
+      const ap = 1 - .14 * Math.sin(Math.PI * p(t, tb(18) - .16, tb(18)));
+      g.save(); g.translate(x1 - 52, fb - 60); g.scale(ap, ap);
+      g.fillStyle = BLEU; g.beginPath(); g.arc(0, 0, 40, 0, 7); g.fill();
+      g.strokeStyle = '#fff'; g.lineWidth = 6.5; g.beginPath(); g.moveTo(0, 19); g.lineTo(0, -19); g.moveTo(-16, -3); g.lineTo(0, -19); g.lineTo(16, -3); g.stroke();
+      g.restore();
+    } else {
+      g.fillStyle = GRIS_PH; g.fillText('iMessage', x0 + 52, yb + 17);
+      g.strokeStyle = 'rgb(90,90,93)'; g.lineWidth = 5.5;
+      [13, 27, 41, 27, 13].forEach((hb, i) => { const xx = x1 - 64 + (i - 2) * 12; g.beginPath(); g.moveTo(xx, yb - hb / 2); g.lineTo(xx, yb + hb / 2); g.stroke(); });
+    }
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.roundRect(W / 2 - 200, H - 37, 400, 15, 7.5); g.fill();   // barre d'accueil
     ecranTex.needsUpdate = true;
   }
   let posCarte = null;

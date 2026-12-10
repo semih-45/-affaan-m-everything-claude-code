@@ -10,7 +10,7 @@ const etat = document.getElementById('scene');
 M.css(etat, { width: M.W + 'px', height: M.H + 'px' });
 M.initialiserRendu();
 await document.fonts.ready;
-await Promise.all(['900 20px Mont', 'italic 900 20px Mont', '800 20px Mont', '600 20px Mont', '700 20px Raj', '600 20px Raj'].map(f => document.fonts.load(f)));
+await Promise.all(['900 20px Mont', 'italic 900 20px Mont', '800 20px Mont', '600 20px Mont', '700 20px Raj', '600 20px Raj', '400 20px Inter', '500 20px Inter', '600 20px Inter', '700 20px Inter'].map(f => document.fonts.load(f)));
 
 const liste = [creerEspace('intro'), creerVille(), creerInterface(), creerTelephone(), creerCarte(), creerEspace('final')];
 for (const s of liste) { await s.init(); M.ajouter(s); }

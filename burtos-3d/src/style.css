@@ -2,6 +2,10 @@
 @font-face{font-family:Mont;font-weight:800;src:url(../assets/polices/montserrat-latin-800-normal.woff2)}
 @font-face{font-family:Mont;font-weight:900;src:url(../assets/polices/montserrat-latin-900-normal.woff2)}
 @font-face{font-family:Mont;font-weight:900;font-style:italic;src:url(../assets/polices/montserrat-latin-900-italic.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(../assets/polices/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(../assets/polices/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(../assets/polices/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(../assets/polices/inter-latin-700-normal.woff2)}
 @font-face{font-family:Raj;font-weight:600;src:url(../assets/polices/rajdhani-latin-600-normal.woff2)}
 @font-face{font-family:Raj;font-weight:700;src:url(../assets/polices/rajdhani-latin-700-normal.woff2)}
 :root{--j:#FFD21A;--j2:#FFB300;--o:#FF7A00}
