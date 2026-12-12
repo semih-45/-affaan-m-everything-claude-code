@@ -1,0 +1,44 @@
+BURTOS — PROJET DE MONTAGE BLENDER
+==================================
+
+1. OUVRIR
+   - Décompresser tout le dossier (garder clips/, audio/ et le fichier .blend ensemble).
+   - Ouvrir le fichier BURTOS-….blend avec Blender 4.2 ou plus récent (gratuit : blender.org).
+   - En haut de la fenêtre, cliquer sur l'onglet « Video Editing ».
+   - Barre d'espace = lecture.
+
+2. CE QU'IL Y A DANS LA TIMELINE
+   Canal 6  Vos textes       un exemple de texte désactivé (clic dessus puis H pour le masquer / Alt+H pour l'afficher)
+   Canal 5  Vos ajouts       vide : pour vos images, vidéos, logos
+   Canal 4  Vidéo — scènes   la pub découpée en 7 clips : intro, produits, menu, téléphone, carte, avis, final
+   Canal 3  Voix off
+   Canal 2  Bruitages
+   Canal 1  Musique
+   Les trois pistes son superposées redonnent exactement le son de la pub.
+
+3. MODIFICATIONS COURANTES
+   - Ajouter une image / vidéo / son : menu Ajouter (Maj+A) > Image, Film ou Son. La placer sur un canal AU-DESSUS (5 ou 6).
+   - Ajouter un texte : Maj+A > Texte. Réglages à droite (touche N) : texte, taille, couleur, police.
+     Les polices de la pub sont dans elements/polices/ (Montserrat Black Italic pour les titres).
+   - Couper un clip : placer le curseur, sélectionner le clip, touche K.
+   - Déplacer : G.   Supprimer : X.   Dupliquer : Maj+D.
+   - Changer la musique : sélectionner la bande MUSIQUE, X pour la supprimer, puis Maj+A > Son.
+   - Baisser un son : sélectionner la bande, panneau de droite (N) > Volume.
+   - Fondu : sélectionner deux clips qui se suivent, Ajouter > Transition > Fondu enchaîné.
+   - Logo, photos des produits et menu prêts à réutiliser : dossier elements/.
+
+4. SI LA LECTURE SACCADE (les clips sont en 4K)
+   Dans l'aperçu : menu Affichage > Taille du rendu proxy > 25 %.
+   Sélectionner tous les clips (A), panneau de droite > Proxy > cocher 25 %, puis Bande > Reconstruire le proxy.
+
+5. EXPORTER LA VIDÉO MODIFIÉE
+   Menu Rendu > Rendre l'animation (Ctrl+F12). Le fichier arrive dans le dossier export/ (MP4 H.264, 4K, 30 i/s).
+
+6. LIMITE À CONNAÎTRE
+   Dans Blender, chaque scène est un clip vidéo : on peut la couper, la déplacer, la recouvrir, y ajouter des
+   éléments, mais les textes et animations DÉJÀ dans l'image (noms des produits, avis, communes…) ne sont pas
+   modifiables un par un. Pour ceux-là, il faut changer config/contenu.js dans le projet d'origine et relancer le rendu.
+
+7. RECRÉER LE PROJET
+   Si le .blend ne s'ouvre pas : dans Blender, onglet Scripting > Ouvrir creer_projet_blender.py,
+   renseigner DOSSIER (chemin de ce dossier) et FORMAT ('h' ou 'v') en haut du script, puis Exécuter.
