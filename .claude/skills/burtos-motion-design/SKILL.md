@@ -123,6 +123,28 @@ trouvent seuls le projet (dossier courant ou `burtos-3d/` à la racine du dépô
 - Une vidéo encodée alors que des images manquent est tronquée (ffmpeg s'arrête au premier trou) :
   n'encodez qu'avec toutes les images.
 
+## Travailler à plusieurs agents (Claude Code)
+
+Quatre agents spécialisés sont définis dans `.claude/agents/` ; chacun charge cette skill.
+
+| Agent | Rôle |
+|---|---|
+| `burtos-realisateur` | plan calé sur la musique : scènes, caméra, textes, voix off, images à refaire (ne code pas) |
+| `burtos-scene-3d` | réalise une scène et la vérifie en aperçu ; un par scène, en parallèle |
+| `burtos-son-rythme` | musique (tempo, drop), grille, accents, ralentis, voix off, mixage |
+| `burtos-verificateur` | contrôle qualité indépendant des aperçus et de la vidéo finale (ne modifie rien) |
+
+Quand l'utilisateur demande plusieurs agents, ou pour une nouvelle vidéo :
+1. `burtos-realisateur` fait le plan ; montrez-le à l'utilisateur s'il change beaucoup de choses.
+2. En parallèle : un `burtos-scene-3d` par scène (fichiers différents) et `burtos-son-rythme` si la musique
+   ou la voix change. Donnez à chacun sa partie du plan, sa scène et ce qui a déjà été validé.
+3. L'agent principal rassemble, vérifie la cohérence (moteur, config partagée), lance la seule chaîne de
+   rendu 4K (`chaine.sh` : une seule à la fois, la machine est partagée), puis commit et push.
+4. `burtos-verificateur` relit les aperçus, puis la vidéo finale avant la livraison ; corrigez ce qu'il trouve.
+
+Pour une petite retouche (un texte, un burger), faites-la directement : lancer des agents coûte plus cher
+que la retouche. Si vous êtes l'un de ces agents, faites seulement votre partie et suivez votre consigne.
+
 ## Fichiers de référence
 
 - `references/projet.md` — arborescence, scènes, clés de `config/contenu.js`, API du moteur, commandes,
