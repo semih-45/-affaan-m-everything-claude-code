@@ -7,7 +7,8 @@
 4. Écran iMessage
 5. Vérifier les bornes d'une modification
 6. Arrêter et reprendre un rendu
-7. Ce que l'utilisateur a demandé, et pourquoi
+7. Version Snapchat de 15 s
+8. Ce que l'utilisateur a demandé, et pourquoi
 
 ## 1. Étalonnage des écrans dans la 3D
 
@@ -103,7 +104,25 @@ mais réordonner des objets, décaler un minutage ou changer la caméra touche t
 Ne jamais encoder la vidéo tant qu'il manque des images : ffmpeg s'arrête au premier trou et la vidéo
 serait coupée à cet endroit.
 
-## 7. Ce que l'utilisateur a demandé, et pourquoi
+## 7. Version Snapchat de 15 s (`snapchat-15s`)
+
+- Passages : chute dans les nuages et tour → explosion et Big States → plongée (6,49 s → tb(4)) ; téléphone :
+  gravure, frappe, envoi (tb(16) → tb(21)) ; carte : « LIVRAISON SUR ORLÉANS » puis « JUSQU'À 30 KM » sur les coups
+  (tb(29) → tb(33)) ; final : le logo claque sur le temps 41, horaires, contacts (tb(41) → fin). Total 14,99 s,
+  450 images. Les sauts (12, 8 et 8 temps) sont des mesures entières ; les flashs jaunes de fin de passage et
+  d'entrée de scène font les transitions.
+- Son (`audio.py <version>`) : musique traitée comme dans la pub (intro +6 dB, fin filtrée), découpée aux mêmes
+  instants que l'image, fondus enchaînés de 10 ms à puissance constante ; voix off de la version, même mixage.
+- Voix : « Tacos généreux et burgers gourmands » (finit avant le drop), « quelques messages suffisent »
+  (téléphone), « jusqu'à 30 km » (carte), « Burtos, disponible de 20h jusqu'à 5h tous les soirs » (après le logo).
+- Temps des mots avec Whisper : `pip install faster-whisper`, modèle `small`, langue `fr`,
+  `word_timestamps=True`. Décoder l'audio avec ffmpeg (16 kHz, mono, float32) et passer le tableau numpy :
+  la version de PyAV installée refuse l'option `metadata_errors`. Couper dans le silence d'occlusion d'une
+  consonne (/k/ de « quelques ») ou dans une pause, avec un fondu de 15 à 40 ms.
+- Zone sûre (`?zone=snap`, `M.ZONE_SURE`) : titres de la carte à 230 px du haut (au lieu de 110–120), texte final
+  à 43 % de la hauteur et contacts à 66,5 % (au lieu de 50 % et 78,5 %). La pub complète garde sa mise en page.
+
+## 8. Ce que l'utilisateur a demandé, et pourquoi
 
 Première pub (décembre 2026), dans l'ordre :
 
@@ -114,6 +133,7 @@ Première pub (décembre 2026), dans l'ordre :
    que ça suive un des burgers » pour l'effet ralenti motion design → caméra qui suit le burger.
 5. Le burger suivi devient le Big States (oignons frits en rondelles, bacon de bœuf).
 6. Gravure au dos du téléphone : « C’est pas de l’IA hehehe » — il a fallu ajouter le « hehehe » oublié.
+7. Une version de 15 s pour Snapchat (voir § 7).
 
 Ce qu'il aime : mouvements fluides et premium, ralentis qui suivent un sujet, rien de « vide » à l'écran,
 des clins d'œil. Il vérifie sur son iPhone, en envoyant des captures avec le temps du lecteur ; il veut des

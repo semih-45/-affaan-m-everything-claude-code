@@ -327,16 +327,18 @@ VOIX = [
                             #   un minimum de commande selon la distance. »                                     -> carte
     (26.86, 31.50, 28.78),  # « Burtos, disponible de 20h jusqu'à 5h tous les soirs. »                          -> final
 ]
-def voix():
+def voix(table=VOIX, n=N):
+    """Voix off : morceaux (début, fin dans l'enregistrement, position) de `table`, sur n échantillons."""
     import subprocess
     src = os.path.join(R, 'assets/voix-off/voix-off.mp3')
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     a = np.frombuffer(raw, np.float32).astype(np.float64)
     a = filt(a, 'high', 90)
-    v = np.zeros(N)
-    for a0, a1, pos in VOIX:
+    v = np.zeros(n)
+    for ligne in table:
+        a0, a1, pos = ligne[:3]
         seg = fade(a[int(a0 * SR):int(a1 * SR)], .015, .04)
-        i = int(pos * SR); v[i:i + len(seg)] += seg[:N - i]
+        i = int(pos * SR); v[i:i + len(seg)] += seg[:n - i]
     # compression douce + présence
     e = np.sqrt(signal.sosfilt(signal.butter(1, 15, 'low', fs=SR, output='sos'), v ** 2) + 1e-9); seuil = .06
     v *= np.where(e > seuil, (seuil / e) ** .4, 1)
@@ -381,7 +383,61 @@ def lufs_approx(x):
     p = p[p > np.mean(p) * 10 ** (-10 / 10)]
     return -0.691 + 10 * np.log10(np.mean(p) + 1e-12)
 
+# ---------------- versions courtes (config/versions.json) ----------------
+def version(nom, musique_source=None):
+    """Mixage d'une version courte : la musique est remontée passage par passage, coupée pile sur les temps
+    (sauts d'un nombre entier de mesures, fondus enchaînés de 10 ms), avec la voix off propre à la version.
+    -> rendus/audio/burtos-3d-mix-brodyaga-<nom>.wav, de la durée exacte de la vidéo (images entières)."""
+    import json, sys
+    V = json.load(open(os.path.join(R, 'config/versions.json'), encoding='utf-8'))[nom]
+    val = lambda x: float(x) if isinstance(x, (int, float)) else tb(float(str(x)[1:]))      # 'k4' = tb(4)
+    P = [(val(a), val(b)) for a, b in V['passages']]
+    debuts = np.concatenate([[0], np.cumsum([b - a for a, b in P])])
+    nimg = int(np.ceil(debuts[-1] * 30 - 1e-6)); nv = int(round(nimg / 30 * SR))
+    bro = brodyaga() if musique_source is None else musique_source
+    if bro is None: sys.exit('musique absente : déposer le morceau dans donnees/musique/brodyaga-funk.mp3')
+    X = int(.010 * SR); h = X // 2
+    rampe = np.sin(np.linspace(0, np.pi / 2, X))                                           # fondu à puissance constante (sin / cos)
+    m = np.zeros((nv + X, 2)); tsrc = np.zeros(nv)
+    for i, (a, b) in enumerate(P):
+        o0, o1 = int(round(debuts[i] * SR)), int(round(debuts[i + 1] * SR))
+        u = np.arange(o0, nv if i == len(P) - 1 else min(o1, nv)); tsrc[u] = a + (u - o0) / SR   # temps de la pub de chaque échantillon
+        avant = 0 if i == 0 else h                                                        # marge pour le fondu d'entrée
+        s0, s1 = int(round(a * SR)) - avant, int(round(b * SR)) + h
+        seg = bro[max(0, s0):s1].copy()
+        if len(seg) < s1 - max(0, s0): seg = np.vstack([seg, np.zeros((s1 - max(0, s0) - len(seg), 2))])
+        env = np.ones(len(seg))
+        if i == 0: k = int(.04 * SR); env[:k] = np.linspace(0, 1, k)                       # tout début : entrée de 40 ms
+        else: env[:X] = rampe
+        env[-X:] = rampe[::-1]
+        d = o0 - avant
+        m[d:d + len(seg)] += seg * env[:, None]
+    m = m[:nv]
+    v = voix(V['voix'], nv); V2 = np.stack([v, v], 1)
+    # même réglage que le mixage principal (voir plus bas) : intro remontée de 6 dB, -2,5 dB et creux 0,9-4 kHz sous la voix
+    env = np.sqrt(signal.sosfilt(signal.butter(1, 6, 'low', fs=SR, output='sos'), v ** 2))
+    env = np.roll(env, -int(.06 * SR)); parle = np.clip(env / .05, 0, 1)
+    parle = signal.sosfilt(signal.butter(1, 3, 'low', fs=SR, output='sos'), parle)
+    lv, lb = lufs_approx(V2[parle > .5]), lufs_approx(m[tsrc > tb(1)])
+    gb = 10 ** ((lv - 1.5 - lb) / 20)
+    intro = np.clip((D - .05 - tsrc) / .15, 0, 1)
+    g_intro = 10 ** (6 / 20) * intro + (1 - intro)
+    bande = np.stack([signal.sosfiltfilt(signal.butter(3, [900, 4000], 'band', fs=SR, output='sos'), m[:, c]) for c in range(2)], 1)
+    reste = m - bande
+    g_plein = 1 - (1 - 10 ** (-2.5 / 20)) * parle * (1 - intro)
+    g_bande = 1 - (1 - 10 ** (-6 / 20)) * parle
+    mb = maitriser((reste * g_plein[:, None] + bande * (g_plein * g_bande)[:, None]) * (gb * g_intro)[:, None] + V2 * .95, .89)
+    chemin = os.path.join(R, f'rendus/audio/burtos-3d-mix-brodyaga-{nom}.wav')
+    ecrire(chemin, mb)
+    print(f'version {nom} : {nimg} images, {nv / SR:.3f} s, coupes à', ', '.join(f'{u:.3f}' for u in debuts[1:-1]),
+          f's ; gain morceau {20 * np.log10(gb):+.1f} dB ; sonie {lufs_approx(mb):.1f} LUFS -> {os.path.relpath(chemin, R)}')
+    return mb, debuts
+
+
 if __name__ == '__main__':
+    import sys
+    if len(sys.argv) > 1:                                   # python3 outils/audio.py snapchat-15s
+        version(sys.argv[1]); sys.exit(0)
     n = int(round(DUREE * SR))
     m = musique(); s = bruitages(); v = voix(); bro = brodyaga()
     m = m / np.abs(m).max(); s = s / np.abs(s).max()

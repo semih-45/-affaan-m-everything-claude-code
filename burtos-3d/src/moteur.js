@@ -13,6 +13,9 @@ export const V = Q.get('format') === 'v';
 export const W = V ? 1080 : 1920, H = V ? 1920 : 1080, ASP = W / H;
 export const CFG = window.BURTOS3D;
 export const F = (h, v) => (V ? v : h);
+// zone sûre des réseaux (version Snapchat : ?zone=snap) : textes et contacts gardés hors des bandes masquées
+// par l'interface de l'app (≈ 150 px en haut et 340 px en bas d'une image 1080×1920)
+export const ZONE_SURE = Q.get('zone') === 'snap';
 
 // ---------- temps musical ----------
 export const B = 60 / CFG.musique.bpm;          // durée d'un temps (s)

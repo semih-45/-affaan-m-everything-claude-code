@@ -7,10 +7,12 @@
   python3 plages.py k17 k18.5       des temps musicaux (0 = drop) : instant et première image
   python3 plages.py telephone       les images d'une scène
   python3 plages.py --total         nombre total d'images de la vidéo
+  python3 plages.py --version snapchat-15s          passages d'une version courte (config/versions.json)
+  python3 plages.py --version snapchat-15s 0:07     instant de la version -> instant, image et scène de la pub
 Option : --projet <dossier burtos-3d> (par défaut : dossier courant s'il contient config/contenu.js,
 sinon burtos-3d à la racine du dépôt git).
 """
-import math, os, re, subprocess, sys
+import json, math, os, re, subprocess, sys
 
 ORDRE = ['intro', 'ville', 'interface', 'telephone', 'carte', 'final']
 
@@ -62,9 +64,43 @@ def k_de(t, P): return (t - P['D']) / P['B']
 def scene_de(t, P): return next((s for s, (a, b) in P['scenes'].items() if a <= t < b), '?')
 
 
+def instant(a):
+    mn, _, sec = a.rpartition(':')                                  # « 0:12 » comme dans le lecteur, ou « 11.85 »
+    return float(mn or 0) * 60 + float(sec)
+
+
+def version(d, nom, P, args):
+    """Version courte (config/versions.json) : passages, durée, et correspondance temps de la version -> pub."""
+    V = json.load(open(os.path.join(d, 'config/versions.json'), encoding='utf-8'))[nom]
+    val = lambda x: float(x) if isinstance(x, (int, float)) else P['tb'](float(str(x)[1:]))
+    pas = [(val(a), val(b)) for a, b in V['passages']]
+    debuts = [0.0]
+    for a, b in pas: debuts.append(debuts[-1] + b - a)
+    ips = P['ips']; total = math.ceil(debuts[-1] * ips - 1e-6)
+    if '--total' in args:
+        print(total); return
+    instants = [a for a in args if not a.startswith('--')]
+    if not instants:
+        print(f"version {nom} : {debuts[-1]:.3f} s, {total} images (rendus/images-v-{nom}/)")
+        for i, (a, b) in enumerate(pas):
+            print(f"  passage {i + 1} : version {debuts[i]:6.3f}–{debuts[i + 1]:6.3f} s <- pub {a:6.3f}–{b:6.3f} s "
+                  f"(temps {k_de(a, P):+.1f}→{k_de(b, P):+.1f}, {scene_de(a, P)} → {scene_de(b - 1e-6, P)})")
+        return
+    for a in instants:
+        u = instant(a); i = max(j for j in range(len(pas)) if debuts[j] <= u + 1e-9) if u >= 0 else 0
+        i = min(i, len(pas) - 1); t = pas[i][0] + (u - debuts[i])
+        print(f"{u:g} s de la version -> image {math.floor(u * ips + 1e-9)} de la version ; "
+              f"pub {t:.3f} s (image {math.floor(t * ips + 1e-9)}), scène {scene_de(t, P)}, temps musical {k_de(t, P):+.2f}")
+
+
 def main():
     args = sys.argv[1:]
-    P = lire(projet(args)); ips = P['ips']
+    nomv = None
+    if '--version' in args:
+        i = args.index('--version'); nomv = args[i + 1]; del args[i:i + 2]
+    d = projet(args); P = lire(d); ips = P['ips']
+    if nomv:
+        version(d, nomv, P, args); return
     total = math.ceil(P['DUREE'] * ips - 1e-6)
     if '--total' in args:
         print(total); return
@@ -87,8 +123,7 @@ def main():
             t0, t1 = map(float, a.split('-'))
             print(f"{t0:g}–{t1:g} s ({scene_de(t0, P)} → {scene_de(t1, P)}) -> images {math.floor(t0 * ips + 1e-9)}-{math.ceil(t1 * ips - 1e-9)}")
         else:
-            mn, _, sec = a.rpartition(':')                          # « 0:12 » comme dans le lecteur, ou « 11.85 »
-            t = float(mn or 0) * 60 + float(sec)
+            t = instant(a)
             f = math.floor(t * ips + 1e-9)
             print(f"{t:g} s -> image {f} (rendue à {f / ips:.3f} s), scène {scene_de(t, P)}, temps musical {k_de(t, P):+.2f}")
 

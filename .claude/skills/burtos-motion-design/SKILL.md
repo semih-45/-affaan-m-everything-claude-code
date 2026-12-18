@@ -35,8 +35,9 @@ Pour fabriquer la vidéo, proposez une session Claude Code sur le dépôt
 
 ## Démarrer une session
 
-1. `cd burtos-3d && npm install` (three.js). Playwright et Chromium sont déjà installés dans
-   l'environnement cloud : `require('playwright')` marche, ne les réinstallez pas.
+1. `cd burtos-3d && npm install` (three.js) et `pip install scipy` (mixage, détection des taches).
+   Playwright et Chromium sont déjà installés dans l'environnement cloud : `require('playwright')` marche,
+   ne les réinstallez pas.
 2. Ce qui n'est pas dans git et disparaît à chaque nouvelle machine : `donnees/` (dont la musique
    `donnees/musique/brodyaga-funk.mp3`) et `rendus/` (images, mixage, vidéos).
    - Musique absente → demandez-lui le fichier (bouton + puis Fichiers) avant de mixer.
@@ -77,6 +78,23 @@ La durée vaut tb(dureeTemps), à 30 images/s (image f à t = f/30).
 
 `<skill>` = le dossier de cette skill (dans le dépôt : `.claude/skills/burtos-motion-design`). Ses scripts
 trouvent seuls le projet (dossier courant ou `burtos-3d/` à la racine du dépôt ; sinon `--projet`).
+
+## Versions courtes (Snapchat, story, 6 s…)
+
+Une version courte est un montage de passages de la pub, sans toucher aux scènes : elle se décrit dans
+`config/versions.json` (exemple : `snapchat-15s`, 15 s pour Snapchat).
+- `passages` : `[début, fin]` dans la pub, en secondes ou en temps musicaux (`"k4"` = tb(4)). Coupez sur les
+  temps et sautez un nombre entier de mesures (multiples de 4 temps) : la musique, remontée aux mêmes
+  coupes, reste dans le rythme et chaque passage garde ses effets synchronisés.
+- `zone: "snap"` : textes et contacts remontés hors des bandes masquées par Snapchat (≈ 150 px en haut,
+  340 px en bas en 1080×1920). Vérifiez avec une planche où ces bandes sont dessinées.
+- `voix` : morceaux de l'enregistrement (début, fin, position dans la version, texte). Pour couper entre
+  deux mots, prenez les temps des mots avec Whisper (`references/lecons.md`).
+- Commandes : aperçu `VERSION=<nom> ECHELLE=0.5 MSAA=0 node outils/rendu.js v` ; son
+  `python3 outils/audio.py <nom>` ; 4K, contrôles et encodage `VERSION=<nom> <skill>/scripts/chaine.sh v - "raison"` ;
+  correspondance temps de la version → pub `python3 <skill>/scripts/plages.py --version <nom> 0:07`.
+- Fichiers : `rendus/images-v-<nom>/`, `rendus/audio/burtos-3d-mix-brodyaga-<nom>.wav`,
+  `rendus/BURTOS-3D-vertical-9x16-<nom>-1080p.mp4` (et `-4K.mp4`).
 
 ## Contrôler avant de livrer
 

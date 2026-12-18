@@ -1,0 +1,13 @@
+{
+  "snapchat-15s": {
+    "description": "15 s pour Snapchat : chute sur Orléans, tour et explosion (le Big States), téléphone (gravure, message), « jusqu'à 30 km », logo et contacts.",
+    "zone": "snap",
+    "passages": [[6.49, "k4"], ["k16", "k21"], ["k29", "k33"], ["k41", "k52"]],
+    "voix": [
+      [5.38, 8.54, 0.66, "Tacos généreux et burgers gourmands,"],
+      [13.95, 15.56, 6.30, "quelques messages suffisent,"],
+      [22.26, 23.74, 8.40, "jusqu'à 30 km,"],
+      [26.86, 31.50, 10.20, "Burtos, disponible de 20h jusqu'à 5h tous les soirs."]
+    ]
+  }
+}

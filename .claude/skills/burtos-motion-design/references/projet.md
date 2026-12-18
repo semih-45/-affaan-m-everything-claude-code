@@ -63,6 +63,10 @@ La scène est choisie sur le temps de scène (après ralentis), égal au temps v
 | `carte` | titres, communes proches et lointaines, position des étiquettes (h et v), rayon, minimum |
 | `coordonnees` | téléphone et Snapchat de l'écran final |
 
+Les versions courtes sont dans `config/versions.json` (lu par `outils/rendu.js` et `outils/audio.py`) :
+`passages` (secondes ou `"kN"`), `zone` (`"snap"` → paramètre d'URL `zone=snap`, `M.ZONE_SURE` dans les scènes),
+`voix` ([début, fin dans l'enregistrement, position dans la version, texte]).
+
 ## 4. Le moteur et le contrat d'une scène
 
 Import : `import * as M from '../moteur.js'; const { THREE, V, F, p, mix, E, clamp, CFG, tb } = M;`
@@ -91,6 +95,13 @@ ECHELLE=0.5 MSAA=0 node outils/rendu.js v            # même chose en aperçu ->
 python3 outils/detecter_taches.py v                  # taches de halo : compare 4K et x0.5 -> « N images suspectes »
 python3 outils/audio.py                              # mixage -> rendus/audio/burtos-3d-mix-brodyaga.wav
 ./outils/livrables.sh v                              # rendus/BURTOS-3D-vertical-9x16-4K.mp4 et -1080p.mp4
+
+# versions courtes (config/versions.json : passages, zone sûre, voix off)
+VERSION=snapchat-15s node outils/rendu.js v          # -> rendus/images-v-snapchat-15s/ (debut/fin = temps de la version)
+python3 outils/audio.py snapchat-15s                 # -> rendus/audio/burtos-3d-mix-brodyaga-snapchat-15s.wav
+./outils/livrables.sh v snapchat-15s                 # -> rendus/BURTOS-3D-vertical-9x16-snapchat-15s-4K.mp4 et -1080p.mp4
+python3 outils/detecter_taches.py v-snapchat-15s     # compare rendus/images-v-snapchat-15s/ et …-x0.5/
+EXTRA="zone=snap" node outils/apercu.js v x0.5 33.5  # aperçu (temps de la pub) avec la mise en page « zone sûre »
 ```
 
 `rendu.js` répartit les images entre 3 navigateurs (image f pour le travailleur f mod 3) et écrit sa

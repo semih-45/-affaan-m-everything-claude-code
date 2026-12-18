@@ -337,11 +337,11 @@ export function creerEspace(mode) {
     etoiles.m.uniforms.temps.value = t; etoiles.m.uniforms.alpha.value = p(u, .3, 1.2);
     terre.U.temps.value = t; terre.U.camPos.value.copy(camera.position);
     dom.voile.style.opacity = p(u, tl, tl + 1);
-    M.css(bloc, { top: F(.55, .5) * M.H + 'px' });
+    M.css(bloc, { top: F(.55, M.ZONE_SURE ? .43 : .5) * M.H + 'px' });          // zone sûre : texte et contacts remontés
     txt.forEach((e, i) => {
       M.lettresMontent(e, u, tb(42.5 + i * .75) - t0, .45, .014);
     });
-    M.css(contacts, { top: F(.845, .785) * M.H + 'px' });
+    M.css(contacts, { top: F(.845, M.ZONE_SURE ? .665 : .785) * M.H + 'px' });
     contacts.items.forEach((e, i) => { const q = p(u, tb(44.5 + i * .5) - t0, tb(44.5 + i * .5) - t0 + .4); e.style.opacity = clamp(q * 3); e.style.transform = `translateY(${(1 - E.back(q)) * 40}px) scale(${mix(.7, 1, E.back(q))})`; });
     credit.style.opacity = .35 * p(u, 1, 2);
     const nuage = 1 - p(u, 0, .45);

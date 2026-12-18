@@ -33,6 +33,18 @@ Préparation des données (déjà faite, résultats dans `assets/`) :
 `outils/telecharger_ign.py` (IGN), `outils/preparer_geo.py` (ville 3D, carte, lumières de nuit),
 `outils/detourer.py` + `outils/nettoyer_tacos.py` (détourage des produits).
 
+## Versions courtes
+`config/versions.json` décrit des montages de passages de la pub, coupés sur les temps (sauts de mesures
+entières : la musique remontée aux mêmes instants reste dans le rythme). Version actuelle : **`snapchat-15s`**
+(15 s, 450 images) — chute sur Orléans, tour et explosion (Big States), téléphone (gravure, message),
+« jusqu'à 30 km », logo et contacts ; titres et contacts remontés hors des zones masquées par Snapchat
+(`zone: "snap"`), voix off réduite à quatre phrases.
+```
+VERSION=snapchat-15s node outils/rendu.js v      # images 4K de la version (ECHELLE=0.5 MSAA=0 pour l'aperçu)
+python3 outils/audio.py snapchat-15s             # son de la version (musique remontée + voix off)
+./outils/livrables.sh v snapchat-15s             # rendus/BURTOS-3D-vertical-9x16-snapchat-15s-1080p.mp4 et -4K.mp4
+```
+
 ## Son
 - **Musique** : BRODYAGA FUNK (Eternxlkz), fichier fourni par le client pour un usage personnel, lu dans
   `donnees/musique/brodyaga-funk.mp3` (non versionné). Extrait à partir de 9,568 s : le drop du morceau (19,968 s)

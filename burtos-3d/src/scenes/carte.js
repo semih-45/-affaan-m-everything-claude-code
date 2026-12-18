@@ -80,8 +80,8 @@ export function creerCarte() {
       .lieu em{font:700 ${F(18, 19)}px Raj;font-style:normal;letter-spacing:.14em;color:var(--j);margin-left:4px}
       .lieu.proche{font-size:${F(26, 28)}px;border-color:rgba(255,210,26,.9)}
       .lieu.centre{font-size:${F(36, 38)}px;background:var(--j);color:#111;padding:10px 24px}
-      .carte-titre{position:absolute;left:0;right:0;top:${F(56, 120)}px;text-align:center}
-      .carte-km{position:absolute;left:0;right:0;top:${F(40, 110)}px;text-align:center}
+      .carte-titre{position:absolute;left:0;right:0;top:${F(56, M.ZONE_SURE ? 230 : 120)}px;text-align:center}
+      .carte-km{position:absolute;left:0;right:0;top:${F(40, M.ZONE_SURE ? 230 : 110)}px;text-align:center}
       .carte-min{position:absolute;left:50%;transform:translateX(-50%);bottom:${F(52, 150)}px;width:${F(1300, 960)}px;text-align:center;padding:16px 30px;border-radius:18px;
         background:rgba(8,8,10,.72);border:1.5px solid rgba(255,210,26,.5);font:600 ${F(30, 34)}px Mont;color:#fff;line-height:1.3}
       .carte-min b{color:var(--j)}
