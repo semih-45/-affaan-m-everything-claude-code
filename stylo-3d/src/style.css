@@ -1,0 +1,40 @@
+@font-face{font-family:Mont;font-weight:600;src:url(../assets/polices/montserrat-latin-600-normal.woff2)}
+@font-face{font-family:Mont;font-weight:800;src:url(../assets/polices/montserrat-latin-800-normal.woff2)}
+@font-face{font-family:Mont;font-weight:900;src:url(../assets/polices/montserrat-latin-900-normal.woff2)}
+:root{--menthe:#3EE6B0;--encre:#1F2A33;--creme:#F4EDE2}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--creme);overflow:hidden}
+#scene{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;background:var(--creme);font-family:Mont,sans-serif}
+#gl{position:absolute;left:0;top:0}
+#ui{position:absolute;inset:0;pointer-events:none}
+/* sous-titres : majuscules très grasses, mot actif menthe, autres blancs cernés de sombre */
+.st{position:absolute;left:40px;right:40px;top:1430px;height:300px;display:flex;align-items:flex-start;justify-content:center}
+.phrase{position:absolute;left:0;right:0;text-align:center;font:900 94px/1.08 Mont;text-transform:uppercase;letter-spacing:.005em;will-change:transform,opacity}
+.st .mot{display:inline-block;margin:0 .13em;color:#fff;-webkit-text-stroke:17px #15202a;paint-order:stroke fill;filter:drop-shadow(0 9px 0 rgba(21,32,42,.35));transform-origin:50% 70%}
+.st .mot.actif{color:var(--menthe)}
+/* carte d'interface */
+.carte{position:absolute;left:50%;top:660px;width:860px;padding:44px 46px 40px;background:#fff;border-radius:56px;box-shadow:0 34px 70px rgba(92,62,30,.16),0 8px 20px rgba(92,62,30,.08);transform-origin:50% 40%;font-family:Mont}
+.entete{display:flex;align-items:center;gap:18px;font:800 34px Mont;color:#1F2A33;letter-spacing:.04em;margin-bottom:22px}
+.pastille{width:22px;height:22px;border-radius:50%;background:var(--menthe);box-shadow:0 0 0 8px rgba(62,230,176,.2)}
+.graphe{display:block;width:100%;height:auto}
+.puces{display:flex;gap:26px;margin-top:26px}
+.puce{flex:1;display:flex;align-items:center;justify-content:center;gap:16px;padding:22px 10px;border-radius:30px;background:#F1FBF7;border:4px solid rgba(62,230,176,.45);font:900 50px Mont;color:#1F2A33}
+.fleche{width:44px;height:52px;color:var(--menthe)}
+.titre{position:absolute;left:50%;top:1340px;white-space:nowrap;font:900 152px/1 Mont;letter-spacing:-.01em}
+.titre .lt{display:inline-block;color:var(--menthe);-webkit-text-stroke:22px #15202a;paint-order:stroke fill;filter:drop-shadow(0 14px 0 rgba(21,32,42,.85));transform-origin:50% 80%}
+.souligne{position:absolute;left:50%;top:1515px;width:660px}
+.souligne svg{width:100%;display:block}
+/* typographie animée */
+.typo{position:absolute;inset:0}
+.bloc{position:absolute;left:0;right:0;top:470px;flex-direction:column;align-items:center}
+.tl{position:relative;text-align:center;font:900 140px/1.08 Mont;white-space:nowrap}
+.tm{display:inline-block;margin:0 .1em;color:#fff;-webkit-text-stroke:22px #15202a;paint-order:stroke fill;filter:drop-shadow(0 12px 0 rgba(21,32,42,.85));transform-origin:50% 80%}
+.tm.actif{color:var(--menthe)}
+.tm.grand{font-size:178px}
+.barre{position:absolute;height:18px;border-radius:9px;background:var(--menthe);transform:translateY(-50%) rotate(-3deg);box-shadow:0 0 0 6px #15202a}
+/* logo final */
+.logo{position:absolute;left:50%;top:700px}
+.logo .cadre{width:400px;height:400px;border-radius:72px;background:#fff;box-shadow:0 30px 60px rgba(92,62,30,.16);display:flex;align-items:center;justify-content:center;position:relative}
+.logo .cadre::after{content:'';position:absolute;inset:26px;border-radius:52px;border:7px dashed rgba(31,42,51,.28)}
+.logo .lg{font:900 60px/1.05 Mont;color:rgba(31,42,51,.42);text-align:center;letter-spacing:.03em}
+.vignette{position:absolute;inset:0;background:radial-gradient(ellipse 80% 70% at 50% 45%,rgba(0,0,0,0) 60%,rgba(110,80,50,.13) 100%)}

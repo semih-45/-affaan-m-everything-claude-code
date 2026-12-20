@@ -1,0 +1,9 @@
+{
+  "name": "stylo-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vendez-moi ce stylo — motion design 3D pâte à modeler, vertical 9:16",
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}
