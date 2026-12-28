@@ -102,7 +102,7 @@ def scene(c,T):
         voile(c,360,640,.55*p(T,.9,1.05)*(1-p(T,3.85,4.)),True)
         for k,t0,t1,cl in(('impact',1.,1.88,BLANC),('fissure',2.,2.88,BLANC)): frappe(c,TX[k],X,520,ajuste(TX[k],'noir',900,172),T,t0,t1,cl,sens=-1)
         if T>2.85:
-            k=p(T,3.72,4.02); e=1+2.6*ei(k,3); t=ajuste(TX['panique'],'noir',910,150)
+            k=p(T,3.72,3.99); e=1+2.6*ei(k,3); t=ajuste(TX['panique'],'noir',910,150)
             if T<3.72: frappe(c,TX['panique'],X,520,t,T,3.,9.,BLEU)
             elif k<1: texte(c,TX['panique'],X,520-260*ei(k,3),t,'noir',BLEU,1-k*k,ech=(e,e),lueur=.5,flou=(14*k,14*k))
     # 4-8 s : le logo, « on ouvre bientôt »
