@@ -37,7 +37,8 @@ python src/placer_voix.py son/essais/voix/v4.wav son/voix.wav
 python src/mixage.py son/essais/musique/m0833_2_pub.wav son/bruitages.wav son/voix.wav son/mix.wav -11.5 son/essais/pistes
 
 # le film
-python src/compo.py rendus/final film.mp4 1080 --son son/mix.wav
+python src/compo.py rendus/final film.mp4 1080 --son son/mix.wav --debit 18M --crf 17 --preset slow   # environ 5 min
+python outils/changer_son.py film.mp4 son/autre_mix.wav film2.mp4     # même image, autre voix ou autre musique, en quelques secondes
 ```
 
 Pour contrôler : `outils/ecoute.py` (relit la voix), `outils/note_musique.py` et `outils/bandes.py` (qualité et équilibre du son), `outils/images_suspectes.py dossier planche.jpg` (repère une image abîmée en la comparant à ses voisines, avant l'assemblage), `outils/controle.py film.mp4` (images figées ou noires, éclairs, niveau du son), `python src/compo.py rendus/final essai.jpg 540 --image 180,420` (quelques images étalonnées).
