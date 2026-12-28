@@ -40,7 +40,7 @@ python src/mixage.py son/essais/musique/m0833_2_pub.wav son/bruitages.wav son/vo
 python src/compo.py rendus/final film.mp4 1080 --son son/mix.wav
 ```
 
-Pour contrôler : `outils/ecoute.py` (relit la voix), `outils/note_musique.py` et `outils/bandes.py` (qualité et équilibre du son), `outils/controle.py film.mp4` (images figées ou noires, éclairs, niveau du son), `python src/compo.py rendus/final essai.jpg 540 --image 180,420` (quelques images étalonnées).
+Pour contrôler : `outils/ecoute.py` (relit la voix), `outils/note_musique.py` et `outils/bandes.py` (qualité et équilibre du son), `outils/images_suspectes.py dossier planche.jpg` (repère une image abîmée en la comparant à ses voisines, avant l'assemblage), `outils/controle.py film.mp4` (images figées ou noires, éclairs, niveau du son), `python src/compo.py rendus/final essai.jpg 540 --image 180,420` (quelques images étalonnées).
 
 | Fichier | Rôle |
 |---|---|

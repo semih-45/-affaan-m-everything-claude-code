@@ -52,7 +52,7 @@ def construire(T):
         eclat_a=panneau('eclat_a',(22.5,3.4,5.2),(16.5,0,2.2),3.2,3.2,0.,(.86,.95,1.),.5),eclat_b=panneau('eclat_b',(21.5,-4.2,1.6),(16.5,0,2.2),1.6,5.0,0.,(.40,.72,1.),.5),eclat_c=panneau('eclat_c',(12.6,-3.8,6.0),(16.5,0,2.2),2.6,2.6,0.,(.55,.82,1.),.5))
     sans_sol(*P_.values())
     # le logo
-    ra,LO,vit=logo(slogan=True); ra.matrix_world=vers_camera((XL,0,ZL),0.,EL); I['logo']=LO; vg=verre_plateau('logo_vitrage2',(.55,.72,.83)); LO['verre'].data.materials.clear(); LO['verre'].data.materials.append(vg); noeud(vg,'LIBRE',1.); noeud(vg,'REFLET',.55)
+    ra,LO,vit=logo(slogan=True); ra.matrix_world=vers_camera((XL,0,ZL),0.,EL); I['logo']=LO; vg=verre_plateau('logo_vitrage2',(.55,.72,.83)); LO['verre'].data.materials.clear(); LO['verre'].data.materials.append(vg); noeud(vg,'LIBRE',1.); noeud(vg,'REFLET',.55); hors([P_['contre']],LO.values(),'hors_logo')      # le contre-jour de la voiture ne se reflète pas sous le cadre du logo
     def em(o,face_,flanc=None):
         for m in o.data.materials:
             n=m.node_tree.nodes.get('EMISSION') if m and m.use_nodes else None
