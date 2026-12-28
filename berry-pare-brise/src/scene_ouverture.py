@@ -18,11 +18,12 @@ def cam3(t): q=cam(t); return q[0],viser(q[0],q[1],q[3]),q[2]
 def ralenti(t,t0): u=max(0.,t-t0); return .085*(1-math.exp(-u/.05))+.135*u
 def construire(T):
     """met tout en scène ; T = temps des clés (images)"""
-    g=hasard(11); s=nouvelle(); so=sol(col=(.004,.012,.034),rug=.10); fond((.003,.010,.030),(.006,.020,.058)); co=camera(18); I={}
+    g=hasard(11); s=nouvelle(); so=sol(col=(.004,.012,.034),rug=.10,taille=900); fond((.003,.010,.030),(.006,.020,.058)); co=camera(18); I={}
     [setattr(o,'hide_render',True) for o in s.objects if o.name.startswith(('siege_g_tete','siege_d_tete','roue','retro_coque','plaque','embleme'))]
     # tunnel de portiques
     emission('arc_a',(.06,.36,1.),7.,False); emission('arc_b',(.55,.80,1.),8.,False); tun=lie(bpy.data.objects.new('tunnel',None))
     for k in range(-3,74): o=arche('arche',MAT['arc_b' if k%4==0 else 'arc_a'],k*4.2+1.2,6.9,7.4,1.6,.034 if k%4==0 else .026); o.parent=tun
+    emission('bout',(.42,.72,1.),1.9,False); me=bpy.data.meshes.new('bout'); me.from_pydata([(0,-3.45,0),(0,3.45,0),(0,3.45,7.4),(0,-3.45,7.4)],[],[(0,1,2,3)]); me.materials.append(MAT['bout']); o=lie(bpy.data.objects.new('bout',me)); o.location=(73*4.2+1.4,0,0); o.parent=tun      # lumière au bout du tunnel
     animer(tun,lambda t:(Vector((-dist(t),0,0)),Quaternion()),T)
     from citadine import par_sdf,boite
     par_sdf('retro_int',lambda x,y,z:boite(x,y,z,0,0,0,.016,.118,.034,.015),((-.03,.03),(-.14,.14),(-.05,.05)),.006,MAT['noir']).matrix_world=Matrix.Translation((.345,0,1.375))@Matrix.Rotation(-.10,4,'Y'); I['retro_int']=[bpy.data.objects['retro_int']]

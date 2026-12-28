@@ -1,6 +1,6 @@
 """assemble : images 3D (EXR linéaires) + halo + étalonnage + textes -> vidéo
    python compo.py dossier_exr sortie.mp4 largeur [--pas 2] [--de 0 --a 960] [--son mix.wav] [--image N sortie.png] [--crf 16]"""
-import os,sys,math,subprocess,argparse; os.environ.setdefault('OMP_NUM_THREADS','1'); sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import os,sys,math,subprocess,argparse,tempfile; os.environ.setdefault('OMP_NUM_THREADS','1'); sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import cv2,numpy as np,OpenEXR; import habillage as hb; cv2.setNumThreads(1); p=hb.p; IPS=30
 def lire(f):
     with OpenEXR.File(f) as e:
@@ -38,11 +38,14 @@ def image(i,dos,W,textes=True):
     if textes: A=hb.dessine(t,W).astype(np.float32)/255.; y=y*(1-A[...,3:])+A[...,:3]
     g=np.random.default_rng(i).normal(0,1,(y.shape[0]//2,y.shape[1]//2)).astype(np.float32); g=cv2.resize(g,(y.shape[1],y.shape[0]),interpolation=cv2.INTER_LINEAR); y=y+(g*.0085)[...,None]*(1-.6*y.max(2,keepdims=True)); return (np.clip(y,0,1)*255+.5).astype(np.uint8)
 def _un(a): return image(*a).tobytes()
+def piste(son,t0,t1,dos):
+    """son en AAC par fdkaac (l'encodeur de ffmpeg claque sur les bruits secs)"""
+    w,m=dos+'/s.wav',dos+'/s.m4a'; subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',f'{t0}','-t',f'{t1-t0}','-i',son,'-ar','48000','-ac','2','-c:a','pcm_s24le',w],check=True); subprocess.run(['fdkaac','-S','-b','256000','-o',m,w],check=True); return m
 if __name__=='__main__':
     q=argparse.ArgumentParser(); q.add_argument('dos'); q.add_argument('sortie'); q.add_argument('W',type=int); q.add_argument('--pas',type=int,default=1); q.add_argument('--de',type=int,default=0); q.add_argument('--a',type=int,default=960); q.add_argument('--son'); q.add_argument('--image'); q.add_argument('--crf',type=int,default=16); q.add_argument('--proc',type=int,default=4); q.add_argument('--preset',default='medium'); q.add_argument('--sans-texte',action='store_true'); a=q.parse_args(); H=a.W*16//9
     if a.image:
         L=[image(int(i),a.dos,a.W,not a.sans_texte)[...,::-1] for i in a.image.split(',')]; cv2.imwrite(a.sortie,np.hstack(L),[cv2.IMWRITE_JPEG_QUALITY,92]); sys.exit()
-    from multiprocessing import Pool; I=list(range(a.de,a.a,a.pas)); cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{a.W}x{H}','-r',f'{IPS/a.pas:g}','-i','-']+(['-ss',f'{a.de/IPS}','-i',a.son,'-map','0:v','-map','1:a','-c:a','aac','-b:a','256k','-shortest'] if a.son else [])+['-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset',a.preset,'-crf',str(a.crf),'-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',a.sortie]
+    from multiprocessing import Pool; I=list(range(a.de,a.a,a.pas)); T=tempfile.TemporaryDirectory(); cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{a.W}x{H}','-r',f'{IPS/a.pas:g}','-i','-']+(['-i',piste(a.son,a.de/IPS,a.a/IPS,T.name),'-map','0:v','-map','1:a','-c:a','copy'] if a.son else [])+['-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset',a.preset,'-crf',str(a.crf),'-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',a.sortie]
     pr=subprocess.Popen(cmd,stdin=subprocess.PIPE)
     with Pool(a.proc) as P_:
         for b in P_.imap(_un,[(i,a.dos,a.W,not a.sans_texte) for i in I],chunksize=2): pr.stdin.write(b)

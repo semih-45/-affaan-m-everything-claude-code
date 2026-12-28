@@ -32,7 +32,7 @@ RV_L,RV_C=reverb(2.6,.018,6500,240,1),reverb(.9,.006,8500,350,2)
 def ajoute_rv(x,ir,q): return x+q*np.stack([fftconvolve(x[:,c],ir[:,c])[:len(x)] for c in(0,1)],1)
 sat=lambda x,d=1.5:np.tanh(x*d)/np.tanh(d)
 # ------------------------------------------------------------------ instruments
-def kick(v=1.,long=.30,bas=47.):
+def kick(v=1.,long=.19,bas=61.):
     n=int(SR*.55); t=np.arange(n)/SR; f=bas+118*np.exp(-t/.030)+420*np.exp(-t/.0045); y=np.sin(2*pi*np.cumsum(f)/SR)*np.exp(-t/long)*np.minimum(1,t/.0008); y=sat(y*1.35,1.9); c=filtre(g.normal(size=n),[1800,9000],'band')*np.exp(-t/.0045)*.55; return v*(y+c)
 def clap(v=1.):
     n=int(SR*.45); t=np.arange(n)/SR; e=sum(np.exp(-np.maximum(0,t-d)/.0055)*(t>=d) for d in(0,.011,.022))*.55+np.exp(-np.maximum(0,t-.030)/.095)*(t>=.030); x=np.stack([filtre(g.normal(size=n),[850,7200],'band') for _ in(0,1)],1)*e[:,None]; b=np.sin(2*pi*np.cumsum(190+80*np.exp(-t/.02))/SR)*np.exp(-t/.07)*.5; return v*(x*.8+b[:,None])
@@ -49,7 +49,7 @@ def nappe(nn,d,cut=(900,7000),det=16,v=1.,att=.004,rel=.10,voix=7,hp=170,oct_=Tr
 def pince(a,d=.22,v=1.,cut=5200):
     n=int(SR*(d+.05)); f=note(a); x=.6*scie(f,n,g.random(),4)+.6*scie(f,n,g.random(),-5)+.35*np.sign(np.sin(2*pi*f/2*np.arange(n)/SR)); x=balaye(x,cut,420,'low',2,128,.45); return v*x*env(n,.002,d*.42,0,.03)
 def basse(a,d,v=1.,cut=1100,cri=.8):
-    n=int(SR*d); f=note(a); t=np.arange(n)/SR; x=scie(f,n,0,-7)+scie(f,n,.3,8)+.7*scie(f*2,n,.1,3); x=balaye(x,cut*(1+cri),cut*.38,'low',2,128,.5); s=np.sin(2*pi*f*t)*(1.15 if f>45 else 1.3); return v*sat(.42*x+.75*s,1.7)*env(n,.003,d*1.4,.55,.012)
+    n=int(SR*d); f=note(a); t=np.arange(n)/SR; x=scie(f,n,0,-7)+scie(f,n,.3,8)+.7*scie(f*2,n,.1,3); x=balaye(x,cut*(1+cri),cut*.38,'low',2,128,.5); s=np.sin(2*pi*f*t)*(.50 if f>45 else .42)+.75*np.sin(4*pi*f*t); return v*sat(.62*x+.62*s,1.9)*env(n,.003,d*1.4,.55,.012)
 def meneur(a,d,v=1.,glisse=None):
     n=int(SR*(d+.12)); f=note(a); t=np.arange(n)/SR; F=f*2**((.10*np.sin(2*pi*5.4*t)*np.clip((t-.14)/.2,0,1))/12); 
     if glisse: F=F*(note(glisse)/f)**np.exp(-t/.028)
@@ -59,10 +59,10 @@ def montee(d,f0=300,f1=9000,v=1.,ton=True):
     if ton: q=scie(note('D3')*2**(k*2.),n,0,5)+scie(note('D3')*2**(k*2.),n,.4,-6); x+=.16*(balaye(q,500,7000)*(k**1.6))[:,None]
     return v*x
 def inverse(d=1.,v=1.): n=int(SR*d); t=np.arange(n)/SR; x=np.stack([filtre(g.normal(size=n),[1500,12000],'band') for _ in(0,1)],1)*np.exp(-t/(d*.24))[:,None]; return v*x[::-1]
-def chute(d=1.6,f0=105,f1=31,v=1.): n=int(SR*d); k=np.linspace(0,1,n); f=f1+(f0-f1)*np.exp(-k*4.2); return v*sat(np.sin(2*pi*np.cumsum(f)/SR)*1.4,1.5)*np.exp(-k*2.6)*np.minimum(1,np.arange(n)/(.004*SR))
+def chute(d=1.6,f0=120,f1=44,v=1.): n=int(SR*d); k=np.linspace(0,1,n); f=f1+(f0-f1)*np.exp(-k*4.2); return v*sat(np.sin(2*pi*np.cumsum(f)/SR)*1.4,1.5)*np.exp(-k*2.6)*np.minimum(1,np.arange(n)/(.004*SR))
 def coup(v=1.):
     """grand impact : grave + métal + souffle"""
-    n=int(SR*1.9); t=np.arange(n)/SR; b=np.sin(2*pi*np.cumsum(42+95*np.exp(-t/.05))/SR)*np.exp(-t/.42); s=np.stack([filtre(g.normal(size=n),[120,5200],'band')*np.exp(-t/.16) for _ in(0,1)],1); m=sum(np.sin(2*pi*f*t+g.random()*6)*np.exp(-t/q) for f,q in((287,.5),(431,.42),(698,.32),(1103,.22),(1789,.15)))/5; return v*(sat(b*1.5,1.6)[:,None]*.9+.75*s+.22*m[:,None])
+    n=int(SR*1.9); t=np.arange(n)/SR; b=np.sin(2*pi*np.cumsum(56+110*np.exp(-t/.05))/SR)*np.exp(-t/.34); s=np.stack([filtre(g.normal(size=n),[120,5200],'band')*np.exp(-t/.16) for _ in(0,1)],1); m=sum(np.sin(2*pi*f*t+g.random()*6)*np.exp(-t/q) for f,q in((287,.5),(431,.42),(698,.32),(1103,.22),(1789,.15)))/5; return v*(sat(b*1.5,1.6)[:,None]*.9+.75*s+.22*m[:,None])
 def caisse(d,v=1.):
     """roulement de caisse claire qui accélère"""
     y=np.zeros((int(SR*d)+4000,2)); t=0.; 
@@ -90,7 +90,7 @@ def composer():
         for d,v in((0,1.),(.75,.7),(1.25,.8)): K_(t0+d,v)
         pose(P['perc'],clap(.95),t0+1.)
     for i,(a,d) in enumerate((('A4',.5),('D5',.5),('F5',.75),('E5',.25),('D5',.5),('F5',.5),('A5',.75),('G5',.25))): pose(P['lead'],meneur(a,d*.92,.42),4.+sum(x[1] for x in (('A4',.5),('D5',.5),('F5',.75),('E5',.25),('D5',.5),('F5',.5),('A5',.75),('G5',.25))[:i]))
-    pose(P['fx'],coup(1.15),4.); pose(P['fx'],chute(2.0,120,30,.95),4.); pose(P['fx'],montee(1.,400,9500,.34),7.); pose(P['fx'],inverse(.8,.42),7.2); pose(P['perc'],caisse(.5,.30),7.5)
+    pose(P['fx'],coup(1.15),4.); pose(P['fx'],chute(2.0,140,44,.85),4.); pose(P['fx'],montee(1.,400,9500,.34),7.); pose(P['fx'],inverse(.8,.42),7.2); pose(P['perc'],caisse(.5,.30),7.5)
     for i in range(16): pose(P['hats'],hat(.20 if i%4==2 else .10,.03),4.+i*B/2)
     # 8-10 s : la voiture se dévoile, creux tendu
     pose(P['fx'],coup(.75),8.); pose(P['nappes'],nappe(AC['F'],1.9,(420,1700),14,.62,.05,.1),8.); pose(P['basse'],basse('F1',.9,.8,420),8.); pose(P['basse'],basse('F1',.45,.85,700),9.); pose(P['basse'],basse('C2',.42,.8,900),9.5); K_(8.,1.); K_(9.,1.); K_(9.5,.75); K_(9.75,.6)
@@ -120,7 +120,7 @@ def composer():
     for t_ in(17.,21.,25.): pose(P['fx'],montee(1.,380,9500,.34),t_); pose(P['fx'],inverse(.7,.42),t_+.3)
     pose(P['fx'],montee(2.,250,9500,.36),28.); pose(P['perc'],caisse(1.,.30),29.)
     # 30-32 s : accord final
-    pose(P['nappes'],nappe(AC['D'],1.5,(700,12000),18,1.15,.002,1.2),30.); pose(P['basse'],basse('D1',1.6,1.,700),30.); K_(30.,1.1); pose(P['fx'],coup(1.2),30.); pose(P['fx'],chute(1.9,110,30,.7),30.); pose(P['lead'],meneur('D5',1.3,.45),30.); pose(P['lead'],meneur('A5',1.3,.25),30.)
+    pose(P['nappes'],nappe(AC['D'],1.5,(700,12000),18,1.15,.002,1.2),30.); pose(P['basse'],basse('D1',1.6,1.,700),30.); K_(30.,1.1); pose(P['fx'],coup(1.2),30.); pose(P['fx'],chute(1.9,130,44,.65),30.); pose(P['lead'],meneur('D5',1.3,.45),30.); pose(P['lead'],meneur('A5',1.3,.25),30.)
     for i,a in enumerate(('D5','F#5','A5','D6','A5','F#5','D5','A5')): pose(P['arp'],pince(a,.2,.24*(1-.09*i),4200),30.+i*B/4)
     return P,K
 def pompe(K,prof=.72,rel=.17):
@@ -138,9 +138,10 @@ def echo(x,d=.375,r=.34,m=.30):
     return y
 def mixer(P,K):
     d=pompe(K); d2=pompe(K,.45,.12); M={}
-    M['kick']=P['kick']*.92; M['basse']=filtre(P['basse'],32,'high')*d*.70; M['nappes']=ajoute_rv(P['nappes']*d,RV_L,.10)*.56; M['arp']=ajoute_rv(echo(filtre(P['arp'],320,'high')),RV_L,.09)*d2*.44; M['lead']=ajoute_rv(echo(filtre(P['lead'],260,'high'),.375,.30,.22),RV_L,.11)*d2*.44; M['perc']=ajoute_rv(filtre(P['perc'],160,'high'),RV_C,.10)*.50; M['hats']=P['hats']*.62; M['fx']=ajoute_rv(P['fx'],RV_L,.12)*.56
+    M['kick']=filtre(P['kick'],42,'high')*.66; M['basse']=filtre(P['basse'],34,'high')*d*.60; M['nappes']=ajoute_rv(P['nappes']*d,RV_L,.10)*1.05; M['arp']=ajoute_rv(echo(filtre(P['arp'],320,'high')),RV_L,.09)*d2*.80; M['lead']=ajoute_rv(echo(filtre(P['lead'],260,'high'),.375,.30,.22),RV_L,.11)*d2*.80; M['perc']=ajoute_rv(filtre(P['perc'],160,'high'),RV_C,.10)*.95; M['hats']=P['hats']*1.25; M['fx']=ajoute_rv(filtre(P['fx'],42,'high'),RV_L,.12)*.68
     x=sum(M.values()); b=filtre(x,130); m_=b.mean(1,keepdims=True); x=x-b+m_                                        # graves au centre
-    x=sat(x*.80,1.25); x=x+.10*filtre(x,8500,'high'); f=np.ones(N); e=int(31.2*SR); f[e:]=np.clip(1-(np.arange(N-e)/SR)/1.9,0,1)**1.4; return x*f[:,None],M
+    x=x-.55*filtre(x,58); x=x+.45*filtre(x,2600,'high',1); x=sat(x*.72,1.2);                                     # moins d'infra-basses, plus de présence : écoute au téléphone
+    f=np.ones(N); e=int(31.2*SR); f[e:]=np.clip(1-(np.arange(N-e)/SR)/1.9,0,1)**1.4; return x*f[:,None],M
 if __name__=='__main__':
     P,K=composer(); x,M=mixer(P,K); x=limiteur(x/np.abs(x).max()*1.45); sf.write(sys.argv[1],x.astype(np.float32),SR,subtype='PCM_24'); print('crête',np.abs(x).max().round(3),'efficace',np.sqrt((x**2).mean()).round(3))
     if len(sys.argv)>2: os.makedirs(sys.argv[2],exist_ok=True); [sf.write(f'{sys.argv[2]}/{k}.wav',(v*.8).astype(np.float32),SR) for k,v in M.items()]

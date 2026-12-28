@@ -1,6 +1,7 @@
 """mixage : musique + bruitages + voix (la musique s'efface sous la voix), niveau final réglé en LUFS
-   python mixage.py musique.wav bruitages.wav voix.wav|- sortie.wav [lufs]"""
-import sys,numpy as np,soundfile as sf; import musique as m; from musique import SR,filtre,limiteur,sat; from scipy.signal import sosfilt,resample_poly
+   python mixage.py musique.wav bruitages.wav voix.wav|- sortie.wav [lufs] [dossier_pistes]
+   dossier_pistes = pistes séparées de musique.py : sa grosse caisse et ses impacts viennent renforcer les coupes"""
+import glob,os,sys,numpy as np,soundfile as sf; import musique as m; from musique import SR,filtre,limiteur,sat; from scipy.signal import sosfilt,resample_poly
 D=32.0; N=int(SR*D)
 def lit(f):
     x,sr=sf.read(f,always_2d=True); x=x if sr==SR else resample_poly(x,SR//np.gcd(SR,sr),sr//np.gcd(SR,sr),axis=0); x=np.repeat(x,2,1) if x.shape[1]==1 else x[:,:2]; return np.pad(x,((0,max(0,N-len(x))),(0,0)))[:N]
@@ -11,12 +12,14 @@ def enveloppe(x,att=.012,rel=.22):
     e=np.sqrt(np.convolve((x**2).mean(1),np.ones(960)/960,'same'))[::48]; y=np.empty_like(e); v=0.; a,r=np.exp(-1/(att*1000)),np.exp(-1/(rel*1000))
     for i,q in enumerate(e): v=q+(v-q)*(a if q>v else r); y[i]=v
     return np.interp(np.arange(len(x)),np.arange(len(y))*48,y)
-def mixe(mu,br,vo=None,cible=-11.5,niv=(1.,.62,1.)):
-    mu=mu/max(1e-9,10**((lufs(mu)+16)/20))*niv[0]; br=sat(br*.9,1.1)*niv[1]
+def renforts(dossier,kick=.32,fx=.55):
+    P={os.path.basename(f)[:-4]:lit(f) for f in glob.glob(dossier+'/*.wav')}; return (P['kick']*kick+P['fx']*fx)/10**((lufs(sum(P.values()))+16)/20)
+def mixe(mu,br,vo=None,cible=-11.5,niv=(1.,.62,1.),ren=None):
+    mu=mu/max(1e-9,10**((lufs(mu)+16)/20))*niv[0]; mu=mu if ren is None else mu+ren; br=sat(br*.9,1.1)*niv[1]
     if vo is not None:
         k=np.abs(vo).max(1)>1e-4; vo=vo/max(1e-9,10**((lufs(vo)+14.5)/20))*niv[2]; e=np.clip(enveloppe(vo)/.10,0,1); mu=mu*(1-.50*e)[:,None]; md=filtre(mu,[900,4200],'band'); mu=mu-md*(.38*e)[:,None]; br=br*(1-.30*e)[:,None]
     x=mu+br+(vo if vo is not None else 0); x=filtre(x,28,'high')
     for _ in range(3): x=x*10**((cible-lufs(limiteur(x)))/20)
     x=limiteur(x,.87); f=np.ones(N); q=int(.35*SR); f[-q:]=np.linspace(1,0,q)**1.5; return x*f[:,None]
 if __name__=='__main__':
-    a=sys.argv; x=mixe(lit(a[1]),lit(a[2]),None if a[3]=='-' else lit(a[3]),float(a[5]) if len(a)>5 else -11.5); sf.write(a[4],x.astype(np.float32),SR,subtype='PCM_24'); print('LUFS',round(lufs(x),1),'crête',round(float(np.abs(x).max()),3))
+    a=sys.argv; x=mixe(lit(a[1]),lit(a[2]),None if a[3]=='-' else lit(a[3]),float(a[5]) if len(a)>5 else -11.5,ren=renforts(a[6]) if len(a)>6 else None); sf.write(a[4],x.astype(np.float32),SR,subtype='PCM_24'); print('LUFS',round(lufs(x),1),'crête',round(float(np.abs(x).max()),3))

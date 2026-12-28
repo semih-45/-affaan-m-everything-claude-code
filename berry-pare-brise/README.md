@@ -22,19 +22,24 @@ Film vertical 9:16 de 32 secondes, 30 images/seconde, calé sur 120 battements/m
 ```bash
 python src/citadine.py donnees/citadine.blend .012        # la voiture (dessinée ici, aucun modèle importé)
 python src/ancres.py                                      # position des étiquettes à l'écran
-outils/rendre.sh 720 1280 12 "$PWD/rendus/final" 1 2      # images 3D ; reprend là où il s'est arrêté
-python src/musique.py son/musique.wav                     # musique
+outils/rendre.sh 1080 1920 3 "$PWD/rendus/final" 1 4      # images 3D ; reprend là où il s'est arrêté
+python src/musique.py son/essais/guide.wav son/essais/pistes          # musique composée ici, calée sur chaque coupe
+python src/arrangement.py son/essais/guide.wav son/essais/musique 0.833:2   # le même morceau, rejoué par un modèle musical
 python src/bruitages.py son/bruitages.wav                 # bruitages
 python src/voix.py son/essais/voix 4                      # voix off
 python src/placer_voix.py son/essais/voix/v4.wav son/voix.wav
-python src/mixage.py son/musique.wav son/bruitages.wav son/voix.wav son/mix.wav
+python src/mixage.py son/essais/musique/m0833_2_pub.wav son/bruitages.wav son/voix.wav son/mix.wav -11.5 son/essais/pistes
 python src/compo.py rendus/final film.mp4 1080 --son son/mix.wav
 ```
 
-Outils : Blender (module `bpy`) et Cycles, OpenCV, Skia, NumPy, FFmpeg.
+Pour contrôler : `outils/ecoute.py` (relit la voix), `outils/note_musique.py` et `outils/bandes.py` (qualité et équilibre du son), `python src/compo.py rendus/final essai.jpg 540 --image 60,180,420` (quelques images).
+
+Outils : Blender (module `bpy`) et Cycles, OpenCV, Skia, NumPy, FFmpeg, fdkaac.
 
 ## Crédits
 
 - Contours des départements : IGN Admin Express, Licence Ouverte, simplifiés par [france-geojson](https://github.com/gregoiredavid/france-geojson).
 - Polices : Montserrat, Rajdhani, Inter (SIL Open Font License).
+- Musique : composée pour ce film (`src/musique.py`), rejouée par ACE-Step 1.5 (licence MIT).
+- Vrais bruits de verre et de ventouse (`son/sources/`) : Joseph Sardin, [BigSoundBank](https://bigsoundbank.com) (CC0).
 - Voix de synthèse : Qwen3-TTS (Apache 2.0).
