@@ -78,8 +78,9 @@ def construire(T):
         for i,o in enumerate(L): Z.append((o,t0+.018*i,Vector(o.location),'monte'))
         return h
     po='montserrat-latin-900-italic'; h1=pose(TX['telephone'],2.02,.592,MAT['info'],po,28.02,'tel',.185); h2=pose(TX['email'],2.10,.388,MAT['info_mail'],'montserrat-latin-800-normal',28.5,'mail',.120)
-    r,L,h3=ligne(TX['fin_offre'],1.50,MAT['info'],.016,police=po,bis=.0016); r.parent=vi; r.location=(0,.206,.050); Z+=[(o,29.02+.010*i,Vector(o.location),'monte') for i,o in enumerate(L)]
-    b_=(-.85,.206-.050,.85,.206+h3+.050); q_=.055; o=extrusion('pastille_o',[Polygon([(b_[0]+q_,b_[1]),(b_[2]+q_,b_[1]),(b_[2]-0,b_[3]),(b_[0]-0,b_[3])]) if False else Polygon([(b_[0]-q_/2,b_[1]),(b_[2]-q_/2,b_[1]),(b_[2]+q_/2,b_[3]),(b_[0]+q_/2,b_[3])])],0,.012,MAT['pastille_o'],vi,.002,.0002,centre=(0,(b_[1]+b_[3])/2)); o.location.z=.030; Z.append((o,28.96,o.location.copy(),'saute'))
+    me_=TX.get('offre_mention','').strip(); lm=.54 if me_ else 0.; lo=1.46 if me_ else 1.50; ec=.085 if me_ else 0.; r,L,h3=ligne(TX['fin_offre'],lo,MAT['info'],.016,police=po,bis=.0016); r.parent=vi; r.location=(-(lm+ec)/2,.206,.050); Z+=[(o,29.02+.010*i,Vector(o.location),'monte') for i,o in enumerate(L)]; d_=(lo+lm+ec)/2+.10
+    if me_: r,L,hm=mention(me_,lm,MAT['info_mail'],.012,inter=.36,police=po,bis=.0012); r.parent=vi; r.location=((lo+ec)/2,.214+(h3-hm)/2,.050); Z+=[(o,29.10+.010*i,Vector(o.location),'monte') for i,o in enumerate(L)]; print('mention',round(hm,3),'offre',round(h3,3))
+    b_=(-d_,.206-.050,d_,.206+h3+.050); q_=.055; o=extrusion('pastille_o',[Polygon([(b_[0]+q_,b_[1]),(b_[2]+q_,b_[1]),(b_[2]-0,b_[3]),(b_[0]-0,b_[3])]) if False else Polygon([(b_[0]-q_/2,b_[1]),(b_[2]-q_/2,b_[1]),(b_[2]+q_/2,b_[3]),(b_[0]+q_/2,b_[3])])],0,.012,MAT['pastille_o'],vi,.002,.0002,centre=(0,(b_[1]+b_[3])/2)); o.location.z=.030; Z.append((o,28.96,o.location.copy(),'saute'))
     r,L,h4=ligne(TX['fin_zone'],1.62,MAT['info_mail'],.014,police='montserrat-latin-800-normal',bis=.0014); r.parent=vi; r.location=(0,.055,.032); Z+=[(o,29.22+.008*i,Vector(o.location),'monte') for i,o in enumerate(L)]; print('hauteurs',[round(v,3) for v in(h1,h2,h3,h4)])
     for o,t0,z0,ty in Z:
         if ty=='monte': animer(o,lambda t,z0=z0,t0=t0:(z0+Vector((0,-.06*(1-e_out(p(t,t0,t0+.18),3)),.10*(1-e_out(p(t,t0,t0+.16),3)))),Quaternion()),T)

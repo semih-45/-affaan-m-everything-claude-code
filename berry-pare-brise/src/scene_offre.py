@@ -53,8 +53,11 @@ def construire(T):
         return fn
     for o,b in zip(L,COUPS_): animer(o,chiffre(Vector(o.location),b),T)
     # OFFERTS glisse sous les chiffres
-    r2,L2,h2=ligne(TX['offre_2'],3.30,MAT['titre_bleu'],.40,bis=.010,hmax=HO-.06); r2.parent=pl; I['of']=L2; print('offerts',round(h2,3))
+    me_=TX.get('offre_mention','').strip(); r2,L2,h2=ligne(TX['offre_2'],3.30,MAT['titre_bleu'],.40,bis=.010,hmax=HO-(.08 if me_ else .06)); r2.parent=pl; I['of']=L2; I['me']=[]
     for i,o in enumerate(L2): z0=Vector(o.location); d=OFF-.015*abs(i-3); animer(o,lambda t,z0=z0,d=d:(z0+Vector((0,E_+.004,4.6*(1-p(t,d-.17,d))**1.2)),Quaternion()),T)
+    if me_:                                                    # « VOIR CONDITIONS » : à droite d'OFFERTS, sur la largeur des chiffres
+        r2.location.x=-3.95/2+r2['largeur']/2; lm=3.95-r2['largeur']-.13; matiere_titre('titre_mention',(1.,1.,1.),(.90,.95,1.),em=2.6,emfl=.16); r4,L4,h4=mention(TX['offre_mention'],lm,MAT['titre_mention'],.10,inter=.42,justifie=True,bis=.004); r4.parent=pl; r4.location=(3.95/2-lm/2,0,.15); I['me']=L4; print('offerts',round(h2,3),round(r2['largeur'],2),'mention',round(lm,2),round(h4,3))
+        for i,o in enumerate(L4): z0=Vector(o.location); d=OFF+.10+.006*i; o['t0']=d-.14; animer(o,lambda t,z0=z0,d=d:(z0+Vector((0,E_+.004,2.4*(1-p(t,d-.14,d))**1.2)),Quaternion()),T)
     # JUSQU'À au-dessus
     r3,L3,h3=ligne(TX['offre_1'],2.25,MAT['titre_blanc'],.14); r3.parent=pl; I['ju']=L3; zj=h+E_+.17
     for i,o in enumerate(L3): z0=Vector(o.location); d=18.02+.028*i; animer(o,lambda t,z0=z0,d=d:(z0+Vector((0,zj+saut(t-.03)+.7*(1-rebond(p(t,d,d+.26),1.4)),0)),Quaternion((1,0,0),1.4*(1-e_out(p(t,d,d+.24),3)))),T); o['t0']=d
@@ -72,7 +75,7 @@ if __name__=='__main__':
         co.data.lens=cam(t)[2]; suivre(I['P'],cam(t)[0],k=.86+.30*f_(t)); ciel_vers(math.degrees(math.atan2(-cam(t)[0].y,-cam(t)[0].x)),.9+.5*f_(t,6.))
         for o,b in zip(I['ch'],COUPS_): o.hide_render=t<b-.17
         for o in I['of']: o.hide_render=t<OFF-.21
-        for o in I['ju']: o.hide_render=t<o['t0']
+        for o in I['ju']+I['me']: o.hide_render=t<o['t0']
         for o in I['pieces']: o.hide_render=t<OFF
         F_('pluie',7.*(t>=OFF)); F_('pluie2',9.*(t>=OFF)); LED.default_value=14.*(1+1.6*f_(t)); MAT['plateau_led'].node_tree.nodes['LUMIERE'].inputs[1].default_value=5.+14.*f_(t); eclat_titre('titre_blanc',3.0+1.8*f_(t,9.),.22); eclat_titre('titre_bleu',3.0+2.5*(math.exp(-7*(t-OFF)) if t>=OFF else 0),.18)
     boucle(IM,DOS,maj,refaire='refaire' in a)

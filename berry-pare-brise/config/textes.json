@@ -1,5 +1,5 @@
 {
-  "_aide": "Tous les textes de la vidéo : ce sont de vraies lettres en 3D. Après un changement, il faut refaire les images de la scène concernée : ouvre_* = ouverture (4-9 s), change_* / vitrages / tout_* = voiture (9-18 s), offre_* = offre (18-22 s), zone_* = carte (22-26 s), fin_* / telephone / email = fin (26-32 s).",
+  "_aide": "Tous les textes de la vidéo : ce sont de vraies lettres en 3D. Après un changement, il faut refaire les images de la scène concernée : ouvre_* = ouverture (4-9 s), change_* / vitrages / tout_* = voiture (9-18 s), offre_* = offre (18-22 s), offre_mention = la petite mention à côté de l’offre et sur l’écran de fin (laisser vide pour ne pas en mettre), zone_* = carte (22-26 s), fin_* / telephone / email = fin (26-32 s).",
   "ouvre_1": "ON OUVRE BIENTÔT",
   "ouvre_2": "À CHÂTEAUROUX",
   "change_1": "ON CHANGE",
@@ -10,6 +10,7 @@
   "offre_1": "JUSQU’À",
   "offre_montant": "300€",
   "offre_2": "OFFERTS",
+  "offre_mention": "VOIR CONDITIONS",
   "zone_1": "CHÂTEAUROUX",
   "zone_2": "ET JUSQU’À",
   "zone_3": "150 KM AUTOUR",

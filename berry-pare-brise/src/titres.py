@@ -22,7 +22,7 @@ def ligne(tx,larg,mat,prof=.16,police='montserrat-latin-900-italic',etire=1.,hma
     if esp: G=[(c,translate(g,esp*(i-(len(G)-1)/2),0)) for i,(c,g) in enumerate(G)]
     x0=min(g.bounds[0] for _,g in G); x1=max(g.bounds[2] for _,g in G); k=larg/(x1-x0); M_=[g for c,g in G if c not in "ÀÂÉÈÊÎÔÛÇ,’'!-"] or [g for _,g in G]; h=max(g.bounds[3] for g in M_)*k
     if hmax and h>hmax: k*=hmax/h; h=hmax
-    r=lie(bpy.data.objects.new('ligne_'+tx,None)); O=[]
+    r=lie(bpy.data.objects.new('ligne_'+tx,None)); r['largeur']=float((x1-x0)*k); O=[]
     for i,(c,g) in enumerate(G):
         g=scale(translate(g,-(x0+x1)/2,0),k,k,origin=(0,0)); b=g.bounds; o=extrusion(f'lettre_{i}',[g],-prof/2,prof/2,mat,r,bis,.0006,centre=((b[0]+b[2])/2,h/2)); o['hauteur']=float(h); O.append(o)
     return r,O,h
@@ -31,6 +31,11 @@ def bloc(lignes,larg,mats,prof=.16,inter=.20,**k):
     r=lie(bpy.data.objects.new('bloc',None)); L=[ligne(t,larg if np.ndim(larg)==0 else larg[i],m,prof,**k) for i,(t,m) in enumerate(zip(lignes,mats))]; y=0.; R=[]
     for q,O,h in reversed(L): q.parent=r; q.location=(0,y,0); R.append(O); y+=h+inter*h
     return r,R[::-1],y-inter*L[0][2],[q for q,_,_ in L]
+def mention(tx,larg,mat,prof,inter=.32,justifie=False,**k):
+    """petite mention (« VOIR CONDITIONS ») sur deux lignes calées à gauche, ou justifiées ; -> (racine, [lettres], hauteur) ; base à y = 0, centrée en x"""
+    r=lie(bpy.data.objects.new('mention',None)); A=tx.split(' ',1); q,L,h=ligne(A[-1],larg,mat,prof,**k); q.parent=r
+    if len(A)<2: return r,L,h
+    q0,L0,h0=ligne(A[0],larg,mat,prof,**k) if justifie else ligne(A[0],larg,mat,prof,hmax=h,**k); q0.parent=r; q0.location=((q0['largeur']-larg)/2,h*(1+inter),0); return r,L0+L,h*(1+inter)+h0
 def chiffres(h,mat,prof,police='montserrat-latin-900-italic',bis=.010):
     """les dix chiffres à la hauteur h, chacun centré sur x = 0 (pour un compteur) -> [objet 0 … objet 9]"""
     R=[]; G=[glyphes(str(n),police)[0][1] for n in range(10)]; k=h/max(g.bounds[3] for g in G)
