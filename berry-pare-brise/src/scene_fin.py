@@ -5,7 +5,7 @@ a=sys.argv; TX=json.load(open(D+'/config/textes.json')); RAD=math.radians
 EL,ZL=.405,3.85; DL,DH=1.86,2.12; OUV,FER=ca.RIDEAU; VIT=ca.VITRINE; XV=4.95                        # enseigne, porte (demi-largeur, hauteur), ouverture du rideau, arrivée de la vitrine
 def cam(t):
     C=[(26.,(14.2,-1.5,1.80,33,-.045)),(26.38,(9.9,-1.0,1.70,35,-.045)),(27.35,(9.35,-.44,1.66,35,-.050)),(28.20,(10.72,-.15,1.66,35,-.098)),(32.,(10.36,0.,1.66,35,-.102))]
-    v=trajet(t,C,.0); s=.05*math.exp(-10*max(0,t-30.))*(t>=30.); pos=Vector((v[0],v[1]+s*math.sin(t*89),v[2]+s*math.sin(t*77))); return pos,viser(pos,(0,.22*v[1],pos.z)),float(v[3]),float(v[4])
+    v=trajet(t,C,.0); r=lisse(p(t,26.,26.38))*(1-lisse(p(t,27.35,28.20))); s=.05*math.exp(-10*max(0,t-30.))*(t>=30.); pos=Vector((v[0]+.60*r,v[1]+s*math.sin(t*89),v[2]+s*math.sin(t*77))); return pos,viser(pos,(0,.22*v[1]*(1-r),pos.z)),float(v[3]),float(v[4])      # r : recul et recentrage pendant que l'enseigne s'allume, pour laisser de l'air autour du logo
 def leve(t):
     """hauteur du rideau : petit sursaut au déverrouillage, montée franche, arrêt amorti"""
     if t<OUV: return 0.
