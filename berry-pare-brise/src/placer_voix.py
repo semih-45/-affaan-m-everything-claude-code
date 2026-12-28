@@ -21,5 +21,7 @@ if __name__=='__main__':
     if len(M)!=sum(q['morceaux'] for q in P): print('ATTENTION : attendu',sum(q['morceaux'] for q in P),'morceaux'); 
     k=0
     for q in P:
-        L=M[k:k+q['morceaux']]; k+=q['morceaux']; s=x[max(0,int((L[0][0]-.04)*sr)):int((L[-1][1]+.10)*sr)]; s=resample_poly(s,SR//np.gcd(SR,sr),sr//np.gcd(SR,sr)); d=len(s)/SR; f=max(1.,d/q['max']) if 'max' in q else 1.; s=etire(s,min(f,1.22)); n=int(.012*SR); s[:n]*=np.linspace(0,1,n); s[-2*n:]*=np.linspace(1,0,2*n); i=int((q['t']-.04)*SR); y[i:i+len(s)]+=s[:len(y)-i]; print(f"{q['texte'][:40]:42s} {d:.2f} s -> {len(s)/SR:.2f} s, de {q['t']:.2f} à {q['t']+len(s)/SR:.2f}")
+        L=M[k:k+q['morceaux']]; k+=q['morceaux']
+        if q.get('muet'): continue
+        s=x[max(0,int((L[0][0]-.04)*sr)):int((L[-1][1]+.10)*sr)]; s=resample_poly(s,SR//np.gcd(SR,sr),sr//np.gcd(SR,sr)); d=len(s)/SR; f=max(1.,d/q['max']) if 'max' in q else 1.; s=etire(s,min(f,1.22)); n=int(.012*SR); s[:n]*=np.linspace(0,1,n); s[-2*n:]*=np.linspace(1,0,2*n); i=int((q['t']-.04)*SR); y[i:i+len(s)]+=s[:len(y)-i]; print(f"{q['texte'][:40]:42s} {d:.2f} s -> {len(s)/SR:.2f} s, de {q['t']:.2f} à {q['t']+len(s)/SR:.2f}")
     y=traite(y); sf.write(sys.argv[2],(y*.8).astype(np.float32),SR,subtype='PCM_24')

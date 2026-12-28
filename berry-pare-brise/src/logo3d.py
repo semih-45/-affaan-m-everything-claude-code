@@ -1,7 +1,14 @@
 """le logo Berry Pare-Brise en volume : couches extrudées, vrai vitrage dans le pare-brise, étoile d'impact, liseré LED
    repère local : x vers la droite, y vers le haut, z vers le spectateur ; 1 unité = 100 pixels du logo d'origine (largeur 11,8)"""
-import json; from decor import *; from shapely.geometry import Polygon,MultiPolygon,box; from shapely.ops import unary_union; from citadine import etoile_logo
+import json; from decor import *; from shapely.geometry import Polygon,MultiPolygon,box; from shapely.ops import unary_union
 CX,CY=606.,262.; vers=lambda q:np.stack([(np.asarray(q)[:,0]-CX)/100,-(np.asarray(q)[:,1]-CY)/100],1); ETOILE=((862-CX)/100,-(157-CY)/100)
+def etoile_logo():
+    """l'étoile d'impact du logo, seule (le « Y » qui touche sa pointe basse est retiré) -> polygones centrés, rayon ~ 1"""
+    from shapely.geometry import Polygon,box
+    L=json.load(open(D+'/assets/logo/logo.json')); P=[Polygon(p).buffer(0) for p in L['blanc']]; z=box(715,60,1000,207.2); c=np.array([862.,157.]); ext=max((q for q in P if q.intersects(z.buffer(-20)) and q.contains(Polygon([(862+22*math.cos(t),157+20*math.sin(t)) for t in np.linspace(0,6.28,20)]).centroid.buffer(1))),key=lambda q:q.area)
+    e=ext.intersection(z); e=max(e.geoms,key=lambda g:g.area) if hasattr(e,'geoms') else e; k=1/100.; tr=lambda r:[((x-c[0])*k,-(y-c[1])*k) for x,y in list(r.coords)[:-1]]
+    trou=min((q for q in P if q.area<1200 and q.centroid.distance(e.centroid)<25),key=lambda q:q.centroid.distance(e.centroid),default=None); H=[tr(r) for r in e.interiors]
+    return [tr(e.exterior)]+(H if H else [tr(trou.exterior)] if trou else [])
 def _lire():
     L=json.load(open(D+'/assets/logo/logo.json')); R={}
     for c in('contour','bleu','blanc'):
@@ -80,10 +87,3 @@ def logo(ep=.34,verre_teinte=(.16,.24,.32),slogan=True):
     g=C.buffer(4.5).simplify(.4)
     O['led']=tube('logo_led',[Polygon(vers(np.array(G.exterior.coords))) for G in (g.geoms if hasattr(g,'geoms') else [g])],-ep+.02,.024,MAT['logo_led'],racine)
     vl=Polygon(vers(np.array(vit.exterior.coords))); return racine,O,vl
-def face(pos,ech,cap=0.,tang=0.):
-    """matrice du logo tourné vers une caméra qui regarde vers +x (cap = rotation autour de z, en radians)"""
-    M=Matrix(((0,0,-1,0),(-1,0,0,0),(0,1,0,0),(0,0,0,1))); return Matrix.Translation(Vector(pos))@Matrix.Rotation(cap,4,'Z')@M@Matrix.Rotation(tang,4,'X')@Matrix.Scale(ech,4)
-if __name__=='__main__':                                       # aperçu : python logo3d.py sortie.exr
-    s=nouvelle(False); fond(); sol(); r,O,v=logo(); r.matrix_world=face((0,0,2.6),.46); reglages(540,960,24,0); c=camera(35); c.location=(-9.2,-1.6,2.2); c.rotation_quaternion=viser(c.location,(0,0,2.5)); rectangle((-6,0,7),(0,0,2.5),6,2,500,(.85,.93,1.)); rectangle((-5,5,3),(0,0,2.5),1,5,260,(.4,.68,1.)); rectangle((-5,-5,3),(0,0,2.5),1,5,260,(.4,.68,1.)); emission('arche',(.10,.45,1.),6.,False)
-    for i in range(5): arche('a',MAT['arche'],2+i*3.,6.8,7.6,1.5)
-    s.frame_set(0); s.render.filepath=sys.argv[1]; T=time.time(); bpy.ops.render.render(write_still=True); print('IMG',round(time.time()-T,1),'s')

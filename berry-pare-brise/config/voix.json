@@ -5,25 +5,28 @@
   "Jeune homme français natif, voix off de bande-annonce moderne : dynamique, complice, rythmée, accent français standard, attaque franche de chaque phrase, studio professionnel sans écho.",
   "Femme française native, trentaine, voix off publicitaire : claire, souriante, énergique, élégante, débit rapide et précis, enregistrement studio."
  ],
- "_aide": "texte = ce qui est dit (une seule prise) ; voix = les voix possibles ; calage = instant du film (secondes) où chaque phrase commence, « morceaux » = nombre de bouts de phrase séparés par un silence, « max » = durée maximale",
+ "_aide": "texte = ce qui est dit (une seule prise) ; voix = les voix possibles ; calage = instant du film (secondes) où chaque phrase commence, « morceaux » = nombre de bouts de phrase séparés par un silence, « max » = durée maximale, « muet » = phrase enregistrée mais plus utilisée (ancien début)",
  "calage": [
   {
    "texte": "Un impact ?",
    "t": 0.97,
    "morceaux": 1,
-   "max": 0.85
+   "max": 0.85,
+   "muet": true
   },
   {
    "texte": "Une fissure ?",
    "t": 1.97,
    "morceaux": 1,
-   "max": 0.85
+   "max": 0.85,
+   "muet": true
   },
   {
    "texte": "Pas de panique !",
    "t": 2.95,
    "morceaux": 1,
-   "max": 0.9
+   "max": 0.9,
+   "muet": true
   },
   {
    "texte": "Berry Pare-Brise ouvre bientôt à Châteauroux !",
