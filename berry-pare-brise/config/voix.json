@@ -1,0 +1,101 @@
+{
+ "texte": "Un impact ? … Une fissure ? … Pas de panique ! …\nBerry Pare-Brise ouvre bientôt à Châteauroux ! …\nOn change tout ! …\nPare-brise. … Vitres latérales. … Lunette arrière. … Toit panoramique. …\nTout vitrage automobile ! …\nEt jusqu'à trois cents euros offerts ! …\nÀ Châteauroux, et jusqu'à cent cinquante kilomètres autour. …\nBerry Pare-Brise : bientôt l'ouverture !",
+ "voix": [
+  "Voix d'homme française native, trentaine, comédien de publicité télé : timbre chaud et grave, énergique, sourire dans la voix, diction très claire, débit vif, phrases courtes et percutantes, enregistrement studio propre.",
+  "Jeune homme français natif, voix off de bande-annonce moderne : dynamique, complice, rythmée, accent français standard, attaque franche de chaque phrase, studio professionnel sans écho.",
+  "Femme française native, trentaine, voix off publicitaire : claire, souriante, énergique, élégante, débit rapide et précis, enregistrement studio."
+ ],
+ "_aide": "texte = ce qui est dit (une seule prise) ; voix = les voix possibles ; calage = instant du film (secondes) où chaque phrase commence, « morceaux » = nombre de bouts de phrase séparés par un silence, « max » = durée maximale",
+ "calage": [
+  {
+   "texte": "Un impact ?",
+   "t": 0.97,
+   "morceaux": 1,
+   "max": 0.85
+  },
+  {
+   "texte": "Une fissure ?",
+   "t": 1.97,
+   "morceaux": 1,
+   "max": 0.85
+  },
+  {
+   "texte": "Pas de panique !",
+   "t": 2.95,
+   "morceaux": 1,
+   "max": 0.9
+  },
+  {
+   "texte": "Berry Pare-Brise ouvre bientôt à Châteauroux !",
+   "t": 5.2,
+   "morceaux": 1,
+   "max": 2.1
+  },
+  {
+   "texte": "On change tout !",
+   "t": 8.97,
+   "morceaux": 1,
+   "max": 0.95
+  },
+  {
+   "texte": "Pare-brise.",
+   "t": 10.0,
+   "morceaux": 1,
+   "max": 0.9
+  },
+  {
+   "texte": "Vitres latérales.",
+   "t": 11.0,
+   "morceaux": 1,
+   "max": 0.94
+  },
+  {
+   "texte": "Lunette arrière.",
+   "t": 12.0,
+   "morceaux": 1,
+   "max": 0.94
+  },
+  {
+   "texte": "Toit panoramique.",
+   "t": 13.0,
+   "morceaux": 1,
+   "max": 0.98
+  },
+  {
+   "texte": "Tout vitrage automobile !",
+   "t": 14.1,
+   "morceaux": 1,
+   "max": 1.8
+  },
+  {
+   "texte": "Et jusqu'à trois cents euros offerts !",
+   "t": 18.45,
+   "morceaux": 1,
+   "max": 2.1
+  },
+  {
+   "texte": "À Châteauroux,",
+   "t": 22.05,
+   "morceaux": 1,
+   "max": 1.0
+  },
+  {
+   "texte": "et jusqu'à cent cinquante kilomètres autour.",
+   "t": 23.5,
+   "morceaux": 1,
+   "max": 2.1
+  },
+  {
+   "texte": "Berry Pare-Brise :",
+   "t": 26.25,
+   "morceaux": 1,
+   "max": 1.0
+  },
+  {
+   "texte": "bientôt l'ouverture !",
+   "t": 27.3,
+   "morceaux": 1,
+   "max": 1.4
+  }
+ ]
+}
