@@ -1,0 +1,237 @@
+{
+ "debut": 0.3,
+ "fin": 8.2,
+ "vitesse": 1.15,
+ "phrases": {
+  "01a": {
+   "prise": "n_01a_1.wav",
+   "avant": 0
+  },
+  "01b": {
+   "prise": "n_01b_1.wav",
+   "avant": 0.2
+  },
+  "02": {
+   "prise": "n_02_1.wav",
+   "avant": 0.42
+  },
+  "03": {
+   "prise": "n_03_1.wav",
+   "avant": 0.48
+  },
+  "04": {
+   "prise": "p_04s_1.wav",
+   "vitesse": 1.06,
+   "gain": 1.05,
+   "avant": 0.1
+  },
+  "05": {
+   "prise": "n_05_1.wav",
+   "avant": 0.45
+  },
+  "06": {
+   "prise": "n_06_1.wav",
+   "avant": 1.4
+  },
+  "07": {
+   "prise": "n_07_1.wav",
+   "avant": 0.48
+  },
+  "08": {
+   "prise": "n_08_1.wav",
+   "avant": 0.4
+  },
+  "09": {
+   "prise": "p_09l_1.wav",
+   "vitesse": 1.18,
+   "gain": 1.05,
+   "avant": 0.26
+  },
+  "10": {
+   "prise": "n_10_1.wav",
+   "avant": 0.22
+  },
+  "11": {
+   "prise": "n_11_1.wav",
+   "avant": 0.48
+  },
+  "12": {
+   "prise": "n_12_1.wav",
+   "avant": 0.48
+  },
+  "13": {
+   "prise": "n_13_1.wav",
+   "avant": 1.2
+  },
+  "14": {
+   "prise": "n_14_1.wav",
+   "avant": 0.26
+  },
+  "15": {
+   "prise": "n_15_1.wav",
+   "avant": 0.34
+  },
+  "16": {
+   "prise": "n_16_1.wav",
+   "avant": 0.48
+  },
+  "17": {
+   "prise": "n_17_1.wav",
+   "avant": 0.72
+  },
+  "18": {
+   "prise": "n_18_1.wav",
+   "avant": 0.5
+  },
+  "19": {
+   "prise": "p_19m_2.wav",
+   "vitesse": 1.0,
+   "gain": 1.05,
+   "avant": 0.08
+  },
+  "20": {
+   "prise": "n_20_1.wav",
+   "avant": 0.28
+  },
+  "21": {
+   "prise": "n_21_1.wav",
+   "avant": 0.42
+  },
+  "22": {
+   "prise": "p_22v_1.wav",
+   "vitesse": 1.0,
+   "gain": 1.0,
+   "avant": 0.38
+  },
+  "23": {
+   "prise": "n_23_1.wav",
+   "avant": 0.24
+  },
+  "24": {
+   "prise": "n_24_1.wav",
+   "avant": 0.42
+  },
+  "25": {
+   "prise": "n_25_1.wav",
+   "avant": 0.52
+  },
+  "26": {
+   "prise": "n_26_1.wav",
+   "avant": 0.594
+  },
+  "27": {
+   "prise": "n_27_1.wav",
+   "avant": 0.34
+  }
+ },
+ "pause": 0.3,
+ "rires": {
+  "léopard": {
+   "prise": "p_rire_foule_1.wav",
+   "de": 0.0,
+   "a": 1.34,
+   "fondu": 0.25,
+   "grave": 1.8,
+   "rev": 0.22,
+   "places": [
+    [
+     [
+      "rire0",
+      0.2
+     ],
+     0.42,
+     -0.15
+    ]
+   ]
+  },
+  "léopard, fin": {
+   "prise": "p_rire_foule_1.wav",
+   "de": 2.0,
+   "a": 3.3,
+   "fondu": 0.7,
+   "grave": 1.8,
+   "rev": 0.55,
+   "places": [
+    [
+     [
+      "rire0",
+      1.86
+     ],
+     0.62,
+     -0.15
+    ]
+   ]
+  },
+  "foule": {
+   "prise": "p_rire_foule_1.wav",
+   "de": 0.0,
+   "a": 1.34,
+   "fondu": 0.4,
+   "rev": 0.3,
+   "places": [
+    [
+     [
+      "place",
+      0.4
+     ],
+     0.3,
+     0.45
+    ]
+   ]
+  },
+  "foule, aigu": {
+   "prise": "p_rire_foule_1.wav",
+   "de": 0.0,
+   "a": 1.34,
+   "fondu": 0.4,
+   "grave": 0.9,
+   "rev": 0.3,
+   "places": [
+    [
+     [
+      "place",
+      0.62
+     ],
+     0.2,
+     0.7
+    ]
+   ]
+  },
+  "foule, grave": {
+   "prise": "p_rire_foule_1.wav",
+   "de": 0.0,
+   "a": 1.34,
+   "fondu": 0.4,
+   "grave": 1.42,
+   "rev": 0.3,
+   "places": [
+    [
+     [
+      "place",
+      0.5
+     ],
+     0.28,
+     0.1
+    ]
+   ]
+  },
+  "café": {
+   "prise": "p_rire_foule_1.wav",
+   "de": 2.0,
+   "a": 3.65,
+   "fondu": 0.5,
+   "grave": 1.38,
+   "rev": 0.2,
+   "places": [
+    [
+     [
+      "cafe",
+      0.1
+     ],
+     0.3,
+     -0.35
+    ]
+   ]
+  }
+ }
+}

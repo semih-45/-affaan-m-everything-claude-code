@@ -1,0 +1,8 @@
+# fichiers recalculés (voir README)
+__pycache__/
+apercus/
+*.mp4
+!rendus/*.mp4
+son/voix.wav
+son/mix.wav
+son/pistes/

@@ -1,0 +1,2288 @@
+{
+ "duree": 94.44,
+ "fin_voix": 86.237,
+ "phrases": [
+  {
+   "id": "01a",
+   "style": "normal",
+   "texte": "Ce n'est pas le venin du scorpion qui l'a tué.",
+   "debut": 0.3,
+   "fin": 2.292,
+   "mots": [
+    {
+     "mot": "Ce",
+     "groupe": 0,
+     "cle": false,
+     "debut": 0.3,
+     "fin": 0.56
+    },
+    {
+     "mot": "n’est",
+     "groupe": 0,
+     "cle": false,
+     "debut": 0.56,
+     "fin": 0.68
+    },
+    {
+     "mot": "pas",
+     "groupe": 0,
+     "cle": false,
+     "debut": 0.68,
+     "fin": 0.78
+    },
+    {
+     "mot": "le",
+     "groupe": 1,
+     "cle": false,
+     "debut": 0.78,
+     "fin": 0.92
+    },
+    {
+     "mot": "venin",
+     "groupe": 1,
+     "cle": true,
+     "debut": 0.92,
+     "fin": 1.16
+    },
+    {
+     "mot": "du",
+     "groupe": 1,
+     "cle": false,
+     "debut": 1.16,
+     "fin": 1.3
+    },
+    {
+     "mot": "scorpion",
+     "groupe": 1,
+     "cle": false,
+     "debut": 1.3,
+     "fin": 1.68
+    },
+    {
+     "mot": "qui",
+     "groupe": 2,
+     "cle": false,
+     "debut": 1.68,
+     "fin": 1.82
+    },
+    {
+     "mot": "l’a",
+     "groupe": 2,
+     "cle": false,
+     "debut": 1.82,
+     "fin": 1.96
+    },
+    {
+     "mot": "tué.",
+     "groupe": 2,
+     "cle": false,
+     "debut": 1.96,
+     "fin": 2.2
+    }
+   ]
+  },
+  {
+   "id": "01b",
+   "style": "normal",
+   "texte": "C'est une seule phrase.",
+   "debut": 2.492,
+   "fin": 3.518,
+   "mots": [
+    {
+     "mot": "C’est",
+     "groupe": 0,
+     "cle": false,
+     "debut": 2.492,
+     "fin": 2.712
+    },
+    {
+     "mot": "une",
+     "groupe": 0,
+     "cle": false,
+     "debut": 2.712,
+     "fin": 2.812
+    },
+    {
+     "mot": "seule",
+     "groupe": 1,
+     "cle": true,
+     "debut": 2.812,
+     "fin": 3.052
+    },
+    {
+     "mot": "phrase.",
+     "groupe": 1,
+     "cle": true,
+     "debut": 3.052,
+     "fin": 3.412
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "style": "normal",
+   "texte": "Le grand léopard a entendu cette phrase... et trois jours plus tard, il était mort.",
+   "debut": 3.938,
+   "fin": 7.767,
+   "mots": [
+    {
+     "mot": "Le",
+     "groupe": 0,
+     "cle": false,
+     "debut": 3.938,
+     "fin": 4.058
+    },
+    {
+     "mot": "grand",
+     "groupe": 0,
+     "cle": false,
+     "debut": 4.058,
+     "fin": 4.218
+    },
+    {
+     "mot": "léopard",
+     "groupe": 0,
+     "cle": false,
+     "debut": 4.218,
+     "fin": 4.578
+    },
+    {
+     "mot": "a",
+     "groupe": 1,
+     "cle": false,
+     "debut": 4.578,
+     "fin": 4.718
+    },
+    {
+     "mot": "entendu",
+     "groupe": 1,
+     "cle": false,
+     "debut": 4.718,
+     "fin": 5.038
+    },
+    {
+     "mot": "cette",
+     "groupe": 1,
+     "cle": false,
+     "debut": 5.038,
+     "fin": 5.238
+    },
+    {
+     "mot": "phrase…",
+     "groupe": 1,
+     "cle": false,
+     "debut": 5.238,
+     "fin": 5.718
+    },
+    {
+     "mot": "et",
+     "groupe": 2,
+     "cle": false,
+     "debut": 5.718,
+     "fin": 6.118
+    },
+    {
+     "mot": "trois",
+     "groupe": 2,
+     "cle": true,
+     "debut": 6.118,
+     "fin": 6.278
+    },
+    {
+     "mot": "jours",
+     "groupe": 2,
+     "cle": true,
+     "debut": 6.278,
+     "fin": 6.498
+    },
+    {
+     "mot": "plus",
+     "groupe": 3,
+     "cle": false,
+     "debut": 6.658,
+     "fin": 6.738
+    },
+    {
+     "mot": "tard,",
+     "groupe": 3,
+     "cle": false,
+     "debut": 6.708,
+     "fin": 6.898
+    },
+    {
+     "mot": "il",
+     "groupe": 4,
+     "cle": false,
+     "debut": 7.178,
+     "fin": 7.258
+    },
+    {
+     "mot": "était",
+     "groupe": 4,
+     "cle": false,
+     "debut": 7.258,
+     "fin": 7.398
+    },
+    {
+     "mot": "mort.",
+     "groupe": 4,
+     "cle": true,
+     "debut": 7.398,
+     "fin": 7.658
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "style": "normal",
+   "texte": "Le scorpion a piqué la patte du léopard endormi. Et en s'enfuyant, il a crié :",
+   "debut": 8.247,
+   "fin": 11.972,
+   "mots": [
+    {
+     "mot": "Le",
+     "groupe": 0,
+     "cle": false,
+     "debut": 8.247,
+     "fin": 8.367
+    },
+    {
+     "mot": "scorpion",
+     "groupe": 0,
+     "cle": false,
+     "debut": 8.367,
+     "fin": 8.687
+    },
+    {
+     "mot": "a",
+     "groupe": 0,
+     "cle": false,
+     "debut": 8.687,
+     "fin": 8.827
+    },
+    {
+     "mot": "piqué",
+     "groupe": 0,
+     "cle": true,
+     "debut": 8.827,
+     "fin": 9.027
+    },
+    {
+     "mot": "la",
+     "groupe": 1,
+     "cle": false,
+     "debut": 9.027,
+     "fin": 9.147
+    },
+    {
+     "mot": "patte",
+     "groupe": 1,
+     "cle": false,
+     "debut": 9.147,
+     "fin": 9.347
+    },
+    {
+     "mot": "du",
+     "groupe": 1,
+     "cle": false,
+     "debut": 9.347,
+     "fin": 9.447
+    },
+    {
+     "mot": "léopard",
+     "groupe": 1,
+     "cle": false,
+     "debut": 9.447,
+     "fin": 9.707
+    },
+    {
+     "mot": "endormi.",
+     "groupe": 2,
+     "cle": false,
+     "debut": 9.707,
+     "fin": 10.127
+    },
+    {
+     "mot": "Et",
+     "groupe": 3,
+     "cle": false,
+     "debut": 10.227,
+     "fin": 10.507
+    },
+    {
+     "mot": "en",
+     "groupe": 3,
+     "cle": false,
+     "debut": 10.507,
+     "fin": 10.627
+    },
+    {
+     "mot": "s’enfuyant,",
+     "groupe": 3,
+     "cle": false,
+     "debut": 10.627,
+     "fin": 11.107
+    },
+    {
+     "mot": "il",
+     "groupe": 4,
+     "cle": false,
+     "debut": 11.267,
+     "fin": 11.487
+    },
+    {
+     "mot": "a",
+     "groupe": 4,
+     "cle": false,
+     "debut": 11.487,
+     "fin": 11.587
+    },
+    {
+     "mot": "crié :",
+     "groupe": 4,
+     "cle": false,
+     "debut": 11.587,
+     "fin": 11.887
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "style": "cri",
+   "texte": "« Mon venin te tuera en moins de trois jours ! »",
+   "debut": 12.072,
+   "fin": 15.018,
+   "mots": [
+    {
+     "mot": "« Mon",
+     "groupe": 0,
+     "cle": false,
+     "debut": 12.232,
+     "fin": 12.372
+    },
+    {
+     "mot": "venin",
+     "groupe": 0,
+     "cle": true,
+     "debut": 12.372,
+     "fin": 12.912
+    },
+    {
+     "mot": "te",
+     "groupe": 0,
+     "cle": false,
+     "debut": 12.912,
+     "fin": 13.072
+    },
+    {
+     "mot": "tuera",
+     "groupe": 0,
+     "cle": false,
+     "debut": 13.072,
+     "fin": 13.452
+    },
+    {
+     "mot": "en",
+     "groupe": 1,
+     "cle": false,
+     "debut": 13.612,
+     "fin": 13.692
+    },
+    {
+     "mot": "moins",
+     "groupe": 1,
+     "cle": false,
+     "debut": 13.662,
+     "fin": 13.852
+    },
+    {
+     "mot": "de",
+     "groupe": 1,
+     "cle": false,
+     "debut": 13.852,
+     "fin": 14.052
+    },
+    {
+     "mot": "trois",
+     "groupe": 2,
+     "cle": true,
+     "debut": 14.052,
+     "fin": 14.392
+    },
+    {
+     "mot": "jours ! »",
+     "groupe": 2,
+     "cle": true,
+     "debut": 14.392,
+     "fin": 14.672
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "style": "normal",
+   "texte": "Le léopard a éclaté de rire.",
+   "debut": 15.468,
+   "fin": 17.145,
+   "mots": [
+    {
+     "mot": "Le",
+     "groupe": 0,
+     "cle": false,
+     "debut": 15.468,
+     "fin": 15.608
+    },
+    {
+     "mot": "léopard",
+     "groupe": 0,
+     "cle": false,
+     "debut": 15.608,
+     "fin": 16.048
+    },
+    {
+     "mot": "a",
+     "groupe": 0,
+     "cle": false,
+     "debut": 16.048,
+     "fin": 16.248
+    },
+    {
+     "mot": "éclaté",
+     "groupe": 1,
+     "cle": true,
+     "debut": 16.248,
+     "fin": 16.708
+    },
+    {
+     "mot": "de",
+     "groupe": 1,
+     "cle": true,
+     "debut": 16.708,
+     "fin": 16.808
+    },
+    {
+     "mot": "rire.",
+     "groupe": 1,
+     "cle": true,
+     "debut": 16.808,
+     "fin": 17.068
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "style": "normal",
+   "texte": "Mais la nuit venue, la phrase lui est revenue en tête... et sa patte a commencé à lui faire mal.",
+   "debut": 18.545,
+   "fin": 22.55,
+   "mots": [
+    {
+     "mot": "Mais",
+     "groupe": 0,
+     "cle": false,
+     "debut": 18.545,
+     "fin": 18.665
+    },
+    {
+     "mot": "la",
+     "groupe": 0,
+     "cle": false,
+     "debut": 18.665,
+     "fin": 18.765
+    },
+    {
+     "mot": "nuit",
+     "groupe": 0,
+     "cle": true,
+     "debut": 18.765,
+     "fin": 18.865
+    },
+    {
+     "mot": "venue,",
+     "groupe": 0,
+     "cle": false,
+     "debut": 18.865,
+     "fin": 19.125
+    },
+    {
+     "mot": "la",
+     "groupe": 1,
+     "cle": false,
+     "debut": 19.465,
+     "fin": 19.625
+    },
+    {
+     "mot": "phrase",
+     "groupe": 1,
+     "cle": false,
+     "debut": 19.605,
+     "fin": 19.825
+    },
+    {
+     "mot": "lui",
+     "groupe": 1,
+     "cle": false,
+     "debut": 19.825,
+     "fin": 19.965
+    },
+    {
+     "mot": "est",
+     "groupe": 1,
+     "cle": false,
+     "debut": 19.965,
+     "fin": 20.045
+    },
+    {
+     "mot": "revenue",
+     "groupe": 2,
+     "cle": true,
+     "debut": 20.045,
+     "fin": 20.285
+    },
+    {
+     "mot": "en",
+     "groupe": 2,
+     "cle": true,
+     "debut": 20.285,
+     "fin": 20.485
+    },
+    {
+     "mot": "tête…",
+     "groupe": 2,
+     "cle": true,
+     "debut": 20.485,
+     "fin": 20.825
+    },
+    {
+     "mot": "et",
+     "groupe": 3,
+     "cle": false,
+     "debut": 20.825,
+     "fin": 21.105
+    },
+    {
+     "mot": "sa",
+     "groupe": 3,
+     "cle": false,
+     "debut": 21.105,
+     "fin": 21.265
+    },
+    {
+     "mot": "patte",
+     "groupe": 3,
+     "cle": false,
+     "debut": 21.265,
+     "fin": 21.445
+    },
+    {
+     "mot": "a",
+     "groupe": 4,
+     "cle": false,
+     "debut": 21.445,
+     "fin": 21.525
+    },
+    {
+     "mot": "commencé",
+     "groupe": 4,
+     "cle": false,
+     "debut": 21.505,
+     "fin": 21.765
+    },
+    {
+     "mot": "à",
+     "groupe": 5,
+     "cle": false,
+     "debut": 21.885,
+     "fin": 21.965
+    },
+    {
+     "mot": "lui",
+     "groupe": 5,
+     "cle": false,
+     "debut": 21.935,
+     "fin": 22.015
+    },
+    {
+     "mot": "faire",
+     "groupe": 5,
+     "cle": true,
+     "debut": 22.005,
+     "fin": 22.145
+    },
+    {
+     "mot": "mal.",
+     "groupe": 5,
+     "cle": true,
+     "debut": 22.145,
+     "fin": 22.345
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "style": "normal",
+   "texte": "Au matin, il ne quittait plus sa blessure des yeux.",
+   "debut": 23.03,
+   "fin": 25.088,
+   "mots": [
+    {
+     "mot": "Au",
+     "groupe": 0,
+     "cle": false,
+     "debut": 23.03,
+     "fin": 23.15
+    },
+    {
+     "mot": "matin,",
+     "groupe": 0,
+     "cle": false,
+     "debut": 23.15,
+     "fin": 23.39
+    },
+    {
+     "mot": "il",
+     "groupe": 1,
+     "cle": false,
+     "debut": 23.55,
+     "fin": 23.63
+    },
+    {
+     "mot": "ne",
+     "groupe": 1,
+     "cle": false,
+     "debut": 23.61,
+     "fin": 23.73
+    },
+    {
+     "mot": "quittait",
+     "groupe": 1,
+     "cle": false,
+     "debut": 23.73,
+     "fin": 23.93
+    },
+    {
+     "mot": "plus",
+     "groupe": 1,
+     "cle": false,
+     "debut": 23.93,
+     "fin": 24.07
+    },
+    {
+     "mot": "sa",
+     "groupe": 2,
+     "cle": false,
+     "debut": 24.07,
+     "fin": 24.27
+    },
+    {
+     "mot": "blessure",
+     "groupe": 2,
+     "cle": true,
+     "debut": 24.27,
+     "fin": 24.59
+    },
+    {
+     "mot": "des",
+     "groupe": 2,
+     "cle": false,
+     "debut": 24.59,
+     "fin": 24.73
+    },
+    {
+     "mot": "yeux.",
+     "groupe": 2,
+     "cle": false,
+     "debut": 24.73,
+     "fin": 24.95
+    }
+   ]
+  },
+  {
+   "id": "08",
+   "style": "normal",
+   "texte": "Le deuxième jour, une proie est passée juste sous son nez.",
+   "debut": 25.488,
+   "fin": 28.1,
+   "mots": [
+    {
+     "mot": "Le",
+     "groupe": 0,
+     "cle": false,
+     "debut": 25.488,
+     "fin": 25.588
+    },
+    {
+     "mot": "deuxième",
+     "groupe": 0,
+     "cle": true,
+     "debut": 25.588,
+     "fin": 25.828
+    },
+    {
+     "mot": "jour,",
+     "groupe": 0,
+     "cle": true,
+     "debut": 25.828,
+     "fin": 26.128
+    },
+    {
+     "mot": "une",
+     "groupe": 1,
+     "cle": false,
+     "debut": 26.448,
+     "fin": 26.608
+    },
+    {
+     "mot": "proie",
+     "groupe": 1,
+     "cle": false,
+     "debut": 26.608,
+     "fin": 26.868
+    },
+    {
+     "mot": "est",
+     "groupe": 1,
+     "cle": false,
+     "debut": 26.868,
+     "fin": 26.948
+    },
+    {
+     "mot": "passée",
+     "groupe": 1,
+     "cle": false,
+     "debut": 26.948,
+     "fin": 27.228
+    },
+    {
+     "mot": "juste",
+     "groupe": 2,
+     "cle": false,
+     "debut": 27.368,
+     "fin": 27.468
+    },
+    {
+     "mot": "sous",
+     "groupe": 2,
+     "cle": false,
+     "debut": 27.468,
+     "fin": 27.668
+    },
+    {
+     "mot": "son",
+     "groupe": 2,
+     "cle": true,
+     "debut": 27.668,
+     "fin": 27.868
+    },
+    {
+     "mot": "nez.",
+     "groupe": 2,
+     "cle": true,
+     "debut": 27.868,
+     "fin": 28.008
+    }
+   ]
+  },
+  {
+   "id": "09",
+   "style": "pensee",
+   "texte": "« De toute façon... je vais mourir. »",
+   "debut": 28.36,
+   "fin": 30.884,
+   "mots": [
+    {
+     "mot": "« De",
+     "groupe": 0,
+     "cle": false,
+     "debut": 28.42,
+     "fin": 28.72
+    },
+    {
+     "mot": "toute",
+     "groupe": 0,
+     "cle": false,
+     "debut": 28.72,
+     "fin": 28.9
+    },
+    {
+     "mot": "façon…",
+     "groupe": 0,
+     "cle": false,
+     "debut": 28.9,
+     "fin": 29.28
+    },
+    {
+     "mot": "je",
+     "groupe": 1,
+     "cle": false,
+     "debut": 29.7,
+     "fin": 30.0
+    },
+    {
+     "mot": "vais",
+     "groupe": 1,
+     "cle": false,
+     "debut": 30.0,
+     "fin": 30.14
+    },
+    {
+     "mot": "mourir. »",
+     "groupe": 1,
+     "cle": true,
+     "debut": 30.14,
+     "fin": 30.7
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "style": "normal",
+   "texte": "Il ne s'est pas levé.",
+   "debut": 31.104,
+   "fin": 31.896,
+   "mots": [
+    {
+     "mot": "Il",
+     "groupe": 0,
+     "cle": false,
+     "debut": 31.104,
+     "fin": 31.224
+    },
+    {
+     "mot": "ne",
+     "groupe": 0,
+     "cle": false,
+     "debut": 31.224,
+     "fin": 31.304
+    },
+    {
+     "mot": "s’est",
+     "groupe": 0,
+     "cle": false,
+     "debut": 31.304,
+     "fin": 31.444
+    },
+    {
+     "mot": "pas",
+     "groupe": 1,
+     "cle": true,
+     "debut": 31.444,
+     "fin": 31.544
+    },
+    {
+     "mot": "levé.",
+     "groupe": 1,
+     "cle": true,
+     "debut": 31.544,
+     "fin": 31.804
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "style": "normal",
+   "texte": "Le troisième jour, ses pattes tremblaient. Le lac était à un pas de lui... mais il n'a même pas bu.",
+   "debut": 32.376,
+   "fin": 37.459,
+   "mots": [
+    {
+     "mot": "Le",
+     "groupe": 0,
+     "cle": false,
+     "debut": 32.376,
+     "fin": 32.496
+    },
+    {
+     "mot": "troisième",
+     "groupe": 0,
+     "cle": true,
+     "debut": 32.496,
+     "fin": 32.756
+    },
+    {
+     "mot": "jour,",
+     "groupe": 0,
+     "cle": true,
+     "debut": 32.756,
+     "fin": 33.076
+    },
+    {
+     "mot": "ses",
+     "groupe": 1,
+     "cle": false,
+     "debut": 33.236,
+     "fin": 33.576
+    },
+    {
+     "mot": "pattes",
+     "groupe": 1,
+     "cle": false,
+     "debut": 33.576,
+     "fin": 33.836
+    },
+    {
+     "mot": "tremblaient.",
+     "groupe": 1,
+     "cle": true,
+     "debut": 33.836,
+     "fin": 34.196
+    },
+    {
+     "mot": "Le",
+     "groupe": 2,
+     "cle": false,
+     "debut": 34.536,
+     "fin": 34.796
+    },
+    {
+     "mot": "lac",
+     "groupe": 2,
+     "cle": false,
+     "debut": 34.796,
+     "fin": 35.036
+    },
+    {
+     "mot": "était",
+     "groupe": 2,
+     "cle": false,
+     "debut": 35.036,
+     "fin": 35.27
+    },
+    {
+     "mot": "à",
+     "groupe": 3,
+     "cle": false,
+     "debut": 35.27,
+     "fin": 35.576
+    },
+    {
+     "mot": "un",
+     "groupe": 3,
+     "cle": true,
+     "debut": 35.576,
+     "fin": 35.676
+    },
+    {
+     "mot": "pas",
+     "groupe": 3,
+     "cle": true,
+     "debut": 35.676,
+     "fin": 35.796
+    },
+    {
+     "mot": "de",
+     "groupe": 3,
+     "cle": false,
+     "debut": 35.796,
+     "fin": 35.916
+    },
+    {
+     "mot": "lui…",
+     "groupe": 3,
+     "cle": false,
+     "debut": 35.916,
+     "fin": 36.096
+    },
+    {
+     "mot": "mais",
+     "groupe": 4,
+     "cle": false,
+     "debut": 36.276,
+     "fin": 36.536
+    },
+    {
+     "mot": "il",
+     "groupe": 4,
+     "cle": false,
+     "debut": 36.536,
+     "fin": 36.676
+    },
+    {
+     "mot": "n’a",
+     "groupe": 4,
+     "cle": false,
+     "debut": 36.676,
+     "fin": 36.836
+    },
+    {
+     "mot": "même",
+     "groupe": 5,
+     "cle": true,
+     "debut": 36.836,
+     "fin": 36.996
+    },
+    {
+     "mot": "pas",
+     "groupe": 5,
+     "cle": true,
+     "debut": 36.996,
+     "fin": 37.176
+    },
+    {
+     "mot": "bu.",
+     "groupe": 5,
+     "cle": true,
+     "debut": 37.176,
+     "fin": 37.336
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "style": "normal",
+   "texte": "Cette nuit-là, il a fermé les yeux... et ne les a plus jamais rouverts.",
+   "debut": 37.939,
+   "fin": 41.089,
+   "mots": [
+    {
+     "mot": "Cette",
+     "groupe": 0,
+     "cle": false,
+     "debut": 37.939,
+     "fin": 38.119
+    },
+    {
+     "mot": "nuit-là,",
+     "groupe": 0,
+     "cle": false,
+     "debut": 38.119,
+     "fin": 38.499
+    },
+    {
+     "mot": "il",
+     "groupe": 1,
+     "cle": false,
+     "debut": 38.659,
+     "fin": 38.819
+    },
+    {
+     "mot": "a",
+     "groupe": 1,
+     "cle": false,
+     "debut": 38.819,
+     "fin": 38.919
+    },
+    {
+     "mot": "fermé",
+     "groupe": 1,
+     "cle": true,
+     "debut": 38.919,
+     "fin": 39.199
+    },
+    {
+     "mot": "les",
+     "groupe": 1,
+     "cle": true,
+     "debut": 39.199,
+     "fin": 39.319
+    },
+    {
+     "mot": "yeux…",
+     "groupe": 1,
+     "cle": true,
+     "debut": 39.319,
+     "fin": 39.639
+    },
+    {
+     "mot": "et",
+     "groupe": 2,
+     "cle": false,
+     "debut": 39.639,
+     "fin": 39.959
+    },
+    {
+     "mot": "ne",
+     "groupe": 2,
+     "cle": false,
+     "debut": 39.959,
+     "fin": 40.039
+    },
+    {
+     "mot": "les",
+     "groupe": 2,
+     "cle": false,
+     "debut": 40.039,
+     "fin": 40.139
+    },
+    {
+     "mot": "a",
+     "groupe": 2,
+     "cle": false,
+     "debut": 40.139,
+     "fin": 40.279
+    },
+    {
+     "mot": "plus",
+     "groupe": 3,
+     "cle": true,
+     "debut": 40.279,
+     "fin": 40.379
+    },
+    {
+     "mot": "jamais",
+     "groupe": 3,
+     "cle": true,
+     "debut": 40.379,
+     "fin": 40.619
+    },
+    {
+     "mot": "rouverts.",
+     "groupe": 3,
+     "cle": false,
+     "debut": 40.619,
+     "fin": 40.979
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "style": "normal",
+   "texte": "Quand le scorpion est revenu, il n'a pas pu y croire.",
+   "debut": 42.289,
+   "fin": 44.463,
+   "mots": [
+    {
+     "mot": "Quand",
+     "groupe": 0,
+     "cle": false,
+     "debut": 42.289,
+     "fin": 42.409
+    },
+    {
+     "mot": "le",
+     "groupe": 0,
+     "cle": false,
+     "debut": 42.409,
+     "fin": 42.549
+    },
+    {
+     "mot": "scorpion",
+     "groupe": 0,
+     "cle": false,
+     "debut": 42.549,
+     "fin": 42.869
+    },
+    {
+     "mot": "est",
+     "groupe": 1,
+     "cle": false,
+     "debut": 42.869,
+     "fin": 42.969
+    },
+    {
+     "mot": "revenu,",
+     "groupe": 1,
+     "cle": false,
+     "debut": 42.969,
+     "fin": 43.309
+    },
+    {
+     "mot": "il",
+     "groupe": 2,
+     "cle": false,
+     "debut": 43.429,
+     "fin": 43.649
+    },
+    {
+     "mot": "n’a",
+     "groupe": 2,
+     "cle": false,
+     "debut": 43.649,
+     "fin": 43.749
+    },
+    {
+     "mot": "pas",
+     "groupe": 2,
+     "cle": true,
+     "debut": 43.749,
+     "fin": 43.849
+    },
+    {
+     "mot": "pu",
+     "groupe": 2,
+     "cle": true,
+     "debut": 43.849,
+     "fin": 43.969
+    },
+    {
+     "mot": "y",
+     "groupe": 2,
+     "cle": true,
+     "debut": 43.969,
+     "fin": 44.069
+    },
+    {
+     "mot": "croire.",
+     "groupe": 2,
+     "cle": true,
+     "debut": 44.069,
+     "fin": 44.329
+    }
+   ]
+  },
+  {
+   "id": "14",
+   "style": "normal",
+   "texte": "Parce qu'il avait menti. Son venin ne pouvait pas tuer un léopard.",
+   "debut": 44.723,
+   "fin": 47.745,
+   "mots": [
+    {
+     "mot": "Parce",
+     "groupe": 0,
+     "cle": false,
+     "debut": 44.723,
+     "fin": 44.883
+    },
+    {
+     "mot": "qu’il",
+     "groupe": 0,
+     "cle": false,
+     "debut": 44.883,
+     "fin": 45.023
+    },
+    {
+     "mot": "avait",
+     "groupe": 1,
+     "cle": false,
+     "debut": 45.063,
+     "fin": 45.163
+    },
+    {
+     "mot": "menti.",
+     "groupe": 1,
+     "cle": true,
+     "debut": 45.163,
+     "fin": 45.483
+    },
+    {
+     "mot": "Son",
+     "groupe": 2,
+     "cle": false,
+     "debut": 45.843,
+     "fin": 46.123
+    },
+    {
+     "mot": "venin",
+     "groupe": 2,
+     "cle": false,
+     "debut": 46.123,
+     "fin": 46.383
+    },
+    {
+     "mot": "ne",
+     "groupe": 3,
+     "cle": false,
+     "debut": 46.443,
+     "fin": 46.523
+    },
+    {
+     "mot": "pouvait",
+     "groupe": 3,
+     "cle": false,
+     "debut": 46.523,
+     "fin": 46.663
+    },
+    {
+     "mot": "pas",
+     "groupe": 3,
+     "cle": true,
+     "debut": 46.663,
+     "fin": 46.843
+    },
+    {
+     "mot": "tuer",
+     "groupe": 4,
+     "cle": false,
+     "debut": 46.843,
+     "fin": 47.083
+    },
+    {
+     "mot": "un",
+     "groupe": 4,
+     "cle": false,
+     "debut": 47.083,
+     "fin": 47.183
+    },
+    {
+     "mot": "léopard.",
+     "groupe": 4,
+     "cle": false,
+     "debut": 47.183,
+     "fin": 47.543
+    }
+   ]
+  },
+  {
+   "id": "15",
+   "style": "normal",
+   "texte": "Même la plaie, sur la patte, s'était refermée depuis longtemps.",
+   "debut": 48.085,
+   "fin": 51.027,
+   "mots": [
+    {
+     "mot": "Même",
+     "groupe": 0,
+     "cle": false,
+     "debut": 48.085,
+     "fin": 48.305
+    },
+    {
+     "mot": "la",
+     "groupe": 0,
+     "cle": false,
+     "debut": 48.305,
+     "fin": 48.445
+    },
+    {
+     "mot": "plaie,",
+     "groupe": 0,
+     "cle": false,
+     "debut": 48.445,
+     "fin": 48.745
+    },
+    {
+     "mot": "sur",
+     "groupe": 1,
+     "cle": false,
+     "debut": 48.805,
+     "fin": 49.105
+    },
+    {
+     "mot": "la",
+     "groupe": 1,
+     "cle": false,
+     "debut": 49.105,
+     "fin": 49.245
+    },
+    {
+     "mot": "patte,",
+     "groupe": 1,
+     "cle": false,
+     "debut": 49.245,
+     "fin": 49.545
+    },
+    {
+     "mot": "s’était",
+     "groupe": 2,
+     "cle": false,
+     "debut": 49.715,
+     "fin": 49.945
+    },
+    {
+     "mot": "refermée",
+     "groupe": 2,
+     "cle": true,
+     "debut": 49.945,
+     "fin": 50.345
+    },
+    {
+     "mot": "depuis",
+     "groupe": 3,
+     "cle": false,
+     "debut": 50.365,
+     "fin": 50.505
+    },
+    {
+     "mot": "longtemps.",
+     "groupe": 3,
+     "cle": false,
+     "debut": 50.505,
+     "fin": 50.765
+    }
+   ]
+  },
+  {
+   "id": "16",
+   "style": "normal",
+   "texte": "Ce qui a tué le léopard, c'est une seule phrase... à laquelle il a cru.",
+   "debut": 51.507,
+   "fin": 54.883,
+   "mots": [
+    {
+     "mot": "Ce",
+     "groupe": 0,
+     "cle": false,
+     "debut": 51.507,
+     "fin": 51.747
+    },
+    {
+     "mot": "qui",
+     "groupe": 0,
+     "cle": false,
+     "debut": 51.747,
+     "fin": 51.867
+    },
+    {
+     "mot": "a",
+     "groupe": 0,
+     "cle": false,
+     "debut": 51.867,
+     "fin": 51.987
+    },
+    {
+     "mot": "tué",
+     "groupe": 0,
+     "cle": false,
+     "debut": 51.987,
+     "fin": 52.187
+    },
+    {
+     "mot": "le",
+     "groupe": 1,
+     "cle": false,
+     "debut": 52.187,
+     "fin": 52.287
+    },
+    {
+     "mot": "léopard,",
+     "groupe": 1,
+     "cle": false,
+     "debut": 52.287,
+     "fin": 52.727
+    },
+    {
+     "mot": "c’est",
+     "groupe": 2,
+     "cle": false,
+     "debut": 52.827,
+     "fin": 53.147
+    },
+    {
+     "mot": "une",
+     "groupe": 2,
+     "cle": false,
+     "debut": 53.147,
+     "fin": 53.247
+    },
+    {
+     "mot": "seule",
+     "groupe": 3,
+     "cle": true,
+     "debut": 53.247,
+     "fin": 53.407
+    },
+    {
+     "mot": "phrase…",
+     "groupe": 3,
+     "cle": true,
+     "debut": 53.407,
+     "fin": 53.927
+    },
+    {
+     "mot": "à",
+     "groupe": 4,
+     "cle": false,
+     "debut": 53.927,
+     "fin": 54.207
+    },
+    {
+     "mot": "laquelle",
+     "groupe": 4,
+     "cle": false,
+     "debut": 54.207,
+     "fin": 54.407
+    },
+    {
+     "mot": "il",
+     "groupe": 5,
+     "cle": false,
+     "debut": 54.407,
+     "fin": 54.527
+    },
+    {
+     "mot": "a",
+     "groupe": 5,
+     "cle": true,
+     "debut": 54.527,
+     "fin": 54.627
+    },
+    {
+     "mot": "cru.",
+     "groupe": 5,
+     "cle": true,
+     "debut": 54.627,
+     "fin": 54.787
+    }
+   ]
+  },
+  {
+   "id": "17",
+   "style": "normal",
+   "texte": "Et toi... quelle phrase t'a piqué ?",
+   "debut": 55.603,
+   "fin": 57.376,
+   "mots": [
+    {
+     "mot": "Et",
+     "groupe": 0,
+     "cle": false,
+     "debut": 55.603,
+     "fin": 55.743
+    },
+    {
+     "mot": "toi…",
+     "groupe": 0,
+     "cle": true,
+     "debut": 55.743,
+     "fin": 55.963
+    },
+    {
+     "mot": "quelle",
+     "groupe": 1,
+     "cle": false,
+     "debut": 56.343,
+     "fin": 56.463
+    },
+    {
+     "mot": "phrase",
+     "groupe": 1,
+     "cle": false,
+     "debut": 56.463,
+     "fin": 56.763
+    },
+    {
+     "mot": "t’a",
+     "groupe": 2,
+     "cle": false,
+     "debut": 56.763,
+     "fin": 56.933
+    },
+    {
+     "mot": "piqué ?",
+     "groupe": 2,
+     "cle": true,
+     "debut": 56.983,
+     "fin": 57.223
+    }
+   ]
+  },
+  {
+   "id": "18",
+   "style": "normal",
+   "texte": "Tu rêvais de te lancer. On t'a dit :",
+   "debut": 57.876,
+   "fin": 59.568,
+   "mots": [
+    {
+     "mot": "Tu",
+     "groupe": 0,
+     "cle": false,
+     "debut": 57.876,
+     "fin": 57.976
+    },
+    {
+     "mot": "rêvais",
+     "groupe": 0,
+     "cle": false,
+     "debut": 57.976,
+     "fin": 58.216
+    },
+    {
+     "mot": "de",
+     "groupe": 1,
+     "cle": false,
+     "debut": 58.216,
+     "fin": 58.316
+    },
+    {
+     "mot": "te",
+     "groupe": 1,
+     "cle": true,
+     "debut": 58.316,
+     "fin": 58.416
+    },
+    {
+     "mot": "lancer.",
+     "groupe": 1,
+     "cle": true,
+     "debut": 58.416,
+     "fin": 58.776
+    },
+    {
+     "mot": "On",
+     "groupe": 2,
+     "cle": false,
+     "debut": 59.116,
+     "fin": 59.216
+    },
+    {
+     "mot": "t’a",
+     "groupe": 2,
+     "cle": false,
+     "debut": 59.216,
+     "fin": 59.376
+    },
+    {
+     "mot": "dit :",
+     "groupe": 2,
+     "cle": false,
+     "debut": 59.376,
+     "fin": 59.568
+    }
+   ]
+  },
+  {
+   "id": "19",
+   "style": "bulle",
+   "texte": "Tu n'y arriveras jamais !",
+   "debut": 59.648,
+   "fin": 61.707,
+   "mots": [
+    {
+     "mot": "Tu",
+     "groupe": 0,
+     "cle": false,
+     "debut": 59.648,
+     "fin": 59.848
+    },
+    {
+     "mot": "n’y",
+     "groupe": 0,
+     "cle": false,
+     "debut": 59.848,
+     "fin": 60.148
+    },
+    {
+     "mot": "arriveras",
+     "groupe": 0,
+     "cle": false,
+     "debut": 60.148,
+     "fin": 60.748
+    },
+    {
+     "mot": "jamais !",
+     "groupe": 0,
+     "cle": false,
+     "debut": 60.748,
+     "fin": 61.268
+    }
+   ]
+  },
+  {
+   "id": "20",
+   "style": "normal",
+   "texte": "Tu n'as même pas commencé.",
+   "debut": 61.987,
+   "fin": 63.021,
+   "mots": [
+    {
+     "mot": "Tu",
+     "groupe": 0,
+     "cle": false,
+     "debut": 61.987,
+     "fin": 62.087
+    },
+    {
+     "mot": "n’as",
+     "groupe": 0,
+     "cle": false,
+     "debut": 62.087,
+     "fin": 62.227
+    },
+    {
+     "mot": "même",
+     "groupe": 0,
+     "cle": true,
+     "debut": 62.227,
+     "fin": 62.347
+    },
+    {
+     "mot": "pas",
+     "groupe": 0,
+     "cle": true,
+     "debut": 62.347,
+     "fin": 62.487
+    },
+    {
+     "mot": "commencé.",
+     "groupe": 1,
+     "cle": false,
+     "debut": 62.487,
+     "fin": 62.887
+    }
+   ]
+  },
+  {
+   "id": "21",
+   "style": "normal",
+   "texte": "Quelqu'un s'est moqué de ta voix. Tu n'as plus jamais parlé en public.",
+   "debut": 63.441,
+   "fin": 66.437,
+   "mots": [
+    {
+     "mot": "Quelqu’un",
+     "groupe": 0,
+     "cle": false,
+     "debut": 63.441,
+     "fin": 63.721
+    },
+    {
+     "mot": "s’est",
+     "groupe": 1,
+     "cle": false,
+     "debut": 63.721,
+     "fin": 63.881
+    },
+    {
+     "mot": "moqué",
+     "groupe": 1,
+     "cle": true,
+     "debut": 63.881,
+     "fin": 64.141
+    },
+    {
+     "mot": "de",
+     "groupe": 2,
+     "cle": false,
+     "debut": 64.141,
+     "fin": 64.261
+    },
+    {
+     "mot": "ta",
+     "groupe": 2,
+     "cle": false,
+     "debut": 64.261,
+     "fin": 64.361
+    },
+    {
+     "mot": "voix.",
+     "groupe": 2,
+     "cle": false,
+     "debut": 64.361,
+     "fin": 64.561
+    },
+    {
+     "mot": "Tu",
+     "groupe": 3,
+     "cle": false,
+     "debut": 64.881,
+     "fin": 65.181
+    },
+    {
+     "mot": "n’as",
+     "groupe": 3,
+     "cle": false,
+     "debut": 65.181,
+     "fin": 65.301
+    },
+    {
+     "mot": "plus",
+     "groupe": 3,
+     "cle": true,
+     "debut": 65.301,
+     "fin": 65.421
+    },
+    {
+     "mot": "jamais",
+     "groupe": 3,
+     "cle": true,
+     "debut": 65.421,
+     "fin": 65.601
+    },
+    {
+     "mot": "parlé",
+     "groupe": 4,
+     "cle": false,
+     "debut": 65.601,
+     "fin": 65.941
+    },
+    {
+     "mot": "en",
+     "groupe": 4,
+     "cle": false,
+     "debut": 65.941,
+     "fin": 66.061
+    },
+    {
+     "mot": "public.",
+     "groupe": 4,
+     "cle": false,
+     "debut": 66.061,
+     "fin": 66.361
+    }
+   ]
+  },
+  {
+   "id": "22",
+   "style": "bulle",
+   "texte": "À ton âge, c'est trop tard !",
+   "debut": 66.817,
+   "fin": 69.067,
+   "mots": [
+    {
+     "mot": "À",
+     "groupe": 0,
+     "cle": false,
+     "debut": 66.817,
+     "fin": 66.997
+    },
+    {
+     "mot": "ton",
+     "groupe": 0,
+     "cle": false,
+     "debut": 66.997,
+     "fin": 67.197
+    },
+    {
+     "mot": "âge,",
+     "groupe": 0,
+     "cle": false,
+     "debut": 67.197,
+     "fin": 67.777
+    },
+    {
+     "mot": "c’est",
+     "groupe": 0,
+     "cle": false,
+     "debut": 67.897,
+     "fin": 68.077
+    },
+    {
+     "mot": "trop",
+     "groupe": 0,
+     "cle": false,
+     "debut": 68.077,
+     "fin": 68.237
+    },
+    {
+     "mot": "tard !",
+     "groupe": 0,
+     "cle": false,
+     "debut": 68.237,
+     "fin": 68.817
+    }
+   ]
+  },
+  {
+   "id": "23",
+   "style": "normal",
+   "texte": "Et ton rêve a fini sur une étagère.",
+   "debut": 69.307,
+   "fin": 70.955,
+   "mots": [
+    {
+     "mot": "Et",
+     "groupe": 0,
+     "cle": false,
+     "debut": 69.307,
+     "fin": 69.407
+    },
+    {
+     "mot": "ton",
+     "groupe": 0,
+     "cle": false,
+     "debut": 69.407,
+     "fin": 69.547
+    },
+    {
+     "mot": "rêve",
+     "groupe": 0,
+     "cle": true,
+     "debut": 69.547,
+     "fin": 69.787
+    },
+    {
+     "mot": "a",
+     "groupe": 1,
+     "cle": false,
+     "debut": 69.787,
+     "fin": 69.867
+    },
+    {
+     "mot": "fini",
+     "groupe": 1,
+     "cle": false,
+     "debut": 69.867,
+     "fin": 70.047
+    },
+    {
+     "mot": "sur",
+     "groupe": 1,
+     "cle": false,
+     "debut": 70.047,
+     "fin": 70.247
+    },
+    {
+     "mot": "une",
+     "groupe": 2,
+     "cle": false,
+     "debut": 70.247,
+     "fin": 70.327
+    },
+    {
+     "mot": "étagère.",
+     "groupe": 2,
+     "cle": false,
+     "debut": 70.327,
+     "fin": 70.807
+    }
+   ]
+  },
+  {
+   "id": "24",
+   "style": "normal",
+   "texte": "Eux, ils ont oublié depuis longtemps. Toi, tu portes encore leurs mots.",
+   "debut": 71.375,
+   "fin": 74.816,
+   "mots": [
+    {
+     "mot": "Eux,",
+     "groupe": 0,
+     "cle": false,
+     "debut": 71.375,
+     "fin": 71.635
+    },
+    {
+     "mot": "ils",
+     "groupe": 0,
+     "cle": false,
+     "debut": 71.835,
+     "fin": 71.955
+    },
+    {
+     "mot": "ont",
+     "groupe": 0,
+     "cle": false,
+     "debut": 71.955,
+     "fin": 72.075
+    },
+    {
+     "mot": "oublié",
+     "groupe": 0,
+     "cle": true,
+     "debut": 72.075,
+     "fin": 72.415
+    },
+    {
+     "mot": "depuis",
+     "groupe": 1,
+     "cle": false,
+     "debut": 72.435,
+     "fin": 72.615
+    },
+    {
+     "mot": "longtemps.",
+     "groupe": 1,
+     "cle": false,
+     "debut": 72.615,
+     "fin": 72.975
+    },
+    {
+     "mot": "Toi,",
+     "groupe": 2,
+     "cle": false,
+     "debut": 73.295,
+     "fin": 73.595
+    },
+    {
+     "mot": "tu",
+     "groupe": 3,
+     "cle": false,
+     "debut": 73.695,
+     "fin": 73.935
+    },
+    {
+     "mot": "portes",
+     "groupe": 3,
+     "cle": true,
+     "debut": 73.935,
+     "fin": 74.195
+    },
+    {
+     "mot": "encore",
+     "groupe": 3,
+     "cle": false,
+     "debut": 74.195,
+     "fin": 74.355
+    },
+    {
+     "mot": "leurs",
+     "groupe": 4,
+     "cle": false,
+     "debut": 74.475,
+     "fin": 74.555
+    },
+    {
+     "mot": "mots.",
+     "groupe": 4,
+     "cle": false,
+     "debut": 74.535,
+     "fin": 74.715
+    }
+   ]
+  },
+  {
+   "id": "25",
+   "style": "normal",
+   "texte": "On appelle ça l'effet nocebo. Quand on croit qu'une chose va nous faire du mal... elle peut vraiment nous en faire.",
+   "debut": 75.336,
+   "fin": 79.845,
+   "mots": [
+    {
+     "mot": "On",
+     "groupe": 0,
+     "cle": false,
+     "debut": 75.336,
+     "fin": 75.436
+    },
+    {
+     "mot": "appelle",
+     "groupe": 0,
+     "cle": false,
+     "debut": 75.436,
+     "fin": 75.636
+    },
+    {
+     "mot": "ça",
+     "groupe": 0,
+     "cle": false,
+     "debut": 75.636,
+     "fin": 75.776
+    },
+    {
+     "mot": "l’effet",
+     "groupe": 1,
+     "cle": true,
+     "debut": 75.776,
+     "fin": 76.076
+    },
+    {
+     "mot": "nocebo.",
+     "groupe": 1,
+     "cle": true,
+     "debut": 76.076,
+     "fin": 76.456
+    },
+    {
+     "mot": "Quand",
+     "groupe": 2,
+     "cle": false,
+     "debut": 76.815,
+     "fin": 77.096
+    },
+    {
+     "mot": "on",
+     "groupe": 2,
+     "cle": false,
+     "debut": 77.076,
+     "fin": 77.176
+    },
+    {
+     "mot": "croit",
+     "groupe": 2,
+     "cle": true,
+     "debut": 77.176,
+     "fin": 77.336
+    },
+    {
+     "mot": "qu’une",
+     "groupe": 3,
+     "cle": false,
+     "debut": 77.396,
+     "fin": 77.496
+    },
+    {
+     "mot": "chose",
+     "groupe": 3,
+     "cle": false,
+     "debut": 77.496,
+     "fin": 77.676
+    },
+    {
+     "mot": "va",
+     "groupe": 3,
+     "cle": false,
+     "debut": 77.676,
+     "fin": 77.836
+    },
+    {
+     "mot": "nous",
+     "groupe": 4,
+     "cle": false,
+     "debut": 77.876,
+     "fin": 77.956
+    },
+    {
+     "mot": "faire",
+     "groupe": 4,
+     "cle": false,
+     "debut": 77.956,
+     "fin": 78.076
+    },
+    {
+     "mot": "du",
+     "groupe": 4,
+     "cle": false,
+     "debut": 78.076,
+     "fin": 78.176
+    },
+    {
+     "mot": "mal…",
+     "groupe": 4,
+     "cle": false,
+     "debut": 78.176,
+     "fin": 78.356
+    },
+    {
+     "mot": "elle",
+     "groupe": 5,
+     "cle": false,
+     "debut": 78.776,
+     "fin": 78.856
+    },
+    {
+     "mot": "peut",
+     "groupe": 5,
+     "cle": false,
+     "debut": 78.836,
+     "fin": 78.936
+    },
+    {
+     "mot": "vraiment",
+     "groupe": 5,
+     "cle": true,
+     "debut": 78.936,
+     "fin": 79.196
+    },
+    {
+     "mot": "nous",
+     "groupe": 6,
+     "cle": false,
+     "debut": 79.316,
+     "fin": 79.396
+    },
+    {
+     "mot": "en",
+     "groupe": 6,
+     "cle": false,
+     "debut": 79.376,
+     "fin": 79.496
+    },
+    {
+     "mot": "faire.",
+     "groupe": 6,
+     "cle": false,
+     "debut": 79.496,
+     "fin": 79.696
+    }
+   ]
+  },
+  {
+   "id": "26",
+   "style": "normal",
+   "texte": "Alors aujourd'hui, retourne-toi, et regarde ta blessure.",
+   "debut": 80.439,
+   "fin": 83.57,
+   "mots": [
+    {
+     "mot": "Alors",
+     "groupe": 0,
+     "cle": false,
+     "debut": 80.439,
+     "fin": 80.779
+    },
+    {
+     "mot": "aujourd’hui,",
+     "groupe": 0,
+     "cle": true,
+     "debut": 80.779,
+     "fin": 81.279
+    },
+    {
+     "mot": "retourne-toi,",
+     "groupe": 1,
+     "cle": false,
+     "debut": 81.379,
+     "fin": 82.199
+    },
+    {
+     "mot": "et",
+     "groupe": 2,
+     "cle": false,
+     "debut": 82.419,
+     "fin": 82.599
+    },
+    {
+     "mot": "regarde",
+     "groupe": 2,
+     "cle": false,
+     "debut": 82.599,
+     "fin": 82.879
+    },
+    {
+     "mot": "ta",
+     "groupe": 3,
+     "cle": true,
+     "debut": 82.899,
+     "fin": 83.059
+    },
+    {
+     "mot": "blessure.",
+     "groupe": 3,
+     "cle": true,
+     "debut": 83.059,
+     "fin": 83.499
+    }
+   ]
+  },
+  {
+   "id": "27",
+   "style": "normal",
+   "texte": "Peut-être qu'elle aussi... s'est refermée depuis longtemps.",
+   "debut": 83.91,
+   "fin": 86.237,
+   "mots": [
+    {
+     "mot": "Peut-être",
+     "groupe": 0,
+     "cle": false,
+     "debut": 83.91,
+     "fin": 84.19
+    },
+    {
+     "mot": "qu’elle",
+     "groupe": 1,
+     "cle": true,
+     "debut": 84.19,
+     "fin": 84.41
+    },
+    {
+     "mot": "aussi…",
+     "groupe": 1,
+     "cle": true,
+     "debut": 84.41,
+     "fin": 84.67
+    },
+    {
+     "mot": "s’est",
+     "groupe": 2,
+     "cle": false,
+     "debut": 84.67,
+     "fin": 85.085
+    },
+    {
+     "mot": "refermée",
+     "groupe": 2,
+     "cle": true,
+     "debut": 85.085,
+     "fin": 85.61
+    },
+    {
+     "mot": "depuis",
+     "groupe": 3,
+     "cle": false,
+     "debut": 85.61,
+     "fin": 85.75
+    },
+    {
+     "mot": "longtemps.",
+     "groupe": 3,
+     "cle": false,
+     "debut": 85.75,
+     "fin": 86.05
+    }
+   ]
+  }
+ ]
+}
