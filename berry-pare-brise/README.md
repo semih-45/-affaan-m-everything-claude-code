@@ -1,22 +1,23 @@
 # Berry Pare-Brise — publicité 3D « bientôt l'ouverture »
 
-Film vertical 9:16 de 28 secondes, 1080×1920, 30 images/seconde, calé sur 120 battements/minute.
+Film vertical 9:16 de 32 secondes, 1080×1920, 30 images/seconde, calé sur 120 battements/minute.
 Les temps ci-dessous sont ceux du code : le film commence à 4 s (image 120), directement sur le logo.
 
 | Temps | Ce qu'on voit |
 |---|---|
 | 4–9 s | Le logo derrière une vitre fissurée qui éclate ; « On ouvre bientôt à Châteauroux » ; la caméra traverse le pare-brise du logo |
-| 9–18 s | La citadine : « On change tout ! », puis pare-brise, vitres latérales, lunette arrière et toit panoramique s'enlèvent un par un ; « Tout vitrage automobile » ; les vitrages neufs se remettent en place |
+| 8–18 s | La citadine apparaît en entier : « On change tout ! », puis pare-brise, vitres latérales et lunette arrière s'enlèvent un par un ; « Tout vitrage automobile » ; les vitrages neufs se remettent en place |
 | 18–22 s | Jusqu'à 300 € offerts : le montant monte à chaque battement |
 | 22–26 s | Carte : Châteauroux et le cercle exact des 150 km |
-| 26–32 s | L'atelier : le rideau se lève, « Bientôt l'ouverture », téléphone et e-mail |
+| 26–30 s | Le pare-brise changé sur place : « Sur votre lieu de travail », puis « ou à votre domicile » |
+| 30–36 s | L'atelier : le rideau se lève, « Bientôt l'ouverture », téléphone et e-mail |
 
 ## Changer quelque chose
 
 - **Un texte affiché** : `config/textes.json`, puis refaire les images de la scène concernée (les textes sont de vraies lettres en 3D).
 - **Une phrase dite** : `config/voix.json`, puis `voix.py`, `placer_voix.py` et `mixage.py`.
 - **Une scène 3D** : `src/scene_*.py`, puis relancer `outils/rendre.sh` dans un nouveau dossier, ou après avoir retiré les images concernées.
-- **Un instant partagé par l'image et le son** (vitre qui part, chiffre, ville touchée par le cercle…) : `src/calage.py`.
+- **Un instant partagé par l'image et le son** (vitre qui part, chiffre, pare-brise posé…) : `src/calage.py`.
 
 ## Étapes
 
@@ -34,7 +35,9 @@ python src/arrangement.py son/essais/guide.wav son/essais/musique 0.833:2   # le
 python src/bruitages.py son/bruitages.wav                 # bruitages
 python src/voix.py son/essais/voix 4                      # voix off
 python src/placer_voix.py son/essais/voix/v4.wav son/voix.wav
-python src/mixage.py son/essais/musique/m0833_2_pub.wav son/bruitages.wav son/voix.wav son/mix.wav -11.5 son/essais/pistes
+python outils/allonger.py son/essais/musique/m0833_2_pub.wav son/essais/musique.wav 22 26     # le film dure 4 s de plus que la musique : deux mesures sont rejouées
+python outils/allonger.py son/essais/pistes son/essais/pistes_longues 22 26
+python src/mixage.py son/essais/musique.wav son/bruitages.wav son/voix.wav son/mix.wav -11.5 son/essais/pistes_longues
 
 # le film
 python src/compo.py rendus/final film.mp4 1080 --son son/mix.wav --debit 18M --crf 17 --preset slow   # environ 5 min
@@ -51,7 +54,7 @@ Pour contrôler : `outils/ecoute.py` (relit la voix), `outils/note_musique.py` e
 | `vitres.py` | vitrages de la voiture : trajectoires, liserés, textes posés dessus |
 | `verre_brise.py` | vitre qui éclate |
 | `logo3d.py` | logo en volume, à partir des tracés de `assets/logo` |
-| `scene_*.py` | les cinq scènes ; un essai rapide : `python src/scene_voiture.py 300,420 540 960 8 rendus/essai` |
+| `scene_*.py` | les six scènes ; un essai rapide : `python src/scene_voiture.py 300,420 540 960 8 rendus/essai` |
 | `compo.py` | halo, étalonnage, traversée du verre, assemblage |
 
 Outils : Blender (module `bpy`) et Cycles, OpenCV, NumPy, FFmpeg, fdkaac.

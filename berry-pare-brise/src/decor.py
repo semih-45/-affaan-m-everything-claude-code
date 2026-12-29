@@ -8,12 +8,16 @@ lisse=lambda x:x*x*x*(x*(x*6-15)+10); e_in=lambda x,n=3:x**n; e_out=lambda x,n=3
 def e_io(x,n=3): return .5*(2*x)**n if x<.5 else 1-.5*(2-2*x)**n
 def rebond(x,s=1.70158): return 0. if x<=0 else 1. if x>=1 else 1+(s+1)*(x-1)**3+s*(x-1)**2
 def ressort(t,f=2.2,z=.32): return 0. if t<=0 else 1-math.exp(-z*2*pi*f*t)*(math.cos(2*pi*f*math.sqrt(1-z*z)*t)+z/math.sqrt(1-z*z)*math.sin(2*pi*f*math.sqrt(1-z*z)*t))
-def trajet(t,L,tension=0.):
-    """trajectoire continue (Hermite, vitesses douces) passant par [(t, point)]"""
+def trajet(t,L,tension=0.,dep=None,arr=None):
+    """trajectoire continue (Hermite, vitesses douces) passant par [(t, point)] ; dep, arr = vitesses au départ et à l'arrivée (nulles par défaut)"""
     T=[a[0] for a in L]; X=[np.array(a[1],float) for a in L]
     if t<=T[0]: return X[0]
     if t>=T[-1]: return X[-1]
-    i=max(j for j in range(len(T)-1) if T[j]<=t); m=lambda j:np.zeros_like(X[0]) if j in(0,len(T)-1) else (1-tension)*(X[j+1]-X[j-1])/(T[j+1]-T[j-1])
+    def m(j):
+        if j==0: return np.zeros_like(X[0]) if dep is None else np.array(dep,float)
+        if j==len(T)-1: return np.zeros_like(X[0]) if arr is None else np.array(arr,float)
+        return (1-tension)*(X[j+1]-X[j-1])/(T[j+1]-T[j-1])
+    i=max(j for j in range(len(T)-1) if T[j]<=t)
     h=T[i+1]-T[i]; u=(t-T[i])/h; return (2*u**3-3*u*u+1)*X[i]+(u**3-2*u*u+u)*h*m(i)+(-2*u**3+3*u*u)*X[i+1]+(u**3-u*u)*h*m(i+1)
 hasard=lambda g:np.random.default_rng(g)
 # ------------------------------------------------------------------ mise en scène
@@ -55,15 +59,15 @@ def reglages(l=720,h=1280,ech=12,flou=.5,fils=0,rebonds=6):
     if fils: r.threads=fils
     r.image_settings.file_format='OPEN_EXR'; r.image_settings.color_depth='16'; r.image_settings.exr_codec='DWAA'; r.image_settings.color_mode='RGB'; s.view_settings.view_transform='Standard'; return s
 def lire_images(q): return sorted({i for a in q.split(',') for i in (range(*[int(x) for x in a.split(':')]) if ':' in a else [int(a)])})
-def boucle(images,dossier,maj=None,refaire=False):
-    """rend chaque image manquante ; maj(t) règle lumières, textes et visibilité avant chaque image"""
+def boucle(images,dossier,maj=None,refaire=False,decale=0):
+    """rend chaque image manquante ; maj(t) règle lumières, textes et visibilité avant chaque image ; decale = numéro du film moins numéro de la scène"""
     s=bpy.context.scene; os.makedirs(dossier,exist_ok=True); vus=None
     for i in images:
-        o=f'{dossier}/{i:05d}.exr'
+        o=f'{dossier}/{i+decale:05d}.exr'
         if os.path.exists(o) and not refaire: continue
         T=time.time(); s.frame_set(i)
         if maj: maj(i/IPS)
         v={q.name for q in s.objects if not q.hide_render}
         if vus is not None and v!=vus and s.render.use_persistent_data: s.render.use_persistent_data=False; s.render.use_persistent_data=True      # objets montrés ou cachés : on repart d'une scène propre (sinon Cycles peut dessiner un objet à la place d'un autre)
         vus=v
-        s.render.filepath=o+'.tmp.exr'; bpy.ops.render.render(write_still=True); os.replace(o+'.tmp.exr',o); print('IMG',i,round(time.time()-T,1),'s',flush=True)
+        s.render.filepath=o+'.tmp.exr'; bpy.ops.render.render(write_still=True); os.replace(o+'.tmp.exr',o); print('IMG',i+decale,round(time.time()-T,1),'s',flush=True)

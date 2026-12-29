@@ -1,7 +1,7 @@
 """bruitages calés sur l'image : vrais verres cassés et ventouses (son/sources, CC0) + sons fabriqués (chocs, souffles, déclics, moteur) -> piste stéréo
    python bruitages.py sortie.wav"""
-import os,sys,math,numpy as np,soundfile as sf; from scipy.signal import resample; import musique as m,calage as ca; from musique import SR,N,filtre,balaye,pose,env,ajoute_rv,RV_L,RV_C,sat,pi
-g=np.random.default_rng(77); DEBUT=4.; ca_T=ca.TRAVERSE      # le film commence à 4 s, directement sur le logo ; instant où la caméra traverse le verre
+import os,sys,math,numpy as np,soundfile as sf; from scipy.signal import resample; import musique as m,calage as ca; from musique import SR,filtre,balaye,pose,env,ajoute_rv,RV_L,RV_C,sat,pi
+g=np.random.default_rng(77); N=int(SR*(ca.DUREE+1.5)); DEBUT=4.; ca_T=ca.TRAVERSE      # le film commence à 4 s, directement sur le logo ; instant où la caméra traverse le verre
 def pan(x,a): a=np.clip(a,-1,1); return np.stack([x*np.sqrt((1-a)/2),x*np.sqrt((1+a)/2)],1)*1.41
 def ton(f,d,dec): n=int(SR*d); t=np.arange(n)/SR; return np.sin(2*pi*f*t+g.random()*6)*np.exp(-t/dec)
 SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','son','sources'); _R={}
@@ -79,6 +79,12 @@ def tic(f=1.,v=1.): n=int(SR*.05); t=np.arange(n)/SR; return v*(filtre(g.normal(
 def frappe(v=1.):
     """grand mot qui se pose : claquement court + basse"""
     n=int(SR*.4); t=np.arange(n)/SR; return v*(sat(np.sin(2*pi*np.cumsum(52+150*np.exp(-t/.016))/SR)*1.5)*np.exp(-t/.10)+filtre(g.normal(size=n),[900,8000],'band')*np.exp(-t/.006)*.8)
+def ascension(d,v=1.,f0=196.,f1=587.3):
+    """le cercle de lumière qui grandit : un son qui monte doucement, avec de l'air autour"""
+    n=int(SR*d); k=np.linspace(0,1,n); f=f0*(f1/f0)**(k*k*(3-2*k)*.5+k*.5); y=np.zeros((n,2))
+    for r,a in((1,.55),(1.503,.30),(2.004,.26),(3.01,.10)):
+        for s in(-1,1): y+=pan(a*np.sin(2*pi*np.cumsum(f*r*(1+.0025*s))/SR+g.random()*6),s*.6)
+    return v*y*(k**1.3*np.minimum(1,(1-k)/.05))[:,None]*(.85+.15*np.sin(2*pi*8*np.arange(n)/SR))[:,None]
 def mots(F,t,n,pas,v=.22):
     """lettres qui arrivent une par une"""
     for i in range(n): pose(F,pan(tic(.9+.05*i,v),-.5+i/max(1,n-1)),t+pas*i)
@@ -89,31 +95,35 @@ def tout():
     for tt,s,n in((5.,-1,7),(5.24,1,7),(5.5,-1,12)): Pp(souffle(.34,350,4600,.46,s,.86),tt-.29); Pp(frappe(.62),tt); mots(F,tt-.06,n,.016,.16)
     # 7-7,84 : la caméra plonge vers le logo, reste un instant devant son pare-brise, puis le traverse
     Pp(souffle(.64,220,4800,.95,0,.72),6.96); Pp(souffle(.32,600,5600,.60,0,.94),ca_T-.30); Pp(passage(1.),ca_T-.42); Pp(reel('coupe',.38,1.15),ca_T)
-    # 8-10 : phares, « on change tout ! »
-    Pp(neon(1.),8.03); Pp(moteur(1.0,.12),8.05); Pp(souffle(.55,250,4400,.55,1,.9),8.50); Pp(souffle(.6,200,2600,.55,-1,.3),8.98); Pp(frappe(.95),9.); mots(F,8.98,8,.022,.20); Pp(frappe(1.1),9.46); mots(F,9.42,5,.022,.20)
-    # 10-14 : chaque vitrage se décolle
-    for i,(tt,s) in enumerate(((10.,.2),(11.,.5),(12.,-.3),(13.,0.))): Pp(decolle(i,1.05,s),tt); Pp(souffle(.5,300,3400,.62,1 if i%2 else -1,.25),tt-.02); Pp(souffle(.34,400,5000,.45,-1 if i%2 else 1,.85),tt-.32); Pp(ding(2093 if i%2 else 1760,.10,.5),tt+.12)
+    # 8-11 : phares, la voiture entière apparaît, un reflet passe dessus, « on change tout ! »
+    a_,b_=ca.TITRE; Pp(neon(1.),8.03); Pp(moteur(1.1,.10),8.05); Pp(souffle(1.0,300,5200,.34,1,.62),8.55); Pp(ding(2093,.12,.8),9.20); Pp(souffle(.34,350,4600,.45,-1,.86),a_-.28); Pp(frappe(.95),a_+.05); mots(F,a_-.02,8,.022,.20); Pp(souffle(.34,350,4600,.45,1,.86),b_-.24); Pp(frappe(1.15),b_+.10); mots(F,b_-.02,5,.022,.20)
+    # 11-14 : pare-brise, vitres latérales, lunette arrière : chaque vitrage se décolle
+    for i,(tt,s) in enumerate(((ca.DEPART['parebrise'],.2),(ca.DEPART['ar_d'],.5),(ca.DEPART['lunette'],-.3))): Pp(decolle(i,1.05,s),tt); Pp(souffle(.5,300,3400,.62,1 if i%2 else -1,.25),tt-.02); Pp(souffle(.34,400,5000,.45,-1 if i%2 else 1,.85),tt-.32); Pp(ding(2093 if i%2 else 1760,.10,.5),tt+.12)
     Pp(decolle(2,.55,.6),ca.DEPART['av_d']+.05)
-    for tt in np.arange(10.3,15.8,.42): Pp(tintement(.055),tt,1,g.uniform(-1,1))
+    for tt in np.arange(11.3,15.8,.42): Pp(tintement(.055),tt,1,g.uniform(-1,1))
     # 14-16 : vue éclatée, « tout vitrage automobile »
     Pp(souffle(1.0,150,2600,.60,1,.45),13.65); Pp(frappe(.7),14.06); mots(F,14.04,11,.018,.15); Pp(frappe(.75),14.5); mots(F,14.48,10,.018,.15); Pp(souffle(.9,400,3000,.30,-1,.5),14.9)
-    # 16-18 : vitrages neufs qui se clipsent, balayage de lumière
-    for tt,f in((16.,.85),(16.5,.95),(16.625,1.05),(16.75,1.1),(17.,1.),(17.5,1.12)): Pp(souffle(.32,500,4200,.42 if tt not in(16.625,16.75) else .15,g.choice([-1,1]),.93),tt-.30); Pp(declic(1.05 if tt in(16.,16.5,17.,17.5) else .55,f),tt)
+    # 16-18 : vitrages neufs qui se clipsent, le pare-brise en dernier, balayage de lumière
+    R=ca.RETOUR; FORT={R['lunette']:.85,R['ar_d']:.95,R['ar_g']:1.,R['parebrise']:1.12}
+    for tt,f in sorted({**FORT,R['av_d']:1.05,R['coin_d']:1.1,R['av_g']:1.08,R['coin_g']:1.14}.items()): Pp(souffle(.32,500,4200,.42 if tt in FORT else .12,g.choice([-1,1]),.93),tt-.30); Pp(declic(1.05 if tt in FORT else .50,f),tt)
     Pp(ding(2093,.26),17.62); Pp(souffle(.5,300,5200,.6,0,.92),17.52)
     # 18-22 : 3, 0, 0, € sur le toit ; ils sautent, « OFFERTS » se glisse dessous ; pluie de pièces
     for i,tt in enumerate(ca.CHIFFRES): Pp(souffle(.24,300,3800,.55,g.choice([-1,1]),.92),tt-.22); Pp(tole(1.05),tt); Pp(eclat(i,.30,.90+.05*i),tt); Pp(piece(.24+.03*i),tt+.02)
     Pp(souffle(.26,500,3600,.42,0,.5),19.80); Pp(tole(1.15),ca.OFFERTS); Pp(piece(.42),20.); Pp(piece(.34),20.10); Pp(frappe(.6),20.12)
     for i in range(34): Pp(ding(np.exp(g.uniform(np.log(2600),np.log(6200))),.075*(1-.018*i),.35),20.15+1.5*g.random()**.8,1,g.uniform(-1,1))
     Pp(souffle(.5,300,4800,.6,0,.93),21.52)
-    # 22-26 : la voiture part de Châteauroux et pousse le cercle ; compteur, villes, verrouillage à 150 km
-    Pp(declic(1.2,.6),22.); Pp(frappe(.8),22.); mots(F,22.,11,.020,.14); Pp(moteur(1.75,.26),22.30); r_=[t for t in np.arange(ca.T0,ca.T1,.004)]; q=np.array([ca.rayon(t)/ca.RAY*150 for t in r_])
-    for km in range(20,150,5): Pp(tic(.8+km/200.,.085),r_[int(np.searchsorted(q,km))],1,.2*math.sin(km))
-    for i,(k,tt) in enumerate(sorted(ca.ALL.items(),key=lambda a:a[1])): Pp(ding([1174.7,1318.5,1568.,1760.,2093.,2349.3][i%6]*(1 if i<6 else 1.5),.17,.5),tt)
-    Pp(frappe(.9),24.); Pp(souffle(.9,200,3200,.62,0,.12),23.98); Pp(ding(1174.7,.34,1.4),24.); Pp(ding(1760,.24,1.4),24.02); Pp(moteur(1.5,.12),24.1); Pp(souffle(.6,300,5000,.70,0,.92),25.46)
-    # 26-32 : l'enseigne s'allume, le rideau se lève, la voiture sort, coordonnées
-    Pp(neon(.85),25.98); Pp(neon(.45),26.24); Pp(souffle(.8,200,2600,.5,0,.2),25.98); Pp(neon(.40),26.55); a_,b_=ca.RIDEAU; Pp(declic(1.1,.55),a_); Pp(rideau(b_-a_-.05,.52),a_+.05)
-    Pp(souffle(.34,400,4200,.40,0,.9),ca.VITRINE-.24); Pp(frappe(.75),ca.VITRINE+.08); Pp(ding(1568,.20,.8),ca.VITRINE+.10); mots(F,28.02,10,.018,.16); Pp(moteur(1.8,.15),28.25); Pp(frappe(.45),28.5); mots(F,28.5,20,.018,.09); Pp(piece(.30),29.); Pp(frappe(.40),29.)
-    Pp(ding(2349,.24),30.02); Pp(bris(.22,1.6,40),30.); Pp(reel('coupe',.42,.95),30.); Pp(frappe(.7),30.)
+    # 22-26 : l'épingle se plante sur Châteauroux, le cercle grandit jusqu'à 150 km, puis la caméra plonge
+    Pp(declic(1.2,.6),22.); Pp(frappe(.85),22.); Pp(ding(1174.7,.16,.9),22.02); mots(F,22.,11,.020,.14); Pp(ascension(ca.T1-ca.T0+.05,.30),ca.T0-.02); Pp(souffle(1.6,220,3600,.34,0,.92),ca.T0); mots(F,23.46,10,.016,.08)
+    Pp(frappe(.95),24.); Pp(souffle(.9,200,3200,.62,0,.12),23.98); mots(F,23.92,13,.012,.12); Pp(ding(1174.7,.34,1.4),24.); Pp(ding(1760,.24,1.4),24.02); Pp(souffle(.6,300,5000,.70,0,.92),25.46)
+    # 26-30 : devant le bureau, puis devant la maison : le fissuré part, le neuf se clipse
+    A_,B_,C_=ca.LIEUX; Pp(souffle(.8,200,2600,.55,0,.2),A_-.02); Pp(frappe(.6),A_+.02)
+    for t0,n1,n2,d1,d2 in((A_,8,13,.10,.44),(B_,9,8,.02,.26)): Pp(frappe(.55),t0+d1+.06); mots(F,t0+d1,n1,.016,.13); Pp(frappe(.65),t0+d2+.08); mots(F,t0+d2,n2,.016,.13)
+    for i,tt in enumerate(ca.POSES): s=.35 if i else -.35; Pp(decolle(i,1.05,s),tt-.5); Pp(eclat(i+1,.20,1.05),tt-.49); Pp(souffle(.42,300,3600,.50,-1,.3),tt-.50); Pp(souffle(.40,500,4400,.45,1,.93),tt-.37); Pp(declic(1.15,.95+.08*i),tt); Pp(ding(1760 if i else 1568,.24,.9),tt+.03); Pp(ding(2637 if i else 2349,.13,.8),tt+.10)
+    Pp(souffle(.56,260,4600,.80,1,.5),B_-.28); Pp(souffle(.34,400,4800,.50,1,.93),C_-.32)
+    # 30-36 : l'enseigne s'allume, le rideau se lève, la voiture sort, coordonnées (instants de scene_fin + FIN)
+    f=ca.FIN; Pp(neon(.85),25.98+f); Pp(neon(.45),26.24+f); Pp(souffle(.8,200,2600,.5,0,.2),25.98+f); Pp(neon(.40),26.55+f); a_,b_=ca.RIDEAU; Pp(declic(1.1,.55),a_); Pp(rideau(b_-a_-.05,.52),a_+.05)
+    Pp(souffle(.34,400,4200,.40,0,.9),ca.VITRINE-.24); Pp(frappe(.75),ca.VITRINE+.08); Pp(ding(1568,.20,.8),ca.VITRINE+.10); mots(F,28.02+f,10,.018,.16); Pp(moteur(1.8,.15),28.25+f); Pp(frappe(.45),28.5+f); mots(F,28.5+f,20,.018,.09); Pp(piece(.30),29.+f); Pp(frappe(.40),29.+f)
+    Pp(ding(2349,.24),30.02+f); Pp(bris(.22,1.6,40),30.+f); Pp(reel('coupe',.42,.95),30.+f); Pp(frappe(.7),30.+f)
     a=filtre(F,6500,'high'); F=F-.32*a      # aigus adoucis
     return ajoute_rv(F,RV_L,.075)
 if __name__=='__main__': x=tout(); print('crête',np.abs(x).max().round(2)); sf.write(sys.argv[1],(x*.5).astype(np.float32),SR,subtype='FLOAT')

@@ -1,13 +1,13 @@
 """assemble : images 3D (EXR linéaires) + traversée du verre + halo + étalonnage -> vidéo
-   python compo.py dossier_exr sortie.mp4 largeur [--pas 2] [--de 120 --a 960] [--son mix.wav] [--image N sortie.png] [--crf 16]"""
+   python compo.py dossier_exr sortie.mp4 largeur [--pas 2] [--de 120 --a 1080] [--son mix.wav] [--image N sortie.png] [--crf 16]"""
 import os,sys,math,subprocess,argparse,tempfile; os.environ.setdefault('OMP_NUM_THREADS','1'); sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import cv2,numpy as np,OpenEXR,calage as ca; cv2.setNumThreads(1); p=lambda t,a,b:min(1.,max(0.,(t-a)/(b-a))); IPS=30
 def lire(f):
     with OpenEXR.File(f) as e:
         c=e.channels(); k=[n for n in c if n.split('.')[-1] in('RGB','RGBA')]
         return np.asarray(c[k[0]].pixels)[...,:3].astype(np.float32) if k else np.stack([np.asarray(c[n].pixels) for n in 'RGB'],-1).astype(np.float32)
-COUPS=[(ca.ECLATE,.8),(5.5,.6),(9.,.6),(10.,1.),(11.,1.),(12.,1.),(13.,1.),(14.,.8),(16.,.9),(16.5,.7),(17.,.7),(17.5,.7),(18.,1.2),(18.5,1.2),(19.,1.2),(19.5,1.2),(20.,.8),(22.,1.),(24.,1.),(26.,.9),(28.,.4),(30.,.9)]
-TRAVERSE=ca.TRAVERSE; ECLAIRS=[(TRAVERSE,.95,20.),(18.,.50,26.),(20.,.40,24.),(30.,.30,14.)]                    # lumière : (temps, force, vitesse de chute)
+COUPS=[(ca.ECLATE,.8),(5.5,.6),(10.,1.),(11.,1.),(12.,1.),(13.,1.),(14.,.8),(16.,.8),(16.5,.7),(17.,.7),(17.5,.9),(18.,1.2),(18.5,1.2),(19.,1.2),(19.5,1.2),(20.,.8),(22.,1.),(24.,1.),(26.,.6),(27.,.9),(29.,.9),(26.+ca.FIN,.9),(28.+ca.FIN,.4),(30.+ca.FIN,.9)]
+TRAVERSE=ca.TRAVERSE; ECLAIRS=[(TRAVERSE,.95,20.),(18.,.50,26.),(20.,.40,24.),(27.,.14,22.),(29.,.14,22.),(30.+ca.FIN,.30,14.)]                    # lumière : (temps, force, vitesse de chute)
 choc=lambda t,k:max([a*math.exp(-k*(t-b)) for b,a in COUPS if t>=b-1e-4] or [0.])
 courbe=lambda x:np.clip(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0,1)
 def flou(x,s):
@@ -54,7 +54,7 @@ def piste(son,t0,t1,dos):
     """son en AAC par fdkaac (l'encodeur de ffmpeg claque sur les bruits secs)"""
     w,m=dos+'/s.wav',dos+'/s.m4a'; subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',f'{t0}','-t',f'{t1-t0}','-i',son,'-ar','48000','-ac','2','-c:a','pcm_s24le',w],check=True); subprocess.run(['fdkaac','-S','-b','256000','-o',m,w],check=True); return m
 if __name__=='__main__':
-    q=argparse.ArgumentParser(); q.add_argument('dos'); q.add_argument('sortie'); q.add_argument('W',type=int); q.add_argument('--pas',type=int,default=1); q.add_argument('--de',type=int,default=120); q.add_argument('--a',type=int,default=960); q.add_argument('--son'); q.add_argument('--image'); q.add_argument('--crf',type=int,default=16); q.add_argument('--proc',type=int,default=4); q.add_argument('--preset',default='medium'); q.add_argument('--debit',help='débit maximal, ex. 18M'); a=q.parse_args(); H=a.W*16//9
+    q=argparse.ArgumentParser(); q.add_argument('dos'); q.add_argument('sortie'); q.add_argument('W',type=int); q.add_argument('--pas',type=int,default=1); q.add_argument('--de',type=int,default=120); q.add_argument('--a',type=int,default=round(ca.DUREE*IPS)); q.add_argument('--son'); q.add_argument('--image'); q.add_argument('--crf',type=int,default=16); q.add_argument('--proc',type=int,default=4); q.add_argument('--preset',default='medium'); q.add_argument('--debit',help='débit maximal, ex. 18M'); a=q.parse_args(); H=a.W*16//9
     if a.image:
         L=[image(int(i),a.dos,a.W)[...,::-1] for i in a.image.split(',')]; cv2.imwrite(a.sortie,np.hstack(L),[cv2.IMWRITE_JPEG_QUALITY,92]); sys.exit()
     from multiprocessing import Pool; I=list(range(a.de,a.a,a.pas)); T=tempfile.TemporaryDirectory(); cmd=['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{a.W}x{H}','-r',f'{IPS/a.pas:g}','-i','-']+(['-i',piste(a.son,a.de/IPS,a.a/IPS,T.name),'-map','0:v','-map','1:a','-c:a','copy'] if a.son else [])+['-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset',a.preset,'-crf',str(a.crf)]+(['-maxrate',a.debit,'-bufsize',f'{2*int(a.debit[:-1])}M'] if a.debit else [])+(['-refs','4','-level','4.2'] if a.W<=1080 else [])+['-profile:v','high','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',a.sortie]

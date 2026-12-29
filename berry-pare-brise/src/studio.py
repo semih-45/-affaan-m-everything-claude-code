@@ -37,8 +37,13 @@ def habiller_voiture():
     for n in('ScreenTexture','RetroScreens'):
         if g(n): uni(g(n),(.004,.006,.010),0,.1,1.)
     for m in M: MAT.setdefault(m.name,m)
-    # toit : grand panneau de verre sombre, avec sa tranche
-    t=bpy.data.objects['vitre_toit']; v=verre('verre_toit',(.10,.16,.22),1.60,1.,0.); t.data.materials.clear(); t.data.materials.append(v)
+    # toit : plein, laqué noir (le toit panoramique n'est pas proposé : il ne doit pas ressembler à un vitrage)
+    t=bpy.data.objects['vitre_toit']; t.data.materials.clear(); t.data.materials.append(uni(refaire('toit_laque'),(.006,.008,.013),0,.14,1.,.5,.02))
+def boite(nom,x0,x1,y0,y1,z0,z1,mat,parent=None,bis=0.):
+    """pavé droit entre deux coins"""
+    me=bpy.data.meshes.new(nom); me.from_pydata([(x,y,z) for x in(x0,x1) for y in(y0,y1) for z in(z0,z1)],[],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]); me.materials.append(mat); o=lie(bpy.data.objects.new(nom,me)); o.parent=parent
+    if bis: q=o.modifiers.new('b','BEVEL'); q.width=bis; q.segments=2
+    return o
 def panneau(nom,loc,cible,sx,sy,force,col,adouci=.45,camera=False,sol_visible=True,fondu=None):
     """boîte à lumière : panneau émissif au bord dégradé, invisible pour la caméra mais présent dans tous les reflets
        (transparent hors lumière : pas de rectangle noir dans les reflets)"""

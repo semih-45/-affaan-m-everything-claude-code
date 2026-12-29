@@ -1,12 +1,12 @@
-"""4 s -> 9 s, le début du film : une vitre éclate et le logo est déjà là ; « On ouvre bientôt à Châteauroux » ;
-   la caméra traverse le pare-brise du logo et arrive sur le phare de la citadine, qui s'allume
+"""4 s -> 7,84 s, le début du film : une vitre éclate et le logo est déjà là ; « On ouvre bientôt à Châteauroux » ;
+   la caméra traverse le pare-brise du logo (la suite, la voiture entière, est dans scene_voiture)
    python scene_ouverture.py images largeur hauteur échantillons dossier [fils]"""
 from vitres import *; from titres import *; import verre_brise as vb,calage as ca
 a=sys.argv; TX=json.load(open(D+'/config/textes.json')); RAD=math.radians
 XL,ZL,EL=8.0,2.72,.385; CHOC,TRAVERSE=4.0,ca.TRAVERSE; ES=Vector((XL,ETOILE[0]*EL,ZL+ETOILE[1]*EL))        # étoile du logo
 # ------------------------------------------------------------------ caméra
 CLES=[(ca.ECLATE,(19.45,-.46,2.62,XL,.0,2.36,35,-1.6)),(4.235,(18.25,-.62,2.34,XL,0,2.14,35,-.7)),(4.52,(17.42,-.72,2.06,XL,0,2.00,35,0)),(5.3,(17.28,-.52,1.96,XL,0,1.94,35,0)),(6.2,(17.05,.02,1.96,XL,0,1.95,35,0)),(6.90,(16.50,.40,2.05,XL,.06,2.03,35,0)),
-      (7.22,(13.60,.40,2.98,XL-1.5,.20,2.46,35,.6)),(7.50,(9.30,.22,3.40,3.0,.14,1.80,35,1.4)),(TRAVERSE,(8.0,.16,3.10,1.2,.12,1.22,35,1.)),(8.08,(6.05,.36,2.62,1.5,.28,.92,35,0)),(8.40,(4.35,.72,1.55,1.76,.46,.74,38,-.8)),(8.72,(3.20,1.02,.92,1.79,.535,.715,44,-.6)),(9.0,(2.72,1.06,.80,1.79,.56,.713,50,0))]
+      (7.22,(13.60,.40,2.98,XL-1.5,.20,2.46,35,.6)),(7.50,(9.30,.22,3.40,3.0,.14,1.80,35,1.4)),(TRAVERSE,(8.0,.16,3.10,1.2,.12,1.22,35,1.)),(8.08,(6.05,.36,2.62,1.5,.28,.92,35,0))]      # la dernière clé ne sert qu'à donner l'élan : après le verre, scene_voiture prend la suite
 def cam(t):
     v=trajet(t,CLES,.0); s=.05*math.exp(-9*max(0,t-DEP))*(t>=DEP)+.025*math.exp(-10*max(0,t-TRAVERSE))*(t>=TRAVERSE); sec=Vector((0,s*math.sin(t*97),s*math.sin(t*83+1)))
     pos=Vector(v[:3])+sec; return pos,viser(pos,Vector(v[3:6])+sec*.5,RAD(float(v[7]))),float(v[6])
@@ -19,8 +19,8 @@ def matiere_eclat():
     for s_ in cibles: L(b.outputs[0],s_)                                                                    # chaque éclat a ses reflets, qui courent sur sa face
     m,nt=mt.nouveau('eclat_tranche'); nt.nodes.clear(); N=nt.nodes.new; L=nt.links.new; g=N('ShaderNodeNewGeometry'); vt=N('ShaderNodeVectorTransform'); vt.vector_type='NORMAL'; vt.convert_from='WORLD'; vt.convert_to='CAMERA'; L(g.outputs['Normal'],vt.inputs[0]); d=N('ShaderNodeVectorMath'); d.operation='DOT_PRODUCT'; L(vt.outputs[0],d.inputs[0]); d.inputs[1].default_value=(-.52,.78,.34)
     q=N('ShaderNodeMapRange'); q.interpolation_type='SMOOTHSTEP'; q.inputs[1].default_value=.15; q.inputs[2].default_value=1.; q.inputs[3].default_value=.03; q.inputs[4].default_value=1.; L(d.outputs['Value'],q.inputs[0]); k=N('ShaderNodeMath'); k.name='TRANCHE'; k.operation='MULTIPLY_ADD'; L(q.outputs[0],k.inputs[0]); k.inputs[1].default_value=1.5; r=N('ShaderNodeObjectInfo'); r2=N('ShaderNodeMath'); r2.operation='POWER'; L(r.outputs['Random'],r2.inputs[0]); r2.inputs[1].default_value=2.2; r3=N('ShaderNodeMath'); r3.name='FISSURE'; r3.operation='MULTIPLY'; L(r2.outputs[0],r3.inputs[0]); r3.inputs[1].default_value=0.; L(r3.outputs[0],k.inputs[2]); e=N('ShaderNodeEmission'); e.inputs[0].default_value=(.52,.84,1.,1); L(k.outputs[0],e.inputs[1]); t=N('ShaderNodeBsdfTransparent'); t.inputs[0].default_value=(.34,.58,.70,1); a_=N('ShaderNodeAddShader'); L(e.outputs[0],a_.inputs[0]); L(t.outputs[0],a_.inputs[1]); o=N('ShaderNodeOutputMaterial'); L(a_.outputs[0],o.inputs[0]); m.cycles.emission_sampling='NONE'
-def toile(ctr,pose,graine=11,R=1.45):
-    """fissures fines qui partent de l'impact : rayons brisés qui se divisent, arcs entre les rayons -> courbe (elles poussent avec bevel_factor_end)"""
+def toile(ctr,pose,graine=11,R=1.45,ep=.00085,zone=None):
+    """fissures fines qui partent de l'impact : rayons brisés qui se divisent, arcs entre les rayons -> courbe (elles poussent avec bevel_factor_end) ; zone = contour du verre"""
     g=hasard(graine); L=[]; n=25; A=[2*pi*(i+.62*g.random())/n for i in range(n)]; P=[]
     for i,a_ in enumerate(A):                                      # rayons
         r=.018; b=a_; q=[(r,b)]; lim=R*(1. if g.random()<.55 else .16+.5*g.random())
@@ -39,7 +39,9 @@ def toile(ctr,pose,graine=11,R=1.45):
             if abs(a1-a0)>.75: continue
             r0,r1=r*(1+.09*g.normal()),r*(1+.09*g.normal()); m=5; L.append(([((r0*(1-k)+r1*k)*(1-.045*math.sin(pi*k)),a0+(a1-a0)*k) for k in np.linspace(0,1,m)],.40,.40))
         r*=1.42
-    c=bpy.data.curves.new('toile','CURVE'); c.dimensions='3D'; c.bevel_depth=.00085; c.bevel_resolution=1; c.use_fill_caps=False
+    c=bpy.data.curves.new('toile','CURVE'); c.dimensions='3D'; c.bevel_depth=ep; c.bevel_resolution=1; c.use_fill_caps=False
+    if zone is not None:                                           # rien ne dépasse du verre
+        from shapely.geometry import Point; dans=lambda r,b:zone.contains(Point(ctr[0]+r*math.cos(b),ctr[1]+r*math.sin(b))); L=[(q[:next((i for i,z in enumerate(q) if not dans(*z)),len(q))],l0,l1) for q,l0,l1 in L]; L=[z for z in L if len(z[0])>1]
     for q,l0,l1 in L:
         X=pose(np.array([[ctr[0]+r*math.cos(b),ctr[1]+r*math.sin(b)] for r,b in q])); s=c.splines.new('POLY'); s.points.add(len(q)-1)
         for i,(p_,(r,_)) in enumerate(zip(X,q)): s.points[i].co=(*p_,1); s.points[i].radius=(l0+(l1-l0)*i/max(1,len(q)-1))*(.42+.90*math.exp(-r/.16))

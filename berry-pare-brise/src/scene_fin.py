@@ -1,8 +1,9 @@
-"""26 s -> 32 s : l'enseigne s'allume sur la façade de l'atelier, le rideau se lève sur la citadine, coordonnées sur une vitrine de verre
+"""30 s -> 36 s : l'enseigne s'allume sur la façade de l'atelier, le rideau se lève sur la citadine, coordonnées sur une vitrine de verre
+   (les instants écrits ici vont de 26 à 32 : la scène joue calage.FIN = 4 s plus tard dans le film ; les numéros d'images sont ceux du film)
    python scene_fin.py images largeur hauteur échantillons dossier [fils]"""
 from vitres import *; from titres import *; import calage as ca; from shapely.geometry import box as bo
 a=sys.argv; TX=json.load(open(D+'/config/textes.json')); RAD=math.radians
-EL,ZL=.405,3.85; DL,DH=1.86,2.12; OUV,FER=ca.RIDEAU; VIT=ca.VITRINE; XV=4.95                        # enseigne, porte (demi-largeur, hauteur), ouverture du rideau, arrivée de la vitrine
+EL,ZL=.405,3.85; DL,DH=1.86,2.12; OUV,FER=[x-ca.FIN for x in ca.RIDEAU]; VIT=ca.VITRINE-ca.FIN; XV=4.95                        # enseigne, porte (demi-largeur, hauteur), ouverture du rideau, arrivée de la vitrine
 def cam(t):
     C=[(26.,(14.2,-1.5,1.80,33,-.045)),(26.38,(9.9,-1.0,1.70,35,-.045)),(27.35,(9.35,-.44,1.66,35,-.050)),(28.20,(10.72,-.15,1.66,35,-.098)),(32.,(10.36,0.,1.66,35,-.102))]
     v=trajet(t,C,.0); r=lisse(p(t,26.,26.38))*(1-lisse(p(t,27.35,28.20))); s=.05*math.exp(-10*max(0,t-30.))*(t>=30.); pos=Vector((v[0]+.60*r,v[1]+s*math.sin(t*89),v[2]+s*math.sin(t*77))); return pos,viser(pos,(0,.22*v[1]*(1-r),pos.z)),float(v[3]),float(v[4])      # r : recul et recentrage pendant que l'enseigne s'allume, pour laisser de l'air autour du logo
@@ -90,7 +91,7 @@ def construire(T):
     I['P']=[panneau('devant',(8.5,0,6.6),(0,0,2.8),7.5,2.0,0.,(.55,.78,1.),.8),panneau('flanc_g',(3.8,5.6,2.4),(0,0,1.6),1.0,4.8,0.,(.18,.48,1.),.7),panneau('flanc_d',(3.8,-5.6,2.4),(0,0,1.6),1.0,4.8,0.,(.18,.48,1.),.7)]; sans_sol(*I['P'])
     co=I['cam']=camera(35); animer(co,lambda t:cam(t)[:2],T); return s,I
 if __name__=='__main__':
-    IM=lire_images(a[1]); W,H,ECH,DOS=int(a[2]),int(a[3]),int(a[4]),a[5]; FILS=int(a[6]) if len(a)>6 else 0; s,I=construire(temps_cles(IM)); reglages(W,H,ECH,.5,FILS); co=I['cam']; LU=lambda n:MAT[n].node_tree.nodes['LUMIERE'].inputs[1]; LL=MAT['logo_led'].node_tree.nodes['Emission'].inputs[1]
+    DEC=round(ca.FIN*IPS); IM=[i-DEC for i in lire_images(a[1])]; W,H,ECH,DOS=int(a[2]),int(a[3]),int(a[4]),a[5]; FILS=int(a[6]) if len(a)>6 else 0; s,I=construire(temps_cles(IM)); reglages(W,H,ECH,.5,FILS); co=I['cam']; LU=lambda n:MAT[n].node_tree.nodes['LUMIERE'].inputs[1]; LL=MAT['logo_led'].node_tree.nodes['Emission'].inputs[1]
     def neon(t,t0):
         """allumage d'un tube : deux hésitations puis plein feu"""
         u=t-t0; return 0. if u<0 else .55 if u<.035 else .08 if u<.075 else .75 if u<.11 else .25 if u<.14 else 1.+.9*math.exp(-9*(u-.14))
@@ -108,4 +109,4 @@ if __name__=='__main__':
         for o_ in I['dalle']: o_.hide_render=t<VIT
         for o_,t0,_,ty in I['Z']: o_.hide_render=t<t0
         noeud('logo_vitrage3','GLISSE',-.9+1.2*lisse(p(t,26.1,28.6))+1.3*lisse(p(t,29.9,30.7))); noeud('vitrine_verre','GLISSE',-1.1+1.0*lisse(p(t,28.,29.))+1.5*lisse(p(t,30.0,30.9))); LU('vitrine_led').default_value=6.*(1+1.3*f+1.5*math.exp(-7*max(0,t-VIT-.12)))
-    boucle(IM,DOS,maj,refaire='refaire' in a)
+    boucle(IM,DOS,maj,refaire='refaire' in a,decale=DEC)
