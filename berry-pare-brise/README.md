@@ -46,6 +46,7 @@ python outils/changer_son.py film.mp4 son/autre_mix.wav film2.mp4     # même im
 # un fichier Blender à ouvrir et à modifier : la voiture devant la maison (scène « ou à votre domicile »), Blender 4.5 ou plus récent
 # (couleurs, textes du titre et des plaques, position, angle : le mode d'emploi est dans le fichier, onglet « Scripting » ; demande le module skia-pathops)
 python outils/blender_maison.py rendus/BerryPareBrise_voiture_maison.blend
+python outils/blender_maison.py rendus/BerryPareBrise_voiture_maison_leger.blend --leger      # même scène pour un petit ordinateur : vue simplifiée à l'ouverture, moins de faces, même image finale
 ```
 
 Pour contrôler : `outils/ecoute.py` (relit la voix), `outils/note_musique.py` et `outils/bandes.py` (qualité et équilibre du son), `outils/images_suspectes.py dossier planche.jpg` (repère une image abîmée en la comparant à ses voisines, avant l'assemblage), `outils/controle.py film.mp4` (images figées ou noires, éclairs, niveau du son), `python src/compo.py rendus/final essai.jpg 540 --image 180,420` (quelques images étalonnées).

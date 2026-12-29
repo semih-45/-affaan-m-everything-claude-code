@@ -1,7 +1,7 @@
 """fichier Blender autonome de la scène « ou à votre domicile » : la citadine devant la maison, prête à ouvrir, tourner autour, modifier et rendre
-   python outils/blender_maison.py sortie.blend
+   python outils/blender_maison.py sortie.blend [--leger]      --leger : s'ouvre en vue simplifiée, sans solliciter la carte graphique, et l'intérieur de la voiture a moins de faces
    Images 1 à 60 = 24 s à 26 s de la vidéo : le pare-brise fissuré part, le neuf se pose ; tout le reste est fixe."""
-import os,sys; R=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); sys.path.insert(0,R+'/src'); SORTIE=os.path.abspath(sys.argv[1]); from scene_lieux import *
+import os,sys; R=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); sys.path.insert(0,R+'/src'); LEGER='--leger' in sys.argv; SORTIE=os.path.abspath(sys.argv[1]); from scene_lieux import *
 DEB,FIN_,VUE=840,900,880; t=VUE/IPS; s,I=construire(np.arange(DEB,FIN_+1.)); s.frame_set(VUE); D_=bpy.data; VL=bpy.context.view_layer
 # ------------------------------------------------------------------ état de la prise de vue, comme dans le film à cet instant
 c=I['cam']; pos=cam(t)[0]; A=RAD(azimut(t)); suivre(I['P'],pos,k=1.); ciel_vers(math.degrees(A)+180.,.85); eclat_titre('titre_blanc',3.,.22); eclat_titre('titre_bleu',3.,.18); VL.update()
@@ -26,6 +26,8 @@ l=MAT['lis_neuf'].node_tree.nodes['LUMIERE'].inputs[1]
 for f in range(1,FIN_-DEB+1):
     u=(f+DEB-1)/IPS; noeud('neuf','LIBRE',mix(1.,POSE[0],p(u,t1-.12,t1))); noeud('neuf','REFLET',mix(.42,POSE[1],p(u,t1-.12,t1+.35))); noeud('neuf','GLISSE',-1.0+2.2*lisse(p(u,t1-.30,t1+.55))); l.default_value=6.5 if u<t1 else 1.2+18.*math.exp(-6*(u-t1)); l.keyframe_insert('default_value',frame=f)
     for n in('LIBRE','REFLET','GLISSE'): MAT['neuf'].node_tree.nodes[n].outputs[0].keyframe_insert('default_value',frame=f)
+if LEGER:                                                       # l'intérieur, vu à travers le vitrage, a la moitié des faces de la scène : 85 % en moins, sans différence visible
+    o=D_.objects['interieur']; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); VL.objects.active=o; bpy.ops.mesh.customdata_custom_splitnormals_clear(); bpy.ops.object.shade_smooth_by_angle(angle=RAD(40)); q=o.modifiers.new('alleger','DECIMATE'); q.ratio=.15; bpy.ops.object.modifier_apply(modifier=q.name); o.select_set(False)
 # ------------------------------------------------------------------ rangement : une collection par sujet, un point d'accroche pour déplacer la voiture ou la maison d'un bloc
 def ranger(nom,L):
     q=D_.collections.new(nom); s.collection.children.link(q)
@@ -77,7 +79,7 @@ for m in D_.materials:
         if n.type=='BSDF_PRINCIPLED': k=tuple(n.inputs['Base Color'].default_value)[:3] if not n.inputs['Base Color'].links else (.55,.56,.58)
         elif n.type=='EMISSION': k=tuple(n.inputs[0].default_value)[:3]
     if m.name!='sol' and any(n.type=='BSDF_TRANSPARENT' for n in N): k,al_=(.55,.72,.90),.22
-    m.diffuse_color=(*k,.03 if m.name in I['P'] else al_)
+    k=dict(titre_blanc=(.92,.95,1.),titre_bleu=(.38,.70,1.)).get(m.name,k); m.diffuse_color=(*k,.03 if m.name in I['P'] else al_)
     n=next((n for n in N if n.type=='BSDF_PRINCIPLED' and not n.inputs['Base Color'].links),None)      # ... et elles suivent « Base Color » quand on la change
     for i in range(3) if n else(): v=m.driver_add('diffuse_color',i).driver; v.type='AVERAGE'; x=v.variables.new(); x.targets[0].id_type='MATERIAL'; x.targets[0].id=m; x.targets[0].data_path=f'node_tree.nodes["{n.name}"].inputs[0].default_value[{i}]'
 # ------------------------------------------------------------------ réglages : même rendu que la vidéo (« Filmic », contraste moyen : la courbe de Blender la plus proche de l'étalonnage du film ; halo léger)
@@ -89,7 +91,7 @@ g.links.new(a_.outputs['Image'],b.inputs['Image']); g.links.new(b.outputs['Image
 # ------------------------------------------------------------------ fenêtre : à l'ouverture, on voit la scène depuis la caméra, en couleurs
 c.data.passepartout_alpha=.8
 for w in D_.workspaces:
-    for ar in(q for sc in w.screens for q in sc.areas if q.type=='VIEW_3D'): v=ar.spaces.active; v.shading.type='MATERIAL' if w.name in('Layout','Shading') else 'SOLID'; v.shading.color_type='MATERIAL'; v.shading.use_scene_lights=v.shading.use_scene_world=True; v.clip_end=500.; v.region_3d.view_perspective='CAMERA'; v.region_3d.view_camera_zoom=22; q=v.overlay; q.show_relationship_lines=q.show_floor=q.show_axis_x=q.show_axis_y=q.show_cursor=q.show_extras=False
+    for ar in(q for sc in w.screens for q in sc.areas if q.type=='VIEW_3D'): v=ar.spaces.active; v.shading.type='MATERIAL' if w.name in('Layout','Shading') and not LEGER else 'SOLID'; v.shading.color_type='MATERIAL'; v.shading.background_type='VIEWPORT'; v.shading.background_color=(.008,.032,.100); v.shading.show_object_outline=False; v.shading.show_cavity=True; v.shading.cavity_type='SCREEN'; v.shading.use_scene_lights=v.shading.use_scene_world=True; v.clip_end=500.; v.region_3d.view_perspective='CAMERA'; v.region_3d.view_camera_zoom=22; q=v.overlay; q.show_relationship_lines=q.show_floor=q.show_axis_x=q.show_axis_y=q.show_cursor=q.show_extras=False
 lm=D_.texts.new('LISEZ-MOI'); lm.write("""BERRY PARE-BRISE : la voiture devant la maison
 (scène « Ou à votre domicile » de la vidéo)
 
@@ -109,7 +111,8 @@ MODIFIER (Ctrl+Z pour annuler)
 - Enlever un objet : cliquer dessus, puis Suppr.
 
 CALCULER LA VRAIE IMAGE : F12 (1080 x 1920, moteur Cycles), puis Image > Save dans la fenêtre qui s'ouvre. La vue de travail n'est qu'un aperçu rapide.
-  Garder 24 passes de calcul (« samples ») : avec 64 ou plus, du grain apparaît sur le pare-brise.
+"""+("""  Ce fichier s'ouvre en vue simplifiée, pour ne pas ralentir l'ordinateur. Vue éclairée : la troisième des quatre petites boules, en haut à droite de la vue.
+""" if LEGER else '')+"""  Garder 24 passes de calcul (« samples ») : avec 64 ou plus, du grain apparaît sur le pare-brise.
 
 Les panneaux de lumière « studio_... » sont invisibles et verrouillés (petite flèche, dans les filtres de la liste, pour les déverrouiller).
 
