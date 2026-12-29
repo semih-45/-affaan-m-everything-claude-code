@@ -1,6 +1,7 @@
 """retrouve chaque phrase de config/voix.json dans la prise de voix (transcription Whisper alignée lettre à lettre, puis coupe au creux du son)
    et la pose à son instant dans le film
-   python placer_voix.py prise.wav sortie.wav [modèle whisper : small]"""
+   python placer_voix.py prise.wav sortie.wav [modèle whisper : small] [--reprend 11=0]
+   --reprend 11=0 : la phrase n° 11 est mal dite ; ses mots, qui ouvrent aussi la phrase n° 0, sont repris là-bas"""
 import sys,json,os,re,unicodedata,numpy as np,soundfile as sf,calage as ca; from scipy.signal import resample_poly,butter,sosfilt
 D=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); SR=48000
 def lettres(s):
@@ -25,14 +26,16 @@ def aligne(A,B):
         elif C[i,j]==C[i-1,j]+1: i-=1
         else: j-=1
     return R
-def phrases(x,sr,P,modele,garde):
-    """[(début, fin)] de chaque phrase dans la prise, et part des lettres reconnues"""
-    E=ecoute(x,sr,modele,garde); T=[lettres(q['texte']) for q in P]; R=aligne(''.join(T),''.join(c for c,_ in E)); e=np.sqrt(np.convolve(x**2,np.ones(int(.02*sr))/int(.02*sr),'same')); e/=e.max(); k=0; B=[]; S=[]
-    for t in T: q=[(i,E[j][1]) for i,j in enumerate(R[k:k+len(t)]) if j is not None]; k+=len(t); B.append((q[0][1]-.055*q[0][0],q[-1][1]+.055*(len(t)-1-q[-1][0]))); S.append(len(q)/len(t))
+def phrases(x,sr,P,modele,garde,reprend={}):
+    """[(début, fin)] de chaque phrase dans la prise, et part des lettres reconnues ; reprend={i: j} : la phrase i est lue au début de la phrase j"""
+    E=ecoute(x,sr,modele,garde); T=[lettres(q['texte']) for q in P]; R=aligne(''.join(T),''.join(c for c,_ in E)); e=np.sqrt(np.convolve(x**2,np.ones(int(.02*sr))/int(.02*sr),'same')); e/=e.max(); k=0; B=[]; S=[]; M=[]
+    for t in T: M.append([None if j is None else E[j][1] for j in R[k:k+len(t)]]); q=[(i,E[j][1]) for i,j in enumerate(R[k:k+len(t)]) if j is not None]; k+=len(t); B.append((q[0][1]-.055*q[0][0],q[-1][1]+.055*(len(t)-1-q[-1][0]))); S.append(len(q)/len(t))
     C=[max(0.,B[0][0]-.3)]
     for (_,f),(d,_) in zip(B,B[1:]): a,b=sorted((f,d)); a,b=int((a-.10)*sr),int((b+.10)*sr); w=e[a:b]; L=np.flatnonzero(w<w.min()+.006); C.append((a+int(np.median(L)))/sr)      # creux entre deux phrases
     C.append(min(len(x)/sr,B[-1][1]+.6)); Z=[]
     for a,b in zip(C,C[1:]): on=np.flatnonzero(e[int(a*sr):int(b*sr)]>.012); Z.append((max(a,a+on[0]/sr-.03),min(b,a+on[-1]/sr+.09)))
+    for i,j in reprend.items():      # la coupe se fait au creux du son, entre la dernière lettre voulue et la suivante
+        n=len(T[i]); assert T[j].startswith(T[i]),(T[i],T[j]); a=next(q for q in M[j][:n][::-1] if q); b=next(q for q in M[j][n:] if q); u,v=int((a-.02)*sr),int((b+.04)*sr); Z[i]=(Z[j][0],(u+int(np.argmin(e[u:v])))/sr)
     return Z,S
 def force(x):
     """niveau de la voix sans les silences"""
@@ -45,7 +48,8 @@ def traite(x):
     """voix de pub : coupe les graves inutiles, présence, compression douce"""
     x=sosfilt(butter(2,85/(SR/2),'high',output='sos'),x); pr=sosfilt(butter(2,[2600/(SR/2),7500/(SR/2)],'band',output='sos'),x); x=x+.42*pr; e=np.sqrt(np.convolve(x**2,np.ones(960)/960,'same')); g=np.maximum(e/max(1e-9,np.percentile(e[e>e.max()*.05],70)),1e-3); return np.tanh(x*np.minimum(1.8,g**-.42)/max(1e-9,np.abs(x).max())*1.5)
 if __name__=='__main__':
-    P=json.load(open(D+'/config/voix.json'))['calage']; x,sr=sf.read(sys.argv[1]); x=x if x.ndim==1 else x.mean(1); Z,S=phrases(x,sr,P,sys.argv[3] if len(sys.argv)>3 else 'small',sys.argv[1]+'.lettres.json'); y=np.zeros(int(SR*(ca.DUREE+1.5))); fin=0.; F0=np.median([force(x[int(a*sr):int(b*sr)]) for a,b in Z])
+    REP=dict(tuple(map(int,q.split('='))) for a,q in zip(sys.argv,sys.argv[1:]) if a=='--reprend'); sys.argv=sys.argv[:sys.argv.index('--reprend')] if '--reprend' in sys.argv else sys.argv
+    P=json.load(open(D+'/config/voix.json'))['calage']; x,sr=sf.read(sys.argv[1]); x=x if x.ndim==1 else x.mean(1); Z,S=phrases(x,sr,P,sys.argv[3] if len(sys.argv)>3 else 'small',sys.argv[1]+'.lettres.json',REP); y=np.zeros(int(SR*(ca.DUREE+1.5))); fin=0.; F0=np.median([force(x[int(a*sr):int(b*sr)]) for a,b in Z])
     for q,(a,b),r in zip(P,Z,S):
         s=x[int(a*sr):int(b*sr)]; s=resample_poly(s,SR//np.gcd(SR,sr),sr//np.gcd(SR,sr)); d=len(s)/SR; f=max(1.,d/q['max']) if 'max' in q else 1.; s=etire(s,min(f,1.22)); g=float(np.clip(F0/force(s),.4,2.4))*10**(q.get('plus',0)/20); s=s*g; n=int(.012*SR); s[:n]*=np.linspace(0,1,n); s[-2*n:]*=np.linspace(1,0,2*n); i=int((q['t']-.03)*SR); y[i:i+len(s)]+=s[:len(y)-i]; t1=q['t']-.03+len(s)/SR
         print(f"{q['texte'][:46]:47s}prise {a:5.2f}-{b:5.2f}  reconnu {r:4.0%}  x{min(f,1.22):.2f}  niveau {20*np.log10(g):+.1f} dB  film {q['t']:.2f} à {t1:.2f}"+('  CHEVAUCHE' if q['t']-.03<fin-.02 else '')); fin=t1

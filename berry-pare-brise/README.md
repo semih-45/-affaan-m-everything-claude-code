@@ -34,7 +34,7 @@ python src/musique.py son/essais/guide.wav son/essais/pistes          # musique 
 python src/arrangement.py son/essais/guide.wav son/essais/musique 0.833:2   # le même morceau, rejoué par un modèle musical
 python src/bruitages.py son/bruitages.wav                 # bruitages
 python src/voix.py son/essais/voix 4                      # voix off
-python src/placer_voix.py son/essais/voix/v4.wav son/voix.wav
+python src/placer_voix.py son/essais/voix/v4.wav son/voix.wav      # --reprend 11=0 : le nom de la fin, mal dit, est repris de la première phrase
 python outils/allonger.py son/essais/musique/m0833_2_pub.wav son/essais/musique.wav 22 26     # le film dure 4 s de plus que la musique : deux mesures sont rejouées
 python outils/allonger.py son/essais/pistes son/essais/pistes_longues 22 26
 python src/mixage.py son/essais/musique.wav son/bruitages.wav son/voix.wav son/mix.wav -11.5 son/essais/pistes_longues
