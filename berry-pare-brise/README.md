@@ -42,6 +42,9 @@ python src/mixage.py son/essais/musique.wav son/bruitages.wav son/voix.wav son/m
 # le film
 python src/compo.py rendus/final film.mp4 1080 --son son/mix.wav --debit 18M --crf 17 --preset slow   # environ 5 min
 python outils/changer_son.py film.mp4 son/autre_mix.wav film2.mp4     # même image, autre voix ou autre musique, en quelques secondes
+
+# un fichier Blender à ouvrir et à modifier : la voiture devant la maison (scène « ou à votre domicile »), Blender 4.5 ou plus récent
+python outils/blender_maison.py rendus/BerryPareBrise_voiture_maison.blend
 ```
 
 Pour contrôler : `outils/ecoute.py` (relit la voix), `outils/note_musique.py` et `outils/bandes.py` (qualité et équilibre du son), `outils/images_suspectes.py dossier planche.jpg` (repère une image abîmée en la comparant à ses voisines, avant l'assemblage), `outils/controle.py film.mp4` (images figées ou noires, éclairs, niveau du son), `python src/compo.py rendus/final essai.jpg 540 --image 180,420` (quelques images étalonnées).
