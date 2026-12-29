@@ -38,16 +38,28 @@ arbre=lambda r:[r]+[q for k in r.children for q in arbre(k)]; ma=D_.objects['mai
 bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in DAL]; VL.objects.active=DAL[0]; bpy.ops.object.join(); al=VL.objects.active; al.name='allee_dallee'; al.select_set(False); oter([o for o in D_.objects if o.name not in s.objects])      # 108 dalles -> un seul objet
 MAI=arbre(ma); LUM=list(I['P'].values())+I['LM']; TIT=[o for o in s.objects if o.name.startswith(('bloc','ligne_','lettre_'))]; VOI=[o for o in s.objects if o not in set(MAI+[al,so]+LUM+TIT+[c])]
 e=lie(D_.objects.new('VOITURE',None)); e.empty_display_type='ARROWS'
+# les textes (titre, plaques) deviennent de vrais textes Blender : Tab pour les réécrire ; la police est rangée dans le fichier
+from fontTools.ttLib import TTFont; from fontTools.ttLib.removeOverlaps import removeOverlaps; import tempfile
+with tempfile.TemporaryDirectory() as tmp: q=TTFont(D+'/assets/polices/montserrat-latin-900-italic.woff2'); removeOverlaps(q); q.flavor=None; q.save(tmp+'/p.ttf'); PO=D_.fonts.load(tmp+'/p.ttf'); PO.pack(); PO.name='Montserrat Black Italic'      # contours fusionnés (module skia-pathops) : sans cela, le relief du R et du E a des défauts
+def texte(nom,mots,larg,maxi,mat,par,M,ep=0.,bis=0.):
+    """texte large de « larg » mètres dans le repère M (x vers la droite, y vers le haut), centré sur le milieu des majuscules ; réécrit plus long que « maxi » mètres, il se réduit tout seul -> objet"""
+    q=D_.curves.new(nom,'FONT'); q.body=mots; q.font=PO; q.align_x='CENTER'; o=lie(D_.objects.new(nom,q)); VL.update(); x=[v[0] for v in o.bound_box]; q.size=k=larg/(max(x)-min(x)); q.body='H'; VL.update(); h=max(v[1] for v in o.bound_box); q.body=mots; q.offset_y=-h/2
+    q.extrude=max(0.,ep/2-bis); q.bevel_depth=bis; q.bevel_resolution=1; q.offset=-bis; q.materials.append(mat); o.parent=par; o.matrix_basis=M; VL.update(); x=[v[0] for v in o.bound_box]; o.matrix_basis=M@Matrix.Translation((-(max(x)+min(x))/2,0,0)); b=q.text_boxes[0]; b.width,b.height,b.x=maxi,0.,-maxi/2; q.overflow='SCALE'; return o
+rt=next(o for o in TIT if o.name.startswith('bloc')); LI=[o for o in TIT if o.name.startswith('ligne_')]; NT=[]
+for o,l_,m in zip(LI,(1.62,2.24),('titre_blanc','titre_bleu')): NT.append(texte('texte_ligne_%d'%(len(NT)+1),o.name[6:],l_,2.75,MAT[m],rt,Matrix.Translation(o.location+Vector((0,o.children[0].location.y,0))),.12,.010))
+oter([o for o in TIT if o!=rt]); rt.name='TEXTE'; TIT=[rt]+NT; ca_=D_.objects['caisse']; me=ca_.data; km=next(i for i,m in enumerate(me.materials) if m.name=='PlaqueTexte'); import bmesh; bm=bmesh.new(); bm.from_mesh(me)
+for nom,sg in(('plaque_avant',1),('plaque_arriere',-1)):
+    F=[f for f in bm.faces if f.material_index==km and f.calc_center_median().x*sg>0]; n=sum((f.normal*f.calc_area() for f in F),Vector()).normalized(); u=Vector((0,sg,0)); h=n.cross(u).normalized(); X=[v.co for f in F for v in f.verts]; U,H=[x.dot(u) for x in X],[x.dot(h) for x in X]; M=Matrix((u,h,n)).transposed().to_4x4(); M.translation=u*(max(U)+min(U))/2+h*(max(H)+min(H))/2+n*X[0].dot(n); VOI.append(texte(nom,'BERRY PARE-BRISE',L_:=max(U)-min(U),L_*1.1,me.materials[km],None,M))
+bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.material_index==km],context='FACES'); bm.to_mesh(me); bm.free()
 for o in VOI:
     if o.parent is None: o.parent=e; o.matrix_parent_inverse=Matrix.Identity(4)
 ma.name='MAISON'
-ranger('Voiture',[e]+VOI); ranger('Maison',MAI); ranger('Sol',[al,so]); ranger('Lumières',LUM); ranger('Caméra',[c]); ranger('Texte (à cocher)',TIT); VL.layer_collection.children['Texte (à cocher)'].exclude=True
+ranger('Texte (à cocher)',TIT); ranger('Voiture',[e]+VOI); ranger('Maison',MAI); ranger('Sol',[al,so]); ranger('Lumières',LUM); ranger('Caméra',[c]); VL.layer_collection.children['Texte (à cocher)'].exclude=True
 NOMS=dict(boule='suspension',cadre='fenetre_cadre',piece='piece_interieur',vitre_f='fenetre_vitre',panneau_g='porte_garage',rideau_m='rideau',fen_flanc='fenetre_cote',flanc='cote_maison',reglette='lampe_garage',oculus='porte_vitre',porte='porte_entree',applique='lampe_entree',marche='marche_entree',marquise='auvent_entree',appui='appui_fenetre',fil='suspension_fil',maison_mur='mur_facade',maison_corps='murs',toit_maison='toit',mitron='cheminee_haut')
 for o in MAI: b=o.name.split('.')[0]; o.name='buisson' if b=='boule' and o.data.materials[0].name=='buis' else NOMS.get(b,b)
-for o in TIT: o.name='texte' if o.name.startswith('bloc') else 'texte_'+o.name[6:] if o.name.startswith('ligne_') else 'lettre'
 for n,o in I['P'].items(): o.name='studio_'+n
 for o,n in[(neuf[0],'pare_brise_neuf'),(neuf[1],'pare_brise_neuf_lisere'),(vieux[0],'pare_brise_fissure'),(vieux[1],'fissures'),(vieux[2],'impact'),(c,'Caméra'),*zip(I['LM'],('lumiere_facade','lumiere_baie','lumiere_porche'))]: o.name=n
-for m,n in(('neuf','verre_neuf'),('fendu','verre_fissure'),('lis_neuf','lisere_bleu'),('piece_m','interieur_maison'),('fen_m','fenetre_cote'),('alu_m','menuiseries'),('vitre_b','vitre_maison'),('CarPaintWhite','peinture_voiture'),('CarPaintBlack','noir_brillant'),('crepi','murs_maison'),('ardoise','toit_maison'),('porte','porte_entree'),('garage','porte_garage'),('dalle','dalles'),('buis','buissons')): D_.materials[m].name=n
+for m,n in(('neuf','verre_neuf'),('fendu','verre_fissure'),('lis_neuf','lisere_bleu'),('piece_m','interieur_maison'),('fen_m','fenetre_cote'),('alu_m','menuiseries'),('vitre_b','vitre_maison'),('CarPaintWhite','peinture_voiture'),('CarPaintBlack','noir_brillant'),('crepi','murs_maison'),('ardoise','toit_maison'),('porte','porte_entree'),('garage','porte_garage'),('dalle','dalles'),('buis','buissons'),('Plaque','plaque'),('PlaqueTexte','plaque_texte')): D_.materials[m].name=n
 for o in D_.objects: [o.pop(k) for k in('t0','t1','centre') if k in o]
 # les boîtes à lumière sont de grands panneaux : invisibles aussi dans l'aperçu (moteur EEVEE), et verrouillées pour ne pas attraper les clics à la place de la voiture ou de la maison
 for o in I['P'].values():
@@ -66,6 +78,8 @@ for m in D_.materials:
         elif n.type=='EMISSION': k=tuple(n.inputs[0].default_value)[:3]
     if m.name!='sol' and any(n.type=='BSDF_TRANSPARENT' for n in N): k,al_=(.55,.72,.90),.22
     m.diffuse_color=(*k,.03 if m.name in I['P'] else al_)
+    n=next((n for n in N if n.type=='BSDF_PRINCIPLED' and not n.inputs['Base Color'].links),None)      # ... et elles suivent « Base Color » quand on la change
+    for i in range(3) if n else(): v=m.driver_add('diffuse_color',i).driver; v.type='AVERAGE'; x=v.variables.new(); x.targets[0].id_type='MATERIAL'; x.targets[0].id=m; x.targets[0].data_path=f'node_tree.nodes["{n.name}"].inputs[0].default_value[{i}]'
 # ------------------------------------------------------------------ réglages : même rendu que la vidéo (« Filmic », contraste moyen : la courbe de Blender la plus proche de l'étalonnage du film ; halo léger)
 reglages(1080,1920,24,.5,0,8); s.cycles.preview_samples=24; s.cycles.use_preview_denoising=True; r=s.render;      # 24 passes : au-delà (64, 160), l'antibruit garde un grain sur le pare-brise
 r.use_persistent_data=False; s.cycles.device='GPU'; s.cycles.denoising_use_gpu=True; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGB'; r.image_settings.color_depth='8'; r.filepath='//rendu_'; s.frame_start,s.frame_end=1,FIN_-DEB; s.view_settings.view_transform='Filmic'; s.view_settings.look='Medium High Contrast'; s.name='Voiture et maison'
@@ -79,28 +93,42 @@ for w in D_.workspaces:
 lm=D_.texts.new('LISEZ-MOI'); lm.write("""BERRY PARE-BRISE : la voiture devant la maison
 (scène « Ou à votre domicile » de la vidéo)
 
-- Pavé numérique 0 : vue de la caméra. Molette appuyée : tourner autour.
+SE DÉPLACER
+- Molette : approcher. Molette appuyée : tourner autour (sans molette : tirer la boule X Y Z, en haut à droite de la vue).
+- Revenir à la vue de départ : l'icône caméra, sous la boule (ou 0 du pavé numérique).
 - Barre d'espace : le pare-brise fissuré part, le neuf se pose (images 1 à 60).
-- Pour déplacer la voiture ou la maison d'un bloc : cliquer sur VOITURE ou MAISON dans la liste en haut à droite, puis G.
-- Le texte « OU À VOTRE DOMICILE » est dans la collection « Texte (à cocher) ».
-- La vue s'ouvre en aperçu rapide. F12 : calculer la vraie image (1080 x 1920, moteur Cycles).
+
+MODIFIER (Ctrl+Z pour annuler)
+- Une couleur : cliquer sur l'objet, puis changer « Base Color » (Couleur de base) dans le panneau de droite.
+  Voiture : matériau « peinture_voiture ». Murs : « murs_maison ». Toit : « toit_maison ».
+- Un texte (titre, plaques) : cliquer dessus, touche Tab, effacer, écrire, touche Tab. Trop long, il se réduit tout seul.
+  Le titre « OU À VOTRE DOMICILE » est caché : cocher « Texte » dans la liste en haut à droite.
+- Déplacer toute la voiture ou toute la maison : cliquer sur VOITURE ou MAISON dans la liste, puis touche G avec la souris sur la vue, bouger, cliquer.
+- Changer l'angle de l'image : cliquer sur le cadenas, sous l'icône caméra (le cadre devient rouge) ; tourner avec la boule ou la molette appuyée ; recliquer sur le cadenas.
+  Le cadenas n'apparaît que dans la vue de départ : cliquer d'abord sur l'icône caméra s'il n'est pas là.
+- Enlever un objet : cliquer dessus, puis Suppr.
+
+CALCULER LA VRAIE IMAGE : F12 (1080 x 1920, moteur Cycles), puis Image > Save dans la fenêtre qui s'ouvre. La vue de travail n'est qu'un aperçu rapide.
   Garder 24 passes de calcul (« samples ») : avec 64 ou plus, du grain apparaît sur le pare-brise.
-- Couleur de la voiture : matériau « peinture_voiture ». Murs : « murs_maison ». Toit : « toit_maison ».
-- Les panneaux de lumière « studio_... » sont invisibles et verrouillés (petite flèche, dans les filtres de la liste, pour les déverrouiller).
+
+Les panneaux de lumière « studio_... » sont invisibles et verrouillés (petite flèche, dans les filtres de la liste, pour les déverrouiller).
 
 CRÉDIT À CITER si vous publiez une image ou une vidéo de cette voiture :
 Voiture 3D : Honda E par Xlay3D, CC BY 4.0, modifiée
 https://sketchfab.com/3d-models/free-honda-e-detailed-interior-2021-814cf3f8cfd64594b1c4f96e873c3cef
 https://creativecommons.org/licenses/by/4.0/
 (marques retirées, repeinte, vitrages séparés, plaques)
+Police des textes : Montserrat (SIL Open Font License)
 """); lm.cursor_set(0)
 for ar in(q for sc in D_.screens for q in sc.areas if q.type=='TEXT_EDITOR'): v=ar.spaces.active; v.text=lm; v.show_word_wrap=True; v.show_syntax_highlight=v.show_line_numbers=False      # onglet « Scripting » : le mode d'emploi est affiché
 # ------------------------------------------------------------------ allègement : coordonnées de texture inutilisées, données orphelines ; textures rangées dans le fichier, sans chemin de l'atelier
 for me in D_.meshes:
     U={n.uv_map for m in me.materials if m and m.node_tree for n in m.node_tree.nodes if n.type in('UVMAP','NORMAL_MAP')}; T_=any(n.type=='TEX_IMAGE' for m in me.materials if m and m.node_tree for n in m.node_tree.nodes)
     for n in[u.name for u in me.uv_layers if not(T_ and(u.active_render or u.name in U))]: me.uv_layers.remove(me.uv_layers[n])
-s.frame_set(FIN_-DEB); VL.objects.active=None
+s.frame_set(FIN_-DEB); VL.objects.active=ca_; ca_.active_material_index=ca_.data.materials.find('peinture_voiture')      # à l'ouverture, la couleur de la voiture est déjà affichée à droite
+for ar in(q for w in D_.workspaces if w.name in('Layout','Modeling') for sc in w.screens for q in sc.areas if q.type=='PROPERTIES'): ar.spaces.active.context='MATERIAL'
 for _ in range(4): D_.orphans_purge(do_local_ids=True,do_linked_ids=True,do_recursive=True)
+PO.filepath='//polices/Montserrat-BlackItalic.ttf'
 for i in D_.images:
     ext='.jpg' if i.packed_file.data[:2]==b'\xff\xd8' else '.png'; i.filepath_raw='//textures/'+i.name+ext
     for q in i.packed_files: q.filepath=i.filepath_raw
