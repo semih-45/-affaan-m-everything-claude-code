@@ -59,15 +59,29 @@ def reglages(l=720,h=1280,ech=12,flou=.5,fils=0,rebonds=6):
     if fils: r.threads=fils
     r.image_settings.file_format='OPEN_EXR'; r.image_settings.color_depth='16'; r.image_settings.exr_codec='DWAA'; r.image_settings.color_mode='RGB'; s.view_settings.view_transform='Standard'; return s
 def lire_images(q): return sorted({i for a in q.split(',') for i in (range(*[int(x) for x in a.split(':')]) if ':' in a else [int(a)])})
+def reserve(o):
+    """plusieurs processus peuvent parcourir la même liste : chaque image n'est calculée que par un seul ; la réservation d'un processus arrêté en route est reprise"""
+    f=o+'.pris'
+    for _ in(0,1):
+        try: d=os.open(f,os.O_CREAT|os.O_EXCL|os.O_WRONLY); os.write(d,str(os.getpid()).encode()); os.close(d); return True
+        except FileExistsError: pass
+        try:
+            q=open(f).read()
+            if q: os.kill(int(q),0)                                      # signal 0 : ne fait que vérifier que ce processus existe encore
+            return False
+        except ProcessLookupError: os.remove(f)
+        except FileNotFoundError: return False
+    return False
 def boucle(images,dossier,maj=None,refaire=False,decale=0):
     """rend chaque image manquante ; maj(t) règle lumières, textes et visibilité avant chaque image ; decale = numéro du film moins numéro de la scène"""
     s=bpy.context.scene; os.makedirs(dossier,exist_ok=True); vus=None
     for i in images:
         o=f'{dossier}/{i+decale:05d}.exr'
-        if os.path.exists(o) and not refaire: continue
+        if (os.path.exists(o) and not refaire) or not reserve(o): continue
+        if os.path.exists(o) and not refaire: os.remove(o+'.pris'); continue
         T=time.time(); s.frame_set(i)
         if maj: maj(i/IPS)
         v={q.name for q in s.objects if not q.hide_render}
         if vus is not None and v!=vus and s.render.use_persistent_data: s.render.use_persistent_data=False; s.render.use_persistent_data=True      # objets montrés ou cachés : on repart d'une scène propre (sinon Cycles peut dessiner un objet à la place d'un autre)
         vus=v
-        s.render.filepath=o+'.tmp.exr'; bpy.ops.render.render(write_still=True); os.replace(o+'.tmp.exr',o); print('IMG',i+decale,round(time.time()-T,1),'s',flush=True)
+        s.render.filepath=o+'.tmp.exr'; bpy.ops.render.render(write_still=True); os.replace(o+'.tmp.exr',o); os.remove(o+'.pris'); print('IMG',i+decale,round(time.time()-T,1),'s',flush=True)

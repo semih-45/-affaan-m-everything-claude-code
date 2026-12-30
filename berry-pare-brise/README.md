@@ -27,7 +27,7 @@ python src/voiture.py                                     # -> donnees/voiture.b
 
 # l'image
 outils/controle_hd.sh "$PWD/rendus/hd"                    # une quarantaine d'images clés en pleine qualité, à vérifier avant tout
-outils/rendre.sh 1080 1920 6 "$PWD/rendus/final" 1 3      # tout le film (environ 2 h 30 sur 4 cœurs) ; reprend là où il s'est arrêté
+outils/rendre.sh 1080 1920 6 "$PWD/rendus/final" 1 3      # tout le film (environ 2 h 30 sur 4 cœurs) ; reprend là où il s'est arrêté ; lancé deux fois, les deux se partagent les images
 
 # le son
 python src/musique.py son/essais/guide.wav son/essais/pistes          # musique composée ici, calée sur chaque coupe
