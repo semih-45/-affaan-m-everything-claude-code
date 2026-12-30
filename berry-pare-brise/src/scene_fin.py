@@ -3,7 +3,7 @@
    python scene_fin.py images largeur hauteur échantillons dossier [fils]"""
 from vitres import *; from titres import *; import calage as ca; from shapely.geometry import box as bo
 a=sys.argv; TX=json.load(open(D+'/config/textes.json')); RAD=math.radians
-EL,ZL=.405,3.85; DL,DH=1.86,2.12; OUV,FER=[x-ca.FIN for x in ca.RIDEAU]; VIT=ca.VITRINE-ca.FIN; XV=4.95                        # enseigne, porte (demi-largeur, hauteur), ouverture du rideau, arrivée de la vitrine
+EL,ZL=.405,3.85; DL,DH=1.86,2.12; OUV,FER=[x-ca.FIN for x in ca.RIDEAU]; VIT=ca.VITRINE-ca.FIN; XV,EV=5.69,.863               # enseigne, porte (demi-largeur, hauteur), ouverture du rideau, arrivée de la vitrine, sa place et son échelle
 def cam(t):
     C=[(26.,(14.2,-1.5,1.80,33,-.045)),(26.38,(9.9,-1.0,1.70,35,-.045)),(27.35,(9.35,-.44,1.66,35,-.050)),(28.20,(10.72,-.15,1.66,35,-.098)),(32.,(10.36,0.,1.66,35,-.102))]
     v=trajet(t,C,.0); r=lisse(p(t,26.,26.38))*(1-lisse(p(t,27.35,28.20))); s=.05*math.exp(-10*max(0,t-30.))*(t>=30.); pos=Vector((v[0]+.60*r,v[1]+s*math.sin(t*89),v[2]+s*math.sin(t*77))); return pos,viser(pos,(0,.22*v[1]*(1-r),pos.z)),float(v[3]),float(v[4])      # r : recul et recentrage pendant que l'enseigne s'allume, pour laisser de l'air autour du logo
@@ -70,7 +70,7 @@ def construire(T):
     I['halo']=panneau('halo',(.05,0,ZL),(1.,0,ZL),9.6,6.2,0.,(.05,.30,1.),1.,camera=True); I['LS']=[rectangle((1.5,0,ZL+2.1),(0,0,ZL-.4),4.6,.5,0.,(.30,.62,1.),'enseigne_h'),rectangle((1.1,0,2.70),(0,0,1.2),4.4,.3,0.,(.45,.74,1.),'enseigne_b')]; [setattr(l,'visible_glossy',False) for l in I['LS']]
     r,L,h=ligne(TX['fin_titre'],4.15,MAT['titre_blanc'],.07,bis=.006); r.matrix_world=vers_camera((.12,0,DH+.17),0.); I['bandeau']=L; [setattr(o,'visible_glossy',False) for o in L]      # pas de texte à l'envers dans le pare-brise
     # vitrine des coordonnées : dalle de verre qui sort du sol mouillé
-    vi=lie(bpy.data.objects.new('vitrine',None)); W_,H_=2.72,.86; f=bo(-W_/2,0,W_/2,H_).buffer(-.06).buffer(.06); mv=verre_plateau('vitrine_verre',(.10,.19,.34)); noeud(mv,'LIBRE',1.); noeud(mv,'REFLET',.16); extrusion('vitrine_v',[f],-.02,.02,mv,vi,.004,.0005); lampe(refaire('vitrine_led'),(.10,.50,1.),7.); o=tube('vitrine_l',[f],.022,.0075,MAT['vitrine_led'],vi); o.visible_shadow=False
+    vi=lie(bpy.data.objects.new('vitrine',None)); W_,H_=2.72,1.155; f=bo(-W_/2,0,W_/2,H_).buffer(-.06).buffer(.06); mv=verre_plateau('vitrine_verre',(.10,.19,.34)); noeud(mv,'LIBRE',1.); noeud(mv,'REFLET',.16); extrusion('vitrine_v',[f],-.02,.02,mv,vi,.004,.0005); lampe(refaire('vitrine_led'),(.10,.50,1.),7.); o=tube('vitrine_l',[f],.022,.0075,MAT['vitrine_led'],vi); o.visible_shadow=False
     matiere_titre('info',(1.,1.,1.),(.93,.97,1.),em=2.0,emfl=.2); matiere_titre('info_mail',(1.,1.,1.),(.93,.97,1.),em=1.9,emfl=.2); uni(refaire('pastille_o'),(.010,.14,.85),0,.2,1.,.5,.02,.42,(.02,.24,1.)); Z=[]
     def pose(tx,larg,y,mat,police,t0,ic=None,hi=0.,prof=.020):
         r,L,h=ligne(tx,larg,mat,prof,police=police,bis=.0022); r.parent=vi; dx=0.
@@ -78,15 +78,21 @@ def construire(T):
         r.location=(dx,y,.032)
         for i,o in enumerate(L): Z.append((o,t0+.018*i,Vector(o.location),'monte'))
         return h
-    po='montserrat-latin-900-italic'; h1=pose(TX['telephone'],2.02,.592,MAT['info'],po,28.02,'tel',.185); h2=pose(TX['email'],2.10,.388,MAT['info_mail'],'montserrat-latin-800-normal',28.5,'mail',.120)
-    me_='\n'.join(q for q in(TX.get('fin_offre_2','').strip(),TX.get('offre_mention','').strip()) if q); lm=.70 if me_ else 0.; lo=1.40 if me_ else 1.50; ec=.10 if me_ else 0.; r,L,h3=ligne(TX['fin_offre'],lo,MAT['info'],.016,police=po,bis=.0016); r.parent=vi; r.location=(-(lm+ec)/2,.206,.050); Z+=[(o,29.02+.010*i,Vector(o.location),'monte') for i,o in enumerate(L)]; d_=(lo+lm+ec)/2+.10
-    if me_: r,L,hm=mention(me_,lm,MAT['info_mail'],.012,inter=.42,justifie='\n' in me_,police=po,bis=.0011); r.parent=vi; r.location=((lo+ec)/2,.206+(h3-hm)/2,.050); Z+=[(o,29.10+.010*i,Vector(o.location),'monte') for i,o in enumerate(L)]; print('mention',round(hm,3),'offre',round(h3,3))
-    b_=(-d_,.206-.050,d_,.206+h3+.050); q_=.055; o=extrusion('pastille_o',[Polygon([(b_[0]+q_,b_[1]),(b_[2]+q_,b_[1]),(b_[2]-0,b_[3]),(b_[0]-0,b_[3])]) if False else Polygon([(b_[0]-q_/2,b_[1]),(b_[2]-q_/2,b_[1]),(b_[2]+q_/2,b_[3]),(b_[0]+q_/2,b_[3])])],0,.012,MAT['pastille_o'],vi,.002,.0002,centre=(0,(b_[1]+b_[3])/2)); o.location.z=.030; Z.append((o,28.96,o.location.copy(),'saute'))
-    r,L,h4=ligne(TX['fin_zone'],1.62,MAT['info_mail'],.014,police='montserrat-latin-800-normal',bis=.0014); r.parent=vi; r.location=(0,.055,.032); Z+=[(o,29.22+.008*i,Vector(o.location),'monte') for i,o in enumerate(L)]; print('hauteurs',[round(v,3) for v in(h1,h2,h3,h4)])
+    po='montserrat-latin-900-italic'; h1=pose(TX['telephone'],2.02,.894,MAT['info'],po,28.02,'tel',.185); h2=pose(TX['email'],2.10,.698,MAT['info_mail'],'montserrat-latin-800-normal',28.5,'mail',.120)
+    r,L,h4=ligne(TX['fin_zone'],1.62,MAT['info_mail'],.014,police='montserrat-latin-800-normal',bis=.0014); r.parent=vi; r.location=(0,.550,.032); Z+=[(o,28.74+.008*i,Vector(o.location),'monte') for i,o in enumerate(L)]
+    # l'offre : deux pastilles bleues, une par cadeau, reliées par un « + » ; l'astérisque renvoie à la mention, dessous
+    me_=TX.get('offre_mention','').strip(); matiere_titre('info_plus',(1.,1.,1.),(.80,.95,1.),em=3.2,emfl=.6); YP,HP,PEN,JEU=.132,.356,.085,.27; OF=[(TX['fin_offre'],.866,28.96),(TX['fin_offre_2'],1.012,29.14)]; LP=[l_+.17 for _,l_,_ in OF]; x=-(sum(LP)+JEU)/2
+    for j,((tx,l_,t0),lp) in enumerate(zip(OF,LP)):
+        xc=x+lp/2; x+=lp+JEU; et=.080 if j and me_ else 0.; A=tx.rsplit(' ',1); r1,La,ha=ligne(A[0],l_,MAT['info'],.016,police=po,bis=.0016); r2,Lb,hb=ligne(A[-1],l_-et,MAT['info'],.016,police=po,bis=.0016); y=YP+(HP-(ha+hb+.038))/2; r1.parent=r2.parent=vi; r1.location=(xc,y+hb+.038,.050); r2.location=(xc-et/2,y,.050)
+        if et: r3,Lc,hc=ligne('*',.066,MAT['info'],.014,police=po,bis=.0010); r3.parent=vi; r3.location=(xc+l_/2-.033,y+hb-hc,.050); Lb=Lb+Lc
+        Z+=[(o,t0+.06+.010*i,Vector(o.location),'monte') for i,o in enumerate(La+Lb)]; o=extrusion('pastille_o',[Polygon([(xc-lp/2-PEN/2,YP),(xc+lp/2-PEN/2,YP),(xc+lp/2+PEN/2,YP+HP),(xc-lp/2+PEN/2,YP+HP)])],0,.012,MAT['pastille_o'],vi,.002,.0002,centre=(xc,YP+HP/2)); o.location.z=.030; Z.append((o,t0,o.location.copy(),'pose')); print('pastille',tx,round(ha,3),round(hb,3),'x',round(xc-lp/2,2),round(xc+lp/2,2))
+        if not j: r,L,h3=ligne(TX['offre_plus'],.165,MAT['info_plus'],.024,police=po,bis=.0020); r.parent=vi; o=L[0]; o.location=(x-JEU/2,YP+HP/2,.045); Z.append((o,t0+.12,o.location.copy(),'saute'))
+    if me_: r,L,hm=ligne('* '+me_,.76,MAT['info_mail'],.012,police=po,bis=.0011); r.parent=vi; r.location=(0,.050,.032); Z+=[(o,29.32+.008*i,Vector(o.location),'affleure') for i,o in enumerate(L)]; print('mention',round(hm,3))
+    print('hauteurs',[round(v,3) for v in(h1,h2,h4)])
     for o,t0,z0,ty in Z:
-        if ty=='monte': animer(o,lambda t,z0=z0,t0=t0:(z0+Vector((0,-.06*(1-e_out(p(t,t0,t0+.18),3)),.10*(1-e_out(p(t,t0,t0+.16),3)))),Quaternion()),T)
-        else: animer(o,lambda t,z0=z0,t0=t0:(z0,Quaternion(),max(.001,rebond(p(t,t0,t0+.24),2.0))),T,True)
-    I['Z']=Z; MV=vers_camera((XV,0,.03),0.); animer(vi,lambda t:((MV@Matrix.Translation((0,-(H_+.25)*(1-rebond(p(t,VIT,VIT+.30),1.1)),0))).to_translation(),MV.to_quaternion()),T); I['vi']=vi; I['dalle']=[o for o in s.objects if o.parent is vi and o.name.startswith('vitrine')]
+        if ty in('monte','affleure'): animer(o,lambda t,z0=z0,t0=t0,m_=.06 if ty=='monte' else .02:(z0+Vector((0,-m_*(1-e_out(p(t,t0,t0+.18),3)),.10*(1-e_out(p(t,t0,t0+.16),3)))),Quaternion()),T)      # la mention, tout en bas, ne passe pas sous le sol
+        else: animer(o,lambda t,z0=z0,t0=t0,r_=2.0 if ty=='saute' else .9:(z0,Quaternion(),max(.001,rebond(p(t,t0,t0+.24),r_))),T,True)      # les pastilles rebondissent moins : elles restent dans le cadre
+    I['Z']=Z; MV=vers_camera((XV,0,.03),0.); animer(vi,lambda t:((MV@Matrix.Translation((0,-(H_+.25)*(1-rebond(p(t,VIT,VIT+.30),1.1)),0))).to_translation(),MV.to_quaternion()),T); I['vi']=vi; vi.scale=(EV,)*3; I['dalle']=[o for o in s.objects if o.parent is vi and o.name.startswith('vitrine')]
     # boîtes à lumière devant la façade
     I['P']=[panneau('devant',(8.5,0,6.6),(0,0,2.8),7.5,2.0,0.,(.55,.78,1.),.8),panneau('flanc_g',(3.8,5.6,2.4),(0,0,1.6),1.0,4.8,0.,(.18,.48,1.),.7),panneau('flanc_d',(3.8,-5.6,2.4),(0,0,1.6),1.0,4.8,0.,(.18,.48,1.),.7)]; sans_sol(*I['P'])
     co=I['cam']=camera(35); animer(co,lambda t:cam(t)[:2],T); return s,I

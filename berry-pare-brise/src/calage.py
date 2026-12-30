@@ -16,7 +16,7 @@ ECLATE=4.085; TRAVERSE=7.84                                                     
 TITRE=(9.42,9.90)                                                                             # « On change » / « tout ! » (qui frappe à 10 s, sur la reprise de la musique)
 DEPART=dict(parebrise=11.,av_d=12.06,ar_d=12.,coin_d=12.10,lunette=13.)                        # la vitre quitte la voiture
 RETOUR=dict(lunette=16.,ar_d=16.5,av_d=16.58,coin_d=16.66,ar_g=17.,av_g=17.08,coin_g=17.16,parebrise=17.5)      # les vitrages neufs reviennent, le pare-brise en dernier ; le toit ne bouge pas
-OFFRE=(18.,18.5,19.,19.5); PILE=20.                                                          # « franchise / offerte / jusqu'à / 300 € » : un mot par temps ; puis la pile de mots saute et retombe
+OFFRE=(18.,18.5,19.,19.5); JUSQUA=19.25; PILE=20.                                             # « franchise / offerte / + / 300 € » : un par temps ; « jusqu'à » entre deux ; « offerts » : la pile saute et retombe dessus
 LIEUX=(26.,28.,30.); POSES=(27.,29.)                                                          # au travail, à domicile : début de chaque plan ; le pare-brise neuf se pose
 FIN=4.                                                                                        # la scène de fin, écrite pour 26-32 s, joue 4 s plus tard
 RIDEAU=(27.50+FIN,28.80+FIN); VITRINE=27.95+FIN; DUREE=36.

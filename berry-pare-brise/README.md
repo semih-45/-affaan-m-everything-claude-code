@@ -7,7 +7,7 @@ Les temps ci-dessous sont ceux du code : le film commence à 4 s (image 120), di
 |---|---|
 | 4–9 s | Le logo derrière une vitre fissurée qui éclate ; « On ouvre bientôt à Châteauroux » ; la caméra traverse le pare-brise du logo |
 | 8–18 s | La citadine apparaît en entier : « On change tout ! », puis pare-brise, vitres latérales et lunette arrière s'enlèvent un par un ; « Tout vitrage automobile » ; les vitrages neufs se remettent en place |
-| 18–22 s | « Franchise offerte jusqu'à 300 €* » : les mots s'empilent sur le toit de la voiture, un par battement ; la pile retombe et fait jaillir les pièces ; « * voir conditions » |
+| 18–22 s | Deux cadeaux qui s'additionnent : « Franchise offerte + jusqu'à 300 € offerts* » ; les mots s'empilent sur le toit de la voiture, un par battement ; la pile retombe sur « offerts » et fait jaillir les pièces ; « * voir conditions » |
 | 22–26 s | Carte : Châteauroux et le cercle exact des 150 km |
 | 26–30 s | Le pare-brise changé sur place : « Sur votre lieu de travail », puis « ou à votre domicile » |
 | 30–36 s | L'atelier : le rideau se lève, « Bientôt l'ouverture », téléphone et e-mail |
@@ -40,6 +40,7 @@ python src/placer_voix.py son/essais/voix/v4.wav son/voix.wav --reprise 6=son/es
 python outils/allonger.py son/essais/musique/m0833_2_pub.wav son/essais/musique.wav 22 26     # le film dure 4 s de plus que la musique : deux mesures sont rejouées
 python outils/allonger.py son/essais/pistes son/essais/pistes_longues 22 26
 python src/mixage.py son/essais/musique.wav son/bruitages.wav son/voix.wav son/mix.wav -11.5 son/essais/pistes_longues
+python src/mixage.py son/essais/musique.wav son/bruitages.wav - son/mix_sans_voix.wav -14 son/essais/pistes_longues     # « - » : sans voix, pour poser la sienne par-dessus
 
 # le film
 python src/compo.py rendus/final film.mp4 1080 --son son/mix.wav --debit 18M --crf 17 --preset slow   # environ 5 min

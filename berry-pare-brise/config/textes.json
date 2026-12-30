@@ -9,8 +9,10 @@
   "tout_2": "AUTOMOBILE",
   "offre_1": "FRANCHISE",
   "offre_2": "OFFERTE",
+  "offre_plus": "+",
   "offre_3": "JUSQU’À",
   "offre_montant": "300€",
+  "offre_4": "OFFERTS",
   "offre_mention": "VOIR CONDITIONS",
   "zone_1": "CHÂTEAUROUX",
   "zone_2": "ET JUSQU’À",
@@ -23,6 +25,6 @@
   "telephone": "07 84 22 33 12",
   "email": "Berryparebrise@gmail.com",
   "fin_offre": "FRANCHISE OFFERTE",
-  "fin_offre_2": "JUSQU’À 300 €",
+  "fin_offre_2": "JUSQU’À 300 € OFFERTS",
   "fin_zone": "CHÂTEAUROUX + 150 KM AUTOUR"
 }

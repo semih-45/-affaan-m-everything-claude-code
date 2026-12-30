@@ -1,5 +1,5 @@
 {
- "texte": "Berry Pare-Brise ouvre bientôt à Châteauroux ! …\nOn change tout ! …\nPare-brise. … Vitres latérales. … Lunette arrière. …\nTout vitrage automobile ! …\nFranchise offerte, jusqu'à trois cents euros ! …\nÀ Châteauroux, et jusqu'à cent cinquante kilomètres autour. …\nOn change votre pare-brise sur votre lieu de travail, … ou à votre domicile ! …\nBerry Pare-Brise : bientôt l'ouverture !",
+ "texte": "Berry Pare-Brise ouvre bientôt à Châteauroux ! …\nOn change tout ! …\nPare-brise. … Vitres latérales. … Lunette arrière. …\nTout vitrage automobile ! …\nFranchise offerte, et en plus, jusqu'à trois cents euros offerts ! …\nÀ Châteauroux, et jusqu'à cent cinquante kilomètres autour. …\nOn change votre pare-brise sur votre lieu de travail, … ou à votre domicile ! …\nBerry Pare-Brise : bientôt l'ouverture !",
  "voix": [
   "Voix d'homme française native, trentaine, comédien de publicité télé : timbre chaud et grave, énergique, sourire dans la voix, diction très claire, débit vif, phrases courtes et percutantes, enregistrement studio propre.",
   "Jeune homme français natif, voix off de bande-annonce moderne : dynamique, complice, rythmée, accent français standard, attaque franche de chaque phrase, studio professionnel sans écho.",
@@ -39,10 +39,10 @@
    "max": 1.6
   },
   {
-   "texte": "Franchise offerte, jusqu'à trois cents euros !",
+   "texte": "Franchise offerte, et en plus, jusqu'à trois cents euros offerts !",
    "ancien": "Et jusqu'à trois cents euros offerts !",
    "t": 18.12,
-   "max": 2.4,
+   "max": 3.5,
    "plus": 1.5
   },
   {
