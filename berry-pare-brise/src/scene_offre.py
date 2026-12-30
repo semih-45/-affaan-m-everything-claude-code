@@ -1,23 +1,28 @@
-"""18 s -> 22 s : 3, 0, 0, € tombent un par un sur le toit de la citadine, « OFFERTS » se glisse dessous, pluie de pièces
+"""18 s -> 22 s : « FRANCHISE / OFFERTE / JUSQU'À / 300€* » s'empilent sur le toit de la citadine, un mot par temps ;
+   la pile saute, retombe d'un bloc sur « * voir conditions » (20 s) et fait jaillir les pièces
    python scene_offre.py images largeur hauteur échantillons dossier [fils]"""
 from vitres import *; from titres import *; import calage as ca
 a=sys.argv; TX=json.load(open(D+'/config/textes.json')); RAD=math.radians
-COUPS_=list(ca.CHIFFRES); OFF=ca.OFFERTS; AZ=RAD(-24); ZP=1.60; HO=.50                              # orientation du panneau, hauteur du plateau, place laissée à « OFFERTS »
+COUPS_=list(ca.OFFRE); OFF=ca.PILE; AZ=RAD(-24); ZP=1.60; LG=3.95; E0=.026                       # orientation du panneau, hauteur du plateau, largeur des mots, dessus du plateau
 UX=Vector((-math.sin(AZ),math.cos(AZ),0)); UN=Vector((math.cos(AZ),math.sin(AZ),0)); BASE=Vector((-.30,0,ZP))
 def cam(t):
-    C=[(18.,(-41,5.9,.92,-.62,2.05,35)),(18.42,(-39,5.9,.95,-.55,2.05,35)),(18.62,(-36,6.6,.98,-.32,2.06,35)),(18.95,(-34,6.7,1.0,-.28,2.06,35)),(19.14,(-31,7.4,1.03,-.10,2.05,35)),(19.45,(-29,7.5,1.06,-.06,2.05,35)),(19.66,(-26,8.1,1.10,0,2.04,35)),(20.,(-24,8.15,1.14,0,2.08,35)),(20.25,(-22,8.05,1.20,0,2.16,35)),(21.45,(-12,7.55,1.36,0,2.14,35)),(21.75,(-9,8.4,3.6,0,1.9,34)),(22.,(-7,7.4,8.6,0,1.2,32))]
-    v=trajet(t,C,.0); s=max([k_*math.exp(-10*(t-b)) for k_,b in [(.050,b) for b in COUPS_]+[(.075,OFF)] if t>=b] or [0.]); A=RAD(v[0]); c=Vector((v[3]*UX.x,v[3]*UX.y,v[4])); pos=Vector((v[1]*math.cos(A),v[1]*math.sin(A),v[2]))+Vector((0,s*math.sin(t*91),s*math.sin(t*83+1)))
+    C=[(18.,(-46,5.9,1.10,-.62,1.90,35)),(18.2,(-41,7.5,1.16,.03,1.90,35)),(18.5,(-38,7.65,1.20,.04,1.94,35)),(18.7,(-36,7.65,1.24,.04,2.02,35)),(19.,(-33,7.6,1.28,.03,2.06,35)),(19.2,(-31,7.65,1.32,.02,2.10,35)),(19.5,(-28,7.6,1.36,0,2.16,35)),(19.72,(-26,7.8,1.40,0,2.28,35)),(20.,(-24,7.85,1.44,0,2.30,35)),(20.25,(-22,7.75,1.48,0,2.32,35)),(21.45,(-12,7.5,1.62,0,2.32,35)),(21.75,(-9,8.4,3.7,0,1.9,34)),(22.,(-7,7.4,8.6,0,1.2,32))]
+    v=trajet(t,C,.0); s=max([k_*math.exp(-10*(t-b)) for k_,b in [(.050,b) for b in COUPS_]+[(.075,OFF)] if t>=b] or [0.]); A=RAD(v[0]); pos=Vector((v[1]*math.cos(A),v[1]*math.sin(A),v[2]))
+    q=[(BASE+UX*x-pos).to_2d().normalized() for x in(-LG/2,LG/2)]; q=(q[0]+q[1]).normalized()*(BASE-pos).to_2d().length; c=Vector((pos.x+q.x+v[3]*UX.x,pos.y+q.y+v[3]*UX.y,v[4])).lerp(Vector((0,0,v[4])),lisse(p(t,21.45,21.9)))      # le bloc de texte reste au milieu de l'image, même vu de biais
+    pos=pos+Vector((0,s*math.sin(t*91),s*math.sin(t*83+1)))
     return pos,viser(pos,c+Vector((0,0,s*.5*math.sin(t*71))),RAD(1.2)*(1-p(t,18.,19.6))),float(v[5])
 onde=lambda t,t0,k,w:0. if t<t0 else math.exp(-k*(t-t0))*math.sin(w*(t-t0))
-XC=[]                                                                                          # position (gauche-droite) de chaque chiffre sur le plateau
+COTE=(-.9,.7,-.5,.5)                                                                          # de quel côté chaque mot fait pencher la voiture
 def assiette(t):
     """réaction de la voiture : (enfoncement, roulis du plateau)"""
-    z=-sum(.052*onde(t,b,5.2,15.) for b in COUPS_)-.075*onde(t,OFF,4.6,14.); r=-sum(.060*x/1.6*onde(t,b,4.6,12.5) for b,x in zip(COUPS_,XC)); return z,r
-def saut(t):
-    """les chiffres sautent pour laisser passer « OFFERTS », puis se reposent dessus"""
-    if t<19.80: return 0.
-    if t<20.02: return .86*e_out(p(t,19.80,19.96),2)
-    q=t-20.02; f=.86-7.*q*q-1.2*q; return max(f,HO) if f>HO else HO+.075*math.exp(-8*(q-.12))*abs(math.sin(16*(q-.12)))
+    z=-sum(.052*onde(t,b,5.2,15.) for b in COUPS_)-.090*onde(t,OFF,4.6,14.); r=-sum(.060*x/1.6*onde(t,b,4.6,12.5) for b,x in zip(COUPS_,COTE)); return z,r
+SAUTS=[]                                                                                       # pour chaque ligne, dans l'ordre d'arrivée : (hauteur donnée aux lignes d'avant, sommet du saut, instant du sommet, instant où la pile se repose)
+def saut(t,H,pic,ts,tl,retard=0.):
+    """la pile saute pour laisser entrer un mot, puis se repose dessus"""
+    if t<=ts-.155: return 0.
+    if t<ts: return pic*e_out(p(t,ts-.155,ts),2)
+    tl+=retard; q=t-tl; return pic-(pic-H)*((t-ts)/(tl-ts))**2 if q<0 else H+.055*math.exp(-9*q)*abs(math.sin(17*q))
+def bas(k,t): return E0+sum(saut(t,*SAUTS[j],.016*(j-k-1)) for j in range(k+1,len(SAUTS)))     # hauteur du bas de la ligne k au-dessus du plateau
 def piece(mat):
     """pièce de monnaie : disque cannelé, listel et « € » en relief sur les deux faces"""
     n=72; r=.115; e=.011; P_=[]
@@ -30,7 +35,7 @@ def chute_pieces(n,g):
     """trajectoires calculées une fois pour toutes (gravité, rebonds sur le sol mouillé)"""
     dt=1/240.; N=int(2.05/dt); R=[]
     for i in range(n):
-        s=1 if i%2 else -1; x=s*(.2+1.9*g.random()); q=BASE+UX*x-UN*(.35+.9*g.random())+Vector((0,0,.2+1.2*g.random())); v=UX*(s*(.3+1.9*g.random()))+UN*(-.6+2.1*g.random()*(abs(x)>1.5)-.7*g.random())+Vector((0,0,4.2+3.4*g.random())); ax=Vector(g.normal(size=3)).normalized(); w=5+11*g.random(); r=Quaternion(Vector(g.normal(size=3)).normalized(),g.random()*6); X=np.zeros((N,7)); q=q.copy()
+        s=1 if i%2 else -1; x=s*(.2+1.9*g.random()); q=BASE+UX*x-UN*(.35+.9*g.random())+Vector((0,0,.2+2.2*g.random())); v=UX*(s*(.3+1.9*g.random()))+UN*(-.6+2.1*g.random()*(abs(x)>1.5)-.7*g.random())+Vector((0,0,4.6+4.0*g.random())); ax=Vector(g.normal(size=3)).normalized(); w=5+11*g.random(); r=Quaternion(Vector(g.normal(size=3)).normalized(),g.random()*6); X=np.zeros((N,7)); q=q.copy()
         for k in range(N):
             X[k]=(*q,*r); v.z-=9.81*dt*.72; q=q+v*dt*.80; r=Quaternion(ax,w*dt)@r
             if q.z<.10 and v.z<0: q.z=.10; v.z*=-.36; v.x*=.72; v.y*=.72; w*=.6
@@ -46,25 +51,44 @@ def construire(T):
     pl=lie(bpy.data.objects.new('plateau',None)); M=vers_camera(BASE,AZ,1.); I['pl']=pl; mv=verre_plateau('plateau_verre',(.80,.92,.98)); noeud(mv,'LIBRE',1.); noeud(mv,'REFLET',.5); lampe(refaire('plateau_led'),(.10,.50,1.),8.); uni(refaire('pied'),(.02,.03,.05),1.,.25,1.)
     L_,P2,E_=2.10,.34,.022; from shapely.geometry import box as bo; f=bo(-L_,-P2,L_,P2).buffer(-.12).buffer(.12); o=extrusion('verre_p',[f],-E_,E_,mv,pl,.004,.001); o.rotation_mode='QUATERNION'; o.rotation_quaternion=Quaternion((1,0,0),pi/2); o2=tube('led_p',[f],0.,.014,MAT['plateau_led'],pl); o2.rotation_mode='QUATERNION'; o2.rotation_quaternion=Quaternion((1,0,0),pi/2); o2.visible_shadow=False
     bpy.ops.mesh.primitive_cylinder_add(vertices=48,radius=.13,depth=.13); c_=bpy.context.object; c_.name='pied'; c_.data.materials.clear(); c_.data.materials.append(MAT['pied']); c_.location=(BASE.x,0,ZP-.075); c_.parent=corps
-    # 300 €
-    r,L,h=ligne(TX['offre_montant'],3.95,MAT['titre_blanc'],.46,bis=.016,esp=.02); r.parent=pl; XC[:]=[o.location.x for o in L]; I['ch']=L; I['h']=h; print('chiffres',round(h,3),[round(x,2) for x in XC])
-    def chiffre(z0,b):
-        def fn(t): u=b-t; q=t-b; return z0+Vector((0,E_+.004+(5.2*(u/.17)**1.15 if u>0 else .085*math.exp(-9*q)*abs(math.sin(17*q)))+saut(t),0)),Quaternion((0,0,1),(.55*min(1.,u/.17)) if u>0 else 0.)
-        return fn
-    for o,b in zip(L,COUPS_): animer(o,chiffre(Vector(o.location),b),T)
-    # OFFERTS glisse sous les chiffres
-    me_=TX.get('offre_mention','').strip(); r2,L2,h2=ligne(TX['offre_2'],3.30,MAT['titre_bleu'],.40,bis=.010,hmax=HO-(.08 if me_ else .06)); r2.parent=pl; I['of']=L2; I['me']=[]
-    for i,o in enumerate(L2): z0=Vector(o.location); d=OFF-.015*abs(i-3); animer(o,lambda t,z0=z0,d=d:(z0+Vector((0,E_+.004,4.6*(1-p(t,d-.17,d))**1.2)),Quaternion()),T)
-    if me_:                                                    # « VOIR CONDITIONS » : à droite d'OFFERTS, sur la largeur des chiffres
-        r2.location.x=-3.95/2+r2['largeur']/2; lm=3.95-r2['largeur']-.13; matiere_titre('titre_mention',(1.,1.,1.),(.90,.95,1.),em=2.6,emfl=.16); r4,L4,h4=mention(TX['offre_mention'],lm,MAT['titre_mention'],.10,inter=.42,justifie=True,bis=.004); r4.parent=pl; r4.location=(3.95/2-lm/2,0,.15); I['me']=L4; print('offerts',round(h2,3),round(r2['largeur'],2),'mention',round(lm,2),round(h4,3))
-        for i,o in enumerate(L4): z0=Vector(o.location); d=OFF+.10+.006*i; o['t0']=d-.14; animer(o,lambda t,z0=z0,d=d:(z0+Vector((0,E_+.004,2.4*(1-p(t,d-.14,d))**1.2)),Quaternion()),T)
-    # JUSQU'À au-dessus
-    r3,L3,h3=ligne(TX['offre_1'],2.25,MAT['titre_blanc'],.14); r3.parent=pl; I['ju']=L3; zj=h+E_+.17
-    for i,o in enumerate(L3): z0=Vector(o.location); d=18.02+.028*i; animer(o,lambda t,z0=z0,d=d:(z0+Vector((0,zj+saut(t-.03)+.7*(1-rebond(p(t,d,d+.26),1.4)),0)),Quaternion((1,0,0),1.4*(1-e_out(p(t,d,d+.24),3)))),T); o['t0']=d
+    # la pile de mots : (texte, largeur, matière, épaisseur, espace au-dessus)
+    me_=TX.get('offre_mention','').strip(); matiere_titre('titre_mention',(1.,1.,1.),(.90,.95,1.),em=2.6,emfl=.16); I['L']=[]; SAUTS.clear()
+    PL=[(TX['offre_1'],LG,'titre_blanc',.40,.011,0.,0.),(TX['offre_2'],LG,'titre_bleu',.40,.012,0.,.130),(TX['offre_3'],1.98,'titre_blanc',.22,.007,0.,.185),(TX['offre_montant'],3.62 if me_ else LG,'titre_blanc',.46,.016,.02,.115)]+([('* '+me_,1.86,'titre_mention',.05,.003,0.,.105)] if me_ else [])
+    for k,(tx,l_,m_,ep,bi,es,esp) in enumerate(PL):
+        r,L,h=ligne(tx,l_,MAT[m_],ep,bis=bi,esp=es); r.parent=pl; H=h+esp if k else 0.; b=(COUPS_+[OFF])[k]; I['L'].append(L); print('ligne',tx,round(h,3),round(r['largeur'],2)); SAUTS.append((H,H+(.22,.20,.20,.24,.34)[k],b-(0,.05,.04,.03,.12)[k],b+(0,.10,.10,.18,0.)[k]))
+    if not me_: SAUTS.append((0.,.34,OFF-.12,OFF))
+    I['L'][3][0].parent.location.x=-(LG-3.62)/2 if me_ else 0.
+    if me_: I['L'][4][0].parent.location=(0,.030,.27)                                        # au bord du plateau, pour ne pas être cachée par sa tranche
+    def poser(o,k,d,arrivee,dx=0.):
+        """o, dans la ligne k, est en place à l'instant d ; arrivee(u, q) -> (décalage, rotation), u = temps restant, q = temps écoulé ; les lettres de droite suivent un peu celles de gauche"""
+        z0=Vector(o.location); re=.030*((z0.x+dx)/LG+.5); o['t0']=d-arrivee.duree
+        def fn(t): v,q_=arrivee(max(0.,d-t),max(0.,t-d)); return z0+Vector((0,bas(k,t-re),0))+v,q_
+        animer(o,fn,T)
+    def tombe(u,q): return Vector((0,3.0*(u/.15)**1.15 if u>0 else .05*math.exp(-10*q)*abs(math.sin(18*q)),0)),Quaternion((0,0,1),.35*min(1.,u/.15))
+    def surgit(u,q): return Vector((0,0,4.6*min(1.,u/.17)**1.2)),Quaternion()
+    def leve(u,q): x=1-rebond(1-min(1.,u/.16),1.5); A=-pi/2*x; hj=h_ju/2; return Vector((0,hj*(math.cos(A)-1),hj*math.sin(A))),Quaternion((1,0,0),A)
+    def plonge(u,q): return Vector((0,3.3*(u/.17)**1.1+.045*math.exp(-9*q)*abs(math.sin(17*q))*(u<=0),2.9*u/.17)),Quaternion((0,0,1),.55*min(1.,u/.17))
+    def pousse(u,q): return Vector((0,-.16*min(1.,u/.09),0)),Quaternion()
+    for f_,d_ in((tombe,.15),(surgit,.17),(leve,.16),(plonge,.17),(pousse,.09)): f_.duree=d_
+    L1,L2,L3,L4=I['L'][:4]; h_ju=L3[0]['hauteur']
+    for i,o in enumerate(L1): poser(o,0,COUPS_[0]+.020*i,tombe)
+    for i,o in enumerate(L2): poser(o,1,COUPS_[1]-.015*abs(i-3)+.03,surgit)
+    for i,o in enumerate(L3): poser(o,2,COUPS_[2]+.012*i,leve)
+    for i,o in enumerate(L4): poser(o,3,COUPS_[3]+.045*i,plonge)
+    for i,o in enumerate(I['L'][4] if me_ else []): poser(o,4,OFF-.075+.005*i,pousse)
+    I['tout']=[o for L in I['L'] for o in L]
+    # de part et d'autre de « JUSQU'À » : un trait lumineux qui ferme le bloc
+    from shapely.geometry import box as bx
+    for s_ in(-1,1):
+        x0=s_*(1.98/2+.13); x1=s_*(LG/2-.02); e_=.019; o=extrusion('trait',[bx(min(x0,x1),h_ju/2-e_,max(x0,x1),h_ju/2+e_)],-.02,.02,MAT['titre_bleu'],pl,.004,.0002,centre=(x0,h_ju/2)); o['hauteur']=2*e_; o['t0']=COUPS_[2]; z0=Vector(o.location); I['tout'].append(o)
+        animer(o,lambda t,z0=z0,x0=x0:(z0+Vector((0,bas(2,t-.030*(x0/LG+.5)),0)),Quaternion(),(max(.001,e_out(p(t,COUPS_[2],COUPS_[2]+.20),3)),1.,1.)),T,True)
+    if me_:                                                    # l'astérisque du montant, en haut à droite
+        r,L,h=ligne('*',.27,MAT['titre_bleu'],.12,bis=.005); r.parent=pl; o=L[0]; o.location.x+=LG/2-.135; o.location.y+=L4[0]['hauteur']-h; z0=Vector(o.location); o['t0']=COUPS_[3]+.20; I['tout'].append(o)
+        animer(o,lambda t,z0=z0:(z0+Vector((0,bas(3,t-.030),0)),Quaternion((0,0,1),1.2*(1-e_out(p(t,COUPS_[3]+.20,COUPS_[3]+.40),3))),max(.001,rebond(p(t,COUPS_[3]+.20,COUPS_[3]+.38),2.2))),T,True)
     def plat(t): z,q=assiette(t); MM=Matrix.Translation(Vector((0,0,z)))@M@Matrix.Rotation(q,4,'Z'); return MM.to_translation(),MM.to_quaternion()
     animer(pl,plat,T); animer(corps,lambda t:(lambda zr:(Vector((0,0,zr[0])),Quaternion((1,0,0),.42*zr[1])))(assiette(t)),T)
     # pièces
-    uni(refaire('argent'),(.80,.90,1.),1.,.20,.5,.6,.05,.16,(.55,.80,1.)); me=piece(MAT['argent']); TR,dt=chute_pieces(84,g); I['pieces']=[]
+    uni(refaire('argent'),(.80,.90,1.),1.,.20,.5,.6,.05,.16,(.55,.80,1.)); me=piece(MAT['argent']); TR,dt=chute_pieces(110,g); I['pieces']=[]
     for X in TR:
         o=lie(bpy.data.objects.new('piece',me)); o.scale=(1,1,1); animer(o,lambda t,X=X:(lambda k:(Vector(X[k][:3]),Quaternion(X[k][3:])))(int(clamp((t-OFF)/dt,0,len(X)-1))),T); I['pieces'].append(o)
     c=I['cam']=camera(35); animer(c,lambda t:cam(t)[:2],T); return s,I
@@ -73,9 +97,7 @@ if __name__=='__main__':
     f_=lambda t,k=8.:max([math.exp(-k*(t-b)) for b in COUPS_+[OFF] if t>=b] or [0.])
     def maj(t):
         co.data.lens=cam(t)[2]; suivre(I['P'],cam(t)[0],k=.86+.30*f_(t)); ciel_vers(math.degrees(math.atan2(-cam(t)[0].y,-cam(t)[0].x)),.9+.5*f_(t,6.))
-        for o,b in zip(I['ch'],COUPS_): o.hide_render=t<b-.17
-        for o in I['of']: o.hide_render=t<OFF-.21
-        for o in I['ju']+I['me']: o.hide_render=t<o['t0']
+        for o in I['tout']: o.hide_render=t<o['t0']
         for o in I['pieces']: o.hide_render=t<OFF
-        F_('pluie',7.*(t>=OFF)); F_('pluie2',9.*(t>=OFF)); LED.default_value=14.*(1+1.6*f_(t)); MAT['plateau_led'].node_tree.nodes['LUMIERE'].inputs[1].default_value=5.+14.*f_(t); eclat_titre('titre_blanc',3.0+1.8*f_(t,9.),.22); eclat_titre('titre_bleu',3.0+2.5*(math.exp(-7*(t-OFF)) if t>=OFF else 0),.18)
+        F_('pluie',7.*(t>=OFF)); F_('pluie2',9.*(t>=OFF)); LED.default_value=14.*(1+1.6*f_(t)); MAT['plateau_led'].node_tree.nodes['LUMIERE'].inputs[1].default_value=5.+14.*f_(t); eclat_titre('titre_blanc',3.0+1.8*f_(t,9.),.22); eclat_titre('titre_bleu',3.0+2.5*max([math.exp(-7*(t-b)) for b in(COUPS_[1],OFF) if t>=b] or [0.]),.18)
     boucle(IM,DOS,maj,refaire='refaire' in a)

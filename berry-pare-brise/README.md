@@ -7,7 +7,7 @@ Les temps ci-dessous sont ceux du code : le film commence à 4 s (image 120), di
 |---|---|
 | 4–9 s | Le logo derrière une vitre fissurée qui éclate ; « On ouvre bientôt à Châteauroux » ; la caméra traverse le pare-brise du logo |
 | 8–18 s | La citadine apparaît en entier : « On change tout ! », puis pare-brise, vitres latérales et lunette arrière s'enlèvent un par un ; « Tout vitrage automobile » ; les vitrages neufs se remettent en place |
-| 18–22 s | Jusqu'à 300 € offerts : le montant monte à chaque battement |
+| 18–22 s | « Franchise offerte jusqu'à 300 €* » : les mots s'empilent sur le toit de la voiture, un par battement ; la pile retombe et fait jaillir les pièces ; « * voir conditions » |
 | 22–26 s | Carte : Châteauroux et le cercle exact des 150 km |
 | 26–30 s | Le pare-brise changé sur place : « Sur votre lieu de travail », puis « ou à votre domicile » |
 | 30–36 s | L'atelier : le rideau se lève, « Bientôt l'ouverture », téléphone et e-mail |
@@ -15,7 +15,7 @@ Les temps ci-dessous sont ceux du code : le film commence à 4 s (image 120), di
 ## Changer quelque chose
 
 - **Un texte affiché** : `config/textes.json`, puis refaire les images de la scène concernée (les textes sont de vraies lettres en 3D).
-- **Une phrase dite** : `config/voix.json`, puis `voix.py`, `placer_voix.py` et `mixage.py`.
+- **Une phrase dite** : `config/voix.json`, puis `voix.py`, `placer_voix.py` et `mixage.py`. Une nouvelle prise change de timbre : pour garder une voix déjà choisie, faire redire seulement la phrase avec `reprise.py`.
 - **Une scène 3D** : `src/scene_*.py`, puis relancer `outils/rendre.sh` dans un nouveau dossier, ou après avoir retiré les images concernées.
 - **Un instant partagé par l'image et le son** (vitre qui part, chiffre, pare-brise posé…) : `src/calage.py`.
 
@@ -35,6 +35,8 @@ python src/arrangement.py son/essais/guide.wav son/essais/musique 0.833:2   # le
 python src/bruitages.py son/bruitages.wav                 # bruitages
 python src/voix.py son/essais/voix 4                      # voix off
 python src/placer_voix.py son/essais/voix/v4.wav son/voix.wav      # --reprend 11=0 : le nom de la fin, mal dit, est repris de la première phrase
+python src/reprise.py extrait.wav "ce que dit l'extrait" "la nouvelle phrase" son/essais/reprise 1 2 3     # même voix, nouvelle phrase (extrait : une dizaine de secondes de la prise)
+python src/placer_voix.py son/essais/voix/v4.wav son/voix.wav --reprise 6=son/essais/reprise/r1.wav     # la phrase n° 6 vient de ce fichier, le reste ne bouge pas
 python outils/allonger.py son/essais/musique/m0833_2_pub.wav son/essais/musique.wav 22 26     # le film dure 4 s de plus que la musique : deux mesures sont rejouées
 python outils/allonger.py son/essais/pistes son/essais/pistes_longues 22 26
 python src/mixage.py son/essais/musique.wav son/bruitages.wav son/voix.wav son/mix.wav -11.5 son/essais/pistes_longues

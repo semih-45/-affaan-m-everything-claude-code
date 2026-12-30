@@ -107,9 +107,9 @@ def tout():
     R=ca.RETOUR; FORT={R['lunette']:.85,R['ar_d']:.95,R['ar_g']:1.,R['parebrise']:1.12}
     for tt,f in sorted({**FORT,R['av_d']:1.05,R['coin_d']:1.1,R['av_g']:1.08,R['coin_g']:1.14}.items()): Pp(souffle(.32,500,4200,.42 if tt in FORT else .12,g.choice([-1,1]),.93),tt-.30); Pp(declic(1.05 if tt in FORT else .50,f),tt)
     Pp(ding(2093,.26),17.62); Pp(souffle(.5,300,5200,.6,0,.92),17.52)
-    # 18-22 : 3, 0, 0, € sur le toit ; ils sautent, « OFFERTS » se glisse dessous ; pluie de pièces
-    for i,tt in enumerate(ca.CHIFFRES): Pp(souffle(.24,300,3800,.55,g.choice([-1,1]),.92),tt-.22); Pp(tole(1.05),tt); Pp(eclat(i,.30,.90+.05*i),tt); Pp(piece(.24+.03*i),tt+.02)
-    Pp(souffle(.26,500,3600,.42,0,.5),19.80); Pp(tole(1.15),ca.OFFERTS); Pp(piece(.42),20.); Pp(piece(.34),20.10); Pp(frappe(.6),20.12)
+    # 18-22 : « franchise », « offerte », « jusqu'à », « 300 € » s'empilent sur le toit ; la pile saute et retombe ; pluie de pièces
+    for i,tt in enumerate(ca.OFFRE): Pp(souffle(.24,300,3800,.55,g.choice([-1,1]),.92),tt-.22); Pp(tole(1.05),tt); Pp(eclat(i,.30,.90+.05*i),tt); Pp(piece(.24+.03*i),tt+.02)
+    Pp(souffle(.26,500,3600,.42,0,.5),19.80); Pp(tole(1.15),ca.PILE); Pp(piece(.42),20.); Pp(piece(.34),20.10); Pp(frappe(.6),20.12)
     for i in range(34): Pp(ding(np.exp(g.uniform(np.log(2600),np.log(6200))),.075*(1-.018*i),.35),20.15+1.5*g.random()**.8,1,g.uniform(-1,1))
     Pp(souffle(.5,300,4800,.6,0,.93),21.52)
     # 22-26 : l'épingle se plante sur Châteauroux, le cercle grandit jusqu'à 150 km, puis la caméra plonge
@@ -124,6 +124,9 @@ def tout():
     f=ca.FIN; Pp(neon(.85),25.98+f); Pp(neon(.45),26.24+f); Pp(souffle(.8,200,2600,.5,0,.2),25.98+f); Pp(neon(.40),26.55+f); a_,b_=ca.RIDEAU; Pp(declic(1.1,.55),a_); Pp(rideau(b_-a_-.05,.52),a_+.05)
     Pp(souffle(.34,400,4200,.40,0,.9),ca.VITRINE-.24); Pp(frappe(.75),ca.VITRINE+.08); Pp(ding(1568,.20,.8),ca.VITRINE+.10); mots(F,28.02+f,10,.018,.16); Pp(moteur(1.8,.15),28.25+f); Pp(frappe(.45),28.5+f); mots(F,28.5+f,20,.018,.09); Pp(piece(.30),29.+f); Pp(frappe(.40),29.+f)
     Pp(ding(2349,.24),30.02+f); Pp(bris(.22,1.6,40),30.+f); Pp(reel('coupe',.42,.95),30.+f); Pp(frappe(.7),30.+f)
+    # 18-22, suite : les lettres de « franchise » se posent une à une, les 0, 0, € suivent le 3 (à la fin, pour ne rien changer aux autres sons)
+    mots(F,ca.OFFRE[0],9,.020,.17); mots(F,ca.OFFRE[1]-.02,7,.012,.12); mots(F,ca.OFFRE[2],7,.012,.13)
+    for i in range(1,4): Pp(tole(.42-.05*i),ca.OFFRE[3]+.045*i); Pp(tic(1.,.30),ca.OFFRE[3]+.045*i)
     a=filtre(F,6500,'high'); F=F-.32*a      # aigus adoucis
     return ajoute_rv(F,RV_L,.075)
 if __name__=='__main__': x=tout(); print('crête',np.abs(x).max().round(2)); sf.write(sys.argv[1],(x*.5).astype(np.float32),SR,subtype='FLOAT')

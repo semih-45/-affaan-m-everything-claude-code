@@ -1,11 +1,11 @@
 {
- "texte": "Berry Pare-Brise ouvre bientôt à Châteauroux ! …\nOn change tout ! …\nPare-brise. … Vitres latérales. … Lunette arrière. …\nTout vitrage automobile ! …\nEt jusqu'à trois cents euros offerts ! …\nÀ Châteauroux, et jusqu'à cent cinquante kilomètres autour. …\nOn change votre pare-brise sur votre lieu de travail, … ou à votre domicile ! …\nBerry Pare-Brise : bientôt l'ouverture !",
+ "texte": "Berry Pare-Brise ouvre bientôt à Châteauroux ! …\nOn change tout ! …\nPare-brise. … Vitres latérales. … Lunette arrière. …\nTout vitrage automobile ! …\nFranchise offerte, jusqu'à trois cents euros ! …\nÀ Châteauroux, et jusqu'à cent cinquante kilomètres autour. …\nOn change votre pare-brise sur votre lieu de travail, … ou à votre domicile ! …\nBerry Pare-Brise : bientôt l'ouverture !",
  "voix": [
   "Voix d'homme française native, trentaine, comédien de publicité télé : timbre chaud et grave, énergique, sourire dans la voix, diction très claire, débit vif, phrases courtes et percutantes, enregistrement studio propre.",
   "Jeune homme français natif, voix off de bande-annonce moderne : dynamique, complice, rythmée, accent français standard, attaque franche de chaque phrase, studio professionnel sans écho.",
   "Femme française native, trentaine, voix off publicitaire : claire, souriante, énergique, élégante, débit rapide et précis, enregistrement studio."
  ],
- "_aide": "texte = ce qui est dit (une seule prise) ; voix = les voix possibles ; calage = instant du film (secondes) où chaque phrase commence, « max » = durée maximale, « plus » = phrase dite plus fort (décibels)",
+ "_aide": "texte = ce qui est dit (une seule prise) ; voix = les voix possibles ; calage = instant du film (secondes) où chaque phrase commence, « max » = durée maximale, « plus » = phrase dite plus fort (décibels), « ancien » = ce que disent à cet endroit les prises déjà faites (la phrase est redite par reprise.py)",
  "calage": [
   {
    "texte": "Berry Pare-Brise ouvre bientôt à Châteauroux !",
@@ -39,9 +39,10 @@
    "max": 1.6
   },
   {
-   "texte": "Et jusqu'à trois cents euros offerts !",
+   "texte": "Franchise offerte, jusqu'à trois cents euros !",
+   "ancien": "Et jusqu'à trois cents euros offerts !",
    "t": 18.12,
-   "max": 2.1,
+   "max": 2.4,
    "plus": 1.5
   },
   {

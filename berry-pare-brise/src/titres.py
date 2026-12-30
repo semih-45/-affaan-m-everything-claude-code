@@ -32,8 +32,8 @@ def bloc(lignes,larg,mats,prof=.16,inter=.20,**k):
     for q,O,h in reversed(L): q.parent=r; q.location=(0,y,0); R.append(O); y+=h+inter*h
     return r,R[::-1],y-inter*L[0][2],[q for q,_,_ in L]
 def mention(tx,larg,mat,prof,inter=.32,justifie=False,**k):
-    """petite mention (« VOIR CONDITIONS ») sur deux lignes calées à gauche, ou justifiées ; -> (racine, [lettres], hauteur) ; base à y = 0, centrée en x"""
-    r=lie(bpy.data.objects.new('mention',None)); A=tx.split(' ',1); q,L,h=ligne(A[-1],larg,mat,prof,**k); q.parent=r
+    """petite mention (« VOIR CONDITIONS ») sur deux lignes calées à gauche, ou justifiées (coupées au retour à la ligne, sinon après le premier mot) ; -> (racine, [lettres], hauteur) ; base à y = 0, centrée en x"""
+    r=lie(bpy.data.objects.new('mention',None)); A=tx.split('\n',1) if '\n' in tx else tx.split(' ',1); q,L,h=ligne(A[-1],larg,mat,prof,**k); q.parent=r
     if len(A)<2: return r,L,h
     q0,L0,h0=ligne(A[0],larg,mat,prof,**k) if justifie else ligne(A[0],larg,mat,prof,hmax=h,**k); q0.parent=r; q0.location=((q0['largeur']-larg)/2,h*(1+inter),0); return r,L0+L,h*(1+inter)+h0
 def chiffres(h,mat,prof,police='montserrat-latin-900-italic',bis=.010):
