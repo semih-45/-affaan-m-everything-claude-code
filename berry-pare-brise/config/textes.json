@@ -1,6 +1,9 @@
 {
-  "_aide": "Tous les textes de la vidéo : ce sont de vraies lettres en 3D. Après un changement, il faut refaire les images de la scène concernée : ouvre_* = ouverture (4-8 s), change_* / vitrages / tout_* = voiture (8-18 s), offre_* = offre (18-22 s), offre_mention = la petite mention sous l’offre (avec son astérisque) et sur l’écran de fin (laisser vide pour ne pas en mettre), zone_* = carte (22-26 s), lieu_* = au travail / à domicile (26-30 s), fin_* / telephone / email = fin (30-36 s).",
-  "ouvre_1": "ON OUVRE BIENTÔT",
+  "_aide": "Tous les textes de la vidéo : ce sont de vraies lettres en 3D. Après un changement, il faut refaire les images de la scène concernée : question_* = la question sur la vitre fissurée (2-4 s), ouvre_* = l’annonce sous le logo (4-8 s), change_* / vitrages / tout_* = voiture (8-18 s), offre_* = offre (18-22 s), offre_mention = la petite mention sous l’offre (avec son astérisque) et sur l’écran de fin (laisser vide pour ne pas en mettre), zone_* = carte (22-26 s), lieu_* = au travail / à domicile (26-30 s), fin_* / telephone / email = fin (30-36 s).",
+  "question_1": "BESOIN DE",
+  "question_2": "CHANGER VOTRE",
+  "question_3": "PARE-BRISE ?",
+  "ouvre_1": "BIENTÔT DISPONIBLE",
   "ouvre_2": "À CHÂTEAUROUX",
   "change_1": "ON CHANGE",
   "change_2": "TOUT !",

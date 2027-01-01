@@ -1,17 +1,29 @@
 {
- "texte": "Berry Pare-Brise ouvre bientôt à Châteauroux ! …\nOn change tout ! …\nPare-brise. … Vitres latérales. … Lunette arrière. …\nTout vitrage automobile ! …\nFranchise offerte, et en plus, jusqu'à trois cents euros offerts ! …\nÀ Châteauroux, et jusqu'à cent cinquante kilomètres autour. …\nOn change votre pare-brise sur votre lieu de travail, … ou à votre domicile ! …\nBerry Pare-Brise : bientôt l'ouverture !",
+ "texte": "Besoin de changer votre pare-brise ? …\nBerry Pare-Brise, bientôt disponible à Châteauroux ! …\nOn change tout ! …\nPare-brise. … Vitres latérales. … Lunette arrière. …\nTous les vitrages de votre voiture ! …\nVotre franchise est offerte, et en plus, jusqu'à trois cents euros offerts ! …\nOn se déplace à Châteauroux, et jusqu'à cent cinquante kilomètres autour ! …\nSur votre lieu de travail, … ou directement chez vous ! …\nBerry Pare-Brise : bientôt l'ouverture ! …\nNotez vite notre numéro !",
  "voix": [
   "Voix d'homme française native, trentaine, comédien de publicité télé : timbre chaud et grave, énergique, sourire dans la voix, diction très claire, débit vif, phrases courtes et percutantes, enregistrement studio propre.",
   "Jeune homme français natif, voix off de bande-annonce moderne : dynamique, complice, rythmée, accent français standard, attaque franche de chaque phrase, studio professionnel sans écho.",
   "Femme française native, trentaine, voix off publicitaire : claire, souriante, énergique, élégante, débit rapide et précis, enregistrement studio."
  ],
- "_aide": "texte = ce qui est dit (une seule prise) ; voix = les voix possibles ; calage = instant du film (secondes) où chaque phrase commence, « max » = durée maximale, « plus » = phrase dite plus fort (décibels), « ancien » = ce que disent à cet endroit les prises déjà faites (la phrase est redite par reprise.py)",
+ "_aide": "texte = ce qui est dit (une seule prise) ; voix = les voix possibles ; calage = instant du film (secondes) où chaque phrase commence, « max » = durée maximale, « plus » = phrase dite plus fort (décibels), « ancien » (facultatif) = ce que disent à cet endroit les prises déjà faites, quand la phrase a été redite à part par reprise.py",
  "calage": [
   {
-   "texte": "Berry Pare-Brise ouvre bientôt à Châteauroux !",
-   "t": 5.2,
-   "max": 2.65,
-   "plus": 3
+   "texte": "Besoin de changer votre pare-brise ?",
+   "t": 2.12,
+   "max": 1.92,
+   "plus": 1.5
+  },
+  {
+   "texte": "Berry Pare-Brise,",
+   "t": 4.48,
+   "max": 1.05,
+   "plus": 4.5
+  },
+  {
+   "texte": "bientôt disponible à Châteauroux !",
+   "t": 5.55,
+   "max": 1.9,
+   "plus": 2
   },
   {
    "texte": "On change tout !",
@@ -31,38 +43,49 @@
   {
    "texte": "Lunette arrière.",
    "t": 13.0,
-   "max": 1.2
+   "max": 1.18
   },
   {
-   "texte": "Tout vitrage automobile !",
-   "t": 14.3,
-   "max": 1.6
+   "texte": "Tous les vitrages de votre voiture !",
+   "t": 14.2,
+   "max": 1.75
   },
   {
-   "texte": "Franchise offerte, et en plus, jusqu'à trois cents euros offerts !",
-   "ancien": "Et jusqu'à trois cents euros offerts !",
-   "t": 18.12,
-   "max": 3.5,
+   "texte": "Votre franchise est offerte,",
+   "t": 17.82,
+   "max": 1.3,
    "plus": 1.5
   },
   {
-   "texte": "À Châteauroux,",
+   "texte": "et en plus,",
+   "t": 19.14,
+   "max": 0.8,
+   "plus": 1.5
+  },
+  {
+   "texte": "jusqu'à trois cents euros offerts !",
+   "t": 19.97,
+   "max": 1.7,
+   "plus": 1.5
+  },
+  {
+   "texte": "On se déplace à Châteauroux,",
    "t": 22.05,
-   "max": 1.0
+   "max": 1.3
   },
   {
-   "texte": "et jusqu'à cent cinquante kilomètres autour.",
-   "t": 23.2,
-   "max": 2.2
+   "texte": "et jusqu'à cent cinquante kilomètres autour !",
+   "t": 23.42,
+   "max": 2.1
   },
   {
-   "texte": "On change votre pare-brise sur votre lieu de travail,",
-   "t": 25.5,
-   "max": 2.54
+   "texte": "Sur votre lieu de travail,",
+   "t": 25.9,
+   "max": 1.35
   },
   {
-   "texte": "ou à votre domicile !",
-   "t": 28.14,
+   "texte": "ou directement chez vous !",
+   "t": 28.1,
    "max": 1.3
   },
   {
@@ -76,6 +99,11 @@
    "t": 31.38,
    "max": 1.4,
    "plus": 1.5
+  },
+  {
+   "texte": "Notez vite notre numéro !",
+   "t": 33.1,
+   "max": 1.5
   }
  ]
 }

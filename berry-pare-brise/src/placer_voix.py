@@ -1,8 +1,8 @@
 """retrouve chaque phrase de config/voix.json dans la prise de voix (transcription Whisper alignée lettre à lettre, puis coupe au creux du son)
    et la pose à son instant dans le film
-   python placer_voix.py prise.wav sortie.wav [modèle whisper : small] [--reprend 11=0] [--reprise 6=phrase.wav]
-   --reprend 11=0 : la phrase n° 11 est mal dite ; ses mots, qui ouvrent aussi la phrase n° 0, sont repris là-bas
-   --reprise 6=phrase.wav : la phrase n° 6 a changé ; elle vient de ce fichier (voir reprise.py), le reste de la prise ne bouge pas"""
+   python placer_voix.py prise.wav sortie.wav [modèle whisper : small] [--reprend 15=1] [--reprise 7=phrase.wav]
+   --reprend 15=1 : la phrase n° 15 est mal dite ; ses mots, qui ouvrent aussi la phrase n° 1, sont repris là-bas
+   --reprise 7=phrase.wav : la phrase n° 7 a changé ; elle vient de ce fichier (voir reprise.py), le reste de la prise ne bouge pas"""
 import sys,json,os,re,unicodedata,numpy as np,soundfile as sf,calage as ca; from scipy.signal import resample_poly,butter,sosfilt
 D=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); SR=48000
 def lettres(s):
@@ -34,9 +34,11 @@ def phrases(x,sr,P,modele,garde,reprend={}):
     C=[max(0.,B[0][0]-.3)]
     for (_,f),(d,_) in zip(B,B[1:]): a,b=sorted((f,d)); a,b=int((a-.10)*sr),int((b+.10)*sr); w=e[a:b]; L=np.flatnonzero(w<w.min()+.006); C.append((a+int(np.median(L)))/sr)      # creux entre deux phrases
     C.append(min(len(x)/sr,B[-1][1]+.6)); Z=[]
-    for a,b in zip(C,C[1:]): on=np.flatnonzero(e[int(a*sr):int(b*sr)]>.012); Z.append((max(a,a+on[0]/sr-.03),min(b,a+on[-1]/sr+.09)))
+    for a,b in zip(C,C[1:]): w=e[int(a*sr):int(b*sr)]; Z.append((max(a,a+np.flatnonzero(w>.035*w.max())[0]/sr-.03),min(b,a+np.flatnonzero(w>.012)[-1]/sr+.09)))      # le souffle d'avant la phrase est enlevé
     for i,j in reprend.items():      # la coupe se fait au creux du son, entre la dernière lettre voulue et la suivante
-        n=len(T[i]); assert T[j].startswith(T[i]),(T[i],T[j]); a=next(q for q in M[j][:n][::-1] if q); b=next(q for q in M[j][n:] if q); u,v=int((a-.02)*sr),int((b+.04)*sr); Z[i]=(Z[j][0],(u+int(np.argmin(e[u:v])))/sr)
+        n=len(T[i]); assert T[j].startswith(T[i]),(T[i],T[j])
+        if len(T[j])==n: Z[i]=Z[j]; continue
+        a=next(q for q in M[j][:n][::-1] if q); b=next(q for q in M[j][n:] if q); u,v=int((a-.02)*sr),int((b+.04)*sr); Z[i]=(Z[j][0],(u+int(np.argmin(e[u:v])))/sr)
     return Z,S
 def force(x):
     """niveau de la voix sans les silences"""

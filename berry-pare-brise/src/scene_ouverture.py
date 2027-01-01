@@ -1,16 +1,19 @@
-"""4 s -> 7,84 s, le début du film : une vitre éclate et le logo est déjà là ; « On ouvre bientôt à Châteauroux » ;
+"""2 s -> 7,84 s, le début du film : le logo derrière un pare-brise ; un gravillon tape, la fissure avance, « Besoin de changer votre pare-brise ? » ;
+   la vitre éclate : « Bientôt disponible à Châteauroux » ;
    la caméra traverse le pare-brise du logo (la suite, la voiture entière, est dans scene_voiture)
    python scene_ouverture.py images largeur hauteur échantillons dossier [fils]"""
 from vitres import *; from titres import *; import verre_brise as vb,calage as ca
 a=sys.argv; TX=json.load(open(D+'/config/textes.json')); RAD=math.radians
+LQ,XQ,LA=(3.25,4.55,4.55),10.05,(2.75,3.60,3.95)                                 # largeur de chaque ligne (m) et distance de la question, plus près de nous que le logo ; largeur des lignes de l'annonce
 XL,ZL,EL=8.0,2.72,.385; CHOC,TRAVERSE=4.0,ca.TRAVERSE; ES=Vector((XL,ETOILE[0]*EL,ZL+ETOILE[1]*EL))        # étoile du logo
 # ------------------------------------------------------------------ caméra
 CLES=[(ca.ECLATE,(19.45,-.46,2.62,XL,.0,2.36,35,-1.6)),(4.235,(18.25,-.62,2.34,XL,0,2.14,35,-.7)),(4.52,(17.42,-.72,2.06,XL,0,2.00,35,0)),(5.3,(17.28,-.52,1.96,XL,0,1.94,35,0)),(6.2,(17.05,.02,1.96,XL,0,1.95,35,0)),(6.90,(16.50,.40,2.05,XL,.06,2.03,35,0)),
       (7.22,(13.60,.40,2.98,XL-1.5,.20,2.46,35,.6)),(7.50,(9.30,.22,3.40,3.0,.14,1.80,35,1.4)),(TRAVERSE,(8.0,.16,3.10,1.2,.12,1.22,35,1.)),(8.08,(6.05,.36,2.62,1.5,.28,.92,35,0))]      # la dernière clé ne sert qu'à donner l'élan : après le verre, scene_voiture prend la suite
 def cam(t):
-    v=trajet(t,CLES,.0); s=.05*math.exp(-9*max(0,t-DEP))*(t>=DEP)+.025*math.exp(-10*max(0,t-TRAVERSE))*(t>=TRAVERSE); sec=Vector((0,s*math.sin(t*97),s*math.sin(t*83+1)))
+    v=list(trajet(t,CLES,.0)); u=max(0.,ca.ECLATE-t); v[:3]=Vector(v[:3])+(Vector(v[:3])-ES)*(.028*u); v[7]+=.3*u      # avant l'éclat, elle avance droit vers l'étoile : la fissure reste posée dessus
+    s=.05*math.exp(-9*max(0,t-DEP))*(t>=DEP)+.025*math.exp(-10*max(0,t-TRAVERSE))*(t>=TRAVERSE)+sum(a_*math.exp(-13*(t-t0)) for (t0,_),a_ in zip(ca.FISSURES,(.016,.008,.011,.016)) if t>=t0); sec=Vector((0,s*math.sin(t*97),s*math.sin(t*83+1)))
     pos=Vector(v[:3])+sec; return pos,viser(pos,Vector(v[3:6])+sec*.5,RAD(float(v[7]))),float(v[6])
-DEP=ca.ECLATE                                                                  # trois images sur la vitre fissurée, puis elle éclate
+DEP=ca.ECLATE                                                                  # la vitre fissurée éclate
 def vecu(u): return 0. if u<=0 else .17*(1-math.exp(-u/.055))+.15*u+1.5*max(0.,u-.38)**2                 # temps vécu par les éclats : choc, ralenti, puis ils retombent et dégagent l'image
 def matiere_eclat():
     """éclats : verre clair dont les faces accrochent les reflets du studio en tournant ; tranche vive seulement du côté de la lumière"""
@@ -46,7 +49,20 @@ def toile(ctr,pose,graine=11,R=1.45,ep=.00085,zone=None):
         X=pose(np.array([[ctr[0]+r*math.cos(b),ctr[1]+r*math.sin(b)] for r,b in q])); s=c.splines.new('POLY'); s.points.add(len(q)-1)
         for i,(p_,(r,_)) in enumerate(zip(X,q)): s.points[i].co=(*p_,1); s.points[i].radius=(l0+(l1-l0)*i/max(1,len(q)-1))*(.42+.90*math.exp(-r/.16))
     # la lumière accroche les fissures par endroits
-    lampe(refaire('fissures'),(.70,.90,1.),2.6); nt=MAT['fissures'].node_tree; N=nt.nodes.new; k=nt.links.new; tc=N('ShaderNodeTexCoord'); no=N('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=11.; no.inputs['Detail'].default_value=3.; k(tc.outputs['Object'],no.inputs['Vector']); mr=N('ShaderNodeMapRange'); mr.inputs[1].default_value=.36; mr.inputs[2].default_value=.66; mr.inputs[3].default_value=.35; mr.inputs[4].default_value=4.2; k(no.outputs[0],mr.inputs[0]); k(mr.outputs[0],nt.nodes['LUMIERE'].inputs[1]); c.materials.append(MAT['fissures']); o=lie(bpy.data.objects.new('toile',c)); o.visible_shadow=False; o.visible_glossy=False; o.visible_diffuse=False; return o
+    lampe(refaire('fissures'),(.70,.90,1.),2.6); nt=MAT['fissures'].node_tree; N=nt.nodes.new; k=nt.links.new; tc=N('ShaderNodeTexCoord'); no=N('ShaderNodeTexNoise'); no.inputs['Scale'].default_value=11.; no.inputs['Detail'].default_value=3.; k(tc.outputs['Object'],no.inputs['Vector']); mr=N('ShaderNodeMapRange'); mr.inputs[1].default_value=.36; mr.inputs[2].default_value=.66; mr.inputs[3].default_value=.35; mr.inputs[4].default_value=4.2; k(no.outputs[0],mr.inputs[0]); k(mr.outputs[0],nt.nodes['LUMIERE'].inputs[1]); c.materials.append(MAT['fissures'])
+    # la fissure avance : on ne voit que ce qui est à moins de RAYON de l'impact ; son front est plus vif
+    im=pose(np.array([ctr],float))[0]; d=N('ShaderNodeVectorMath'); d.operation='DISTANCE'; k(tc.outputs['Object'],d.inputs[0]); d.inputs[1].default_value=tuple(float(v) for v in im); n2=N('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=2.6; nz=N('ShaderNodeVectorMath'); nz.operation='SUBTRACT'; k(tc.outputs['Object'],nz.inputs[0]); nz.inputs[1].default_value=tuple(float(v) for v in im); nn=N('ShaderNodeVectorMath'); nn.operation='NORMALIZE'; k(nz.outputs[0],nn.inputs[0]); k(nn.outputs[0],n2.inputs['Vector'])
+    def calc(op,a_,b_,c_=None):
+        q=N('ShaderNodeMath'); q.operation=op
+        for i,v in enumerate((a_,b_,c_)):
+            if v is None: continue
+            if hasattr(v,'default_value') and not isinstance(v,(int,float)): k(v,q.inputs[i])
+            else: q.inputs[i].default_value=v
+        return q.outputs[0]
+    ra=N('ShaderNodeValue'); ra.name='RAYON'; ra.outputs[0].default_value=9.; fr=N('ShaderNodeValue'); fr.name='FRONT'; fr.outputs[0].default_value=0.; av=calc('SUBTRACT',ra.outputs[0],calc('MULTIPLY',d.outputs['Value'],calc('MULTIPLY_ADD',n2.outputs[0],.60,.70)))
+    vu=N('ShaderNodeMapRange'); vu.inputs[2].default_value=.010; k(av,vu.inputs[0]); vf=N('ShaderNodeMapRange'); vf.inputs[2].default_value=.16; vf.inputs[3].default_value=1.; vf.inputs[4].default_value=0.; k(av,vf.inputs[0]); k(calc('MULTIPLY',mr.outputs[0],calc('MULTIPLY_ADD',vf.outputs[0],fr.outputs[0],1.)),nt.nodes['LUMIERE'].inputs[1])
+    mx=N('ShaderNodeMixShader'); tr=N('ShaderNodeBsdfTransparent'); k(vu.outputs[0],mx.inputs[0]); k(tr.outputs[0],mx.inputs[1]); k(nt.nodes['LUMIERE'].outputs[0],mx.inputs[2]); k(mx.outputs[0],next(q for q in nt.nodes if q.type=='OUTPUT_MATERIAL').inputs[0])
+    o=lie(bpy.data.objects.new('toile',c)); o.visible_shadow=False; o.visible_glossy=False; o.visible_diffuse=False; return o
 def construire(T):
     O=voiture(); s=bpy.context.scene; matieres_vitres(); matieres_titres(); matiere_eclat(); g=hasard(5); I={}; sol_studio(rug=.11,fondu=(16.,48.)); ciel(180.,force=1.)
     P_=I['P']=dict(plafond=panneau('plafond',(.2,0,3.9),(.2,0,0),6.4,2.8,11.5,(.88,.95,1.),fondu=(.5,.42)),gauche=panneau('gauche',(1.1,3.8,1.5),(.2,0,.55),5.2,.55,13.,(.62,.82,1.),.6),droite=panneau('droite',(1.1,-3.8,1.5),(.2,0,.55),5.2,.55,9.,(.30,.60,1.),.6),contre=panneau('contre',(-4.8,0,2.5),(0,0,.8),4.5,.9,16.,(.45,.72,1.),.6),
@@ -65,9 +81,15 @@ def construire(T):
         r0=Vector(o['repos']); d=math.hypot(r0.x-ETOILE[0],r0.y-ETOILE[1]); t0=DEP-.035+.030*d; am=(1.5 if k.startswith(('berry','pare')) else .5 if k!='led' else 0.)*(1.-.05*d); s_=1 if sum(map(ord,k))%2 else -1
         def fn(t,r0=r0,t0=t0,am=am,s_=s_): u=max(0.,t-t0); q=math.exp(-6.2*u)*math.sin(17*u)*(u>0); return r0+Vector((0,0,am*max(q,-.05))),Quaternion((0,1,0),.16*s_*max(q,0.)*(am>1))      # toujours devant la plaque
         animer(o,fn,T)
-    # la phrase, posée au sol sous le logo
-    w=TX['ouvre_1'].rsplit(' ',1); r,L,h,Q=bloc([w[0],w[1],TX['ouvre_2']],[3.05,3.05,3.95],[MAT['titre_blanc'],MAT['titre_blanc'],MAT['titre_bleu']],.16,.40); r.matrix_world=vers_camera((XL+.35,0,.06),0.); I['phrase']=[]; print('phrase',round(h,3))
-    for lt,t0 in zip(L,(5.0,5.24,5.5)):
+    # la question, au sol devant le logo : ses lettres sortent du sol, puis l'éclat de la vitre les souffle vers nous, sous l'objectif
+    r,L,h,Q=bloc([TX['question_1'],TX['question_2'],TX['question_3']],LQ,[MAT['titre_blanc'],MAT['titre_blanc'],MAT['titre_bleu']],.16,.30); r.matrix_world=vers_camera((XQ,0,.06),0.); I['question']=[]; print('question',round(h,3)); gq=hasard(21)
+    for lt,t0 in zip(L,ca.QUESTION):
+        for i,o in enumerate(lt):
+            z0=Vector(o.location); d=t0-.07+.013*i; v=Vector((3.2*z0.x/2.2+gq.normal(0,.9),-.3+gq.normal(0,.7),27+9*gq.random())); ax=Vector(gq.normal(size=3)).normalized(); om=5+8*gq.random(); b_=DEP+.004+.010*math.hypot(z0.x-ES.y,2.2)
+            animer(o,lambda t,z0=z0,d=d,v=v,ax=ax,om=om,b_=b_:(z0+Vector((0,-2.1*(1-rebond(p(t,d,d+.30),1.1)),0))+v*max(0.,t-b_),Quaternion(ax,om*max(0.,t-b_))),T); o['t0']=d; I['question'].append(o)
+    # l'annonce, posée au sol sous le logo
+    w=TX['ouvre_1'].rsplit(' ',1); r,L,h,Q=bloc([w[0],w[1],TX['ouvre_2']],LA,[MAT['titre_blanc'],MAT['titre_blanc'],MAT['titre_bleu']],.16,.46); r.matrix_world=vers_camera((XL+.35,0,.06),0.); I['phrase']=[]; print('phrase',round(h,3))
+    for lt,t0 in zip(L,ca.ANNONCE):
         for i,o in enumerate(lt): z0=Vector(o.location); d=t0-.10+.016*i; animer(o,lambda t,z0=z0,d=d:(z0+Vector((0,-1.9*(1-rebond(p(t,d,d+.36),1.1)),0)),Quaternion()),T); o['t0']=d; I['phrase'].append(o)
     # la vitre qui éclate devant l'objectif, exactement sur l'étoile du logo
     c0=cam(CHOC)[0]; xp=c0.x-1.15; k=(c0.x-xp)/(c0.x-XL); ip=c0.lerp(ES,k); zone=box(-.62,-1.02,.62,1.02); org=Vector((xp,c0.y+k*(0-c0.y),c0.z+k*(2.6-c0.z))); ctr=(ip.y-org.y,ip.z-org.z); nr=np.array([1.,0,0])
@@ -84,10 +106,13 @@ if __name__=='__main__':
     IM=lire_images(a[1]); W,H,ECH,DOS=int(a[2]),int(a[3]),int(a[4]),a[5]; FILS=int(a[6]) if len(a)>6 else 0; s,I=construire(temps_cles(IM)); reglages(W,H,ECH,.5,FILS,8); s.cycles.transmission_bounces=6; co=I['cam']; LO=I['logo']; LED=MAT['LedFrontLight'].node_tree.nodes['LUMIERE'].inputs[1]; F=lambda n,v:setattr(MAT[n].node_tree.nodes['FORCE'].inputs[1],'default_value',v); LL=MAT['logo_led'].node_tree.nodes['Emission'].inputs[1]
     grille=lambda t,t0:0. if t<t0 else (.15 if .055<t-t0<.12 else 1.)*(1+1.1*math.exp(-7*(t-t0)))
     nd=MAT['eclat_tranche'].node_tree.nodes; EV,EC0=nd['TRANCHE'].inputs[1],nd['FISSURE'].inputs[1]
+    ETO=next(m for m in LO['etoile'].data.materials if m.node_tree.nodes.get('EMISSION')).node_tree.nodes['EMISSION'].inputs[4]
     def maj(t):
         co.data.lens=cam(t)[2]; av=t<TRAVERSE; f=co.data.dof; f.use_dof=DEP<t<7.2; I['toile'].hide_render=t>=DEP; f.focus_distance=max(1.,cam(t)[0].x-XL-.2); f.aperture_fstop=mix(9.,1.7,lisse(p(t,DEP,DEP+.12))); noeud('eclat_verre','REFLET',mix(.018,1.,lisse(p(t,DEP-.01,DEP+.10)))); EV.default_value=mix(.0,1.15,lisse(p(t,DEP-.02,DEP+.05))); EC0.default_value=0.      # vitre encore en place : seules les fissures se voient ; ensuite, mise au point sur le logo et éclats proches doux
         d0=f.focus_distance; ou=.035/f.aperture_fstop; pc=cam(t)[0]; s.cycles.samples=ECH*2 if t<5.3 else ECH; s.cycles.adaptive_threshold=.008 if t<5.3 else .02
-        for o in I['eclats']: d=(o.matrix_world.translation-pc).length; o.hide_render=t>6.4 or (t>DEP+.03 and o['taille']<.75*ou*max(0.,1-d/d0))
+        noeud('fissures','RAYON',ca.fissure(t)); u_=min([t-t0 for t0,_ in ca.FISSURES if t>=t0] or [9.]); noeud('fissures','FRONT',5.*math.exp(-9*u_)); ETO.default_value=5.*(1+1.4*math.exp(-9*u_))
+        for o in I['eclats']: d=(o.matrix_world.translation-pc).length; o.hide_render=t<ca.FISSURES[-1][0] or t>6.4 or (t>DEP+.03 and o['taille']<.75*ou*max(0.,1-d/d0))
+        for o in I['question']: o.hide_render=not o['t0']<=t<DEP+.42
         for o in I['phrase']: o.hide_render=t<o['t0'] or not av
         for o in LO.values(): o.hide_render=t>TRAVERSE+.02
         LO['verre'].hide_render=t>=TRAVERSE-.012

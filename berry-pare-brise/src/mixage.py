@@ -2,7 +2,7 @@
    python mixage.py musique.wav bruitages.wav voix.wav|- sortie.wav [lufs] [dossier_pistes]
    dossier_pistes = pistes séparées de musique.py : sa grosse caisse et ses impacts viennent renforcer les coupes"""
 import glob,os,sys,numpy as np,soundfile as sf; import musique as m,calage as ca; from musique import SR,filtre,limiteur,sat; from scipy.signal import sosfilt,resample_poly
-D=ca.DUREE; N=int(SR*D); DEBUT=4.0      # le film commence à 4 s
+D=ca.DUREE; N=int(SR*D); DEBUT=ca.DEBUT      # début du film
 def lit(f):
     x,sr=sf.read(f,always_2d=True); x=x if sr==SR else resample_poly(x,SR//np.gcd(SR,sr),sr//np.gcd(SR,sr),axis=0); x=np.repeat(x,2,1) if x.shape[1]==1 else x[:,:2]; return np.pad(x,((0,max(0,N-len(x))),(0,0)))[:N]
 def lufs(x):

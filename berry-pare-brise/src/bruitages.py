@@ -1,7 +1,7 @@
 """bruitages calés sur l'image : vrais verres cassés et ventouses (son/sources, CC0) + sons fabriqués (chocs, souffles, déclics, moteur) -> piste stéréo
    python bruitages.py sortie.wav"""
 import os,sys,math,numpy as np,soundfile as sf; from scipy.signal import resample; import musique as m,calage as ca; from musique import SR,filtre,balaye,pose,env,ajoute_rv,RV_L,RV_C,sat,pi
-g=np.random.default_rng(77); N=int(SR*(ca.DUREE+1.5)); DEBUT=4.; ca_T=ca.TRAVERSE      # le film commence à 4 s, directement sur le logo ; instant où la caméra traverse le verre
+g=np.random.default_rng(77); N=int(SR*(ca.DUREE+1.5)); ca_T=ca.TRAVERSE      # instant où la caméra traverse le verre
 def pan(x,a): a=np.clip(a,-1,1); return np.stack([x*np.sqrt((1-a)/2),x*np.sqrt((1+a)/2)],1)*1.41
 def ton(f,d,dec): n=int(SR*d); t=np.arange(n)/SR; return np.sin(2*pi*f*t+g.random()*6)*np.exp(-t/dec)
 SRC=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','son','sources'); _R={}
@@ -90,9 +90,9 @@ def mots(F,t,n,pas,v=.22):
     for i in range(n): pose(F,pan(tic(.9+.05*i,v),-.5+i/max(1,n-1)),t+pas*i)
 def tout():
     F=np.zeros((N,2)); Pp=lambda x,t,v=1.,a=0.:pose(F,x if x.ndim==2 else pan(x,a),t,v)
-    # 4-7,8 : la vitre éclate, le logo est là ; « on ouvre bientôt à Châteauroux »
-    Pp(gravier(1.05),DEBUT+.004); Pp(fissure(.09,.55),DEBUT+.008); Pp(explosion(1.25),ca.ECLATE-.012); Pp(souffle(1.3,180,3800,.75,0,.10),ca.ECLATE-.012); Pp(neon(.62),4.42); Pp(ding(2349,.16),4.60)
-    for tt,s,n in((5.,-1,7),(5.24,1,7),(5.5,-1,12)): Pp(souffle(.34,350,4600,.46,s,.86),tt-.29); Pp(frappe(.62),tt); mots(F,tt-.06,n,.016,.16)
+    # 2-7,8 : un gravillon tape le pare-brise (la suite de la fissure est à la fin), la vitre éclate, le logo est là ; « bientôt disponible à Châteauroux »
+    Pp(gravier(1.05),ca.FISSURES[0][0]-.004); Pp(fissure(.09,.55),ca.FISSURES[0][0]); Pp(explosion(1.25),ca.ECLATE-.012); Pp(souffle(1.3,180,3800,.75,0,.10),ca.ECLATE-.012); Pp(neon(.62),4.42); Pp(ding(2349,.16),4.60)
+    for tt,s,n in zip(ca.ANNONCE,(-1,1,-1),(7,7,12)): Pp(souffle(.34,350,4600,.46,s,.86),tt-.29); Pp(frappe(.62),tt); mots(F,tt-.06,n,.016,.16)
     # 7-7,84 : la caméra plonge vers le logo, reste un instant devant son pare-brise, puis le traverse
     Pp(souffle(.64,220,4800,.95,0,.72),6.96); Pp(souffle(.32,600,5600,.60,0,.94),ca_T-.30); Pp(passage(1.),ca_T-.42); Pp(reel('coupe',.38,1.15),ca_T)
     # 8-11 : phares, la voiture entière apparaît, un reflet passe dessus, « on change tout ! »
@@ -129,6 +129,10 @@ def tout():
     Pp(ding(1976,.30,.7),ca.OFFRE[2]); Pp(ding(2637,.16,.6),ca.OFFRE[2]+.05); Pp(tole(.50),ca.JUSQUA)      # le « + » sonne comme un cadeau de plus ; « jusqu'à » se relève
     Pp(tic(1.3,.40),29.08+ca.FIN); Pp(piece(.24),29.16+ca.FIN); Pp(frappe(.34),29.16+ca.FIN)      # écran de fin : le « + », puis la deuxième pastille
     for i in range(1,4): Pp(tole(.42-.05*i),ca.OFFRE[3]+.045*i); Pp(tic(1.,.30),ca.OFFRE[3]+.045*i)
+    # 2-4, suite : la question se pose ligne par ligne, la fissure avance à chaque temps, l'air est aspiré juste avant l'éclat
+    for t_,n in zip(ca.QUESTION,(8,12,11)): mots(F,t_-.05,n,.013,.15); Pp(frappe(.50),t_+.03)
+    for (t_,_),d,v,i in zip(ca.FISSURES[1:],(.14,.20,.40),(1.,1.3,1.9),(1,3,2)): Pp(fissure(d,v),t_-.004); Pp(gravier(.36*v),t_-.004); Pp(reel(f'verre_{i}',.34*v,.80),t_)
+    Pp(souffle(.50,260,4200,.50,0,.95),ca.ECLATE-.49)
     a=filtre(F,6500,'high'); F=F-.32*a      # aigus adoucis
     return ajoute_rv(F,RV_L,.075)
 if __name__=='__main__': x=tout(); print('crête',np.abs(x).max().round(2)); sf.write(sys.argv[1],(x*.5).astype(np.float32),SR,subtype='FLOAT')
