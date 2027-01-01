@@ -1,4 +1,4 @@
-# Berry Pare-Brise — publicité 3D « bientôt l'ouverture »
+# Berry Pare-Brise — publicité 3D « bientôt disponible »
 
 Film vertical 9:16 de 34 secondes, 1080×1920, 30 images/seconde, calé sur 120 battements/minute.
 Les temps ci-dessous sont ceux du code : le film commence à 2 s (image 60), directement sur le logo.
@@ -11,12 +11,12 @@ Les temps ci-dessous sont ceux du code : le film commence à 2 s (image 60), dir
 | 18–22 s | Deux cadeaux qui s'additionnent : « Franchise offerte + jusqu'à 300 € offerts* » ; les mots s'empilent sur le toit de la voiture, un par battement ; la pile retombe sur « offerts » et fait jaillir les pièces ; « * voir conditions » |
 | 22–26 s | Carte : Châteauroux et le cercle exact des 150 km |
 | 26–30 s | Le pare-brise changé sur place : « Sur votre lieu de travail », puis « ou à votre domicile » |
-| 30–36 s | L'atelier : le rideau se lève, « Bientôt l'ouverture », téléphone et e-mail |
+| 30–36 s | L'atelier : le rideau se lève, « Bientôt disponible », téléphone et e-mail |
 
 ## Changer quelque chose
 
-- **Un texte affiché** : `config/textes.json`, puis refaire les images de la scène concernée (les textes sont de vraies lettres en 3D).
-- **Une phrase dite** : `config/voix.json`, puis `voix.py`, `placer_voix.py` et `mixage.py`. Une nouvelle prise change de timbre : pour garder une voix déjà choisie, faire redire seulement la phrase avec `reprise.py`.
+- **Un texte affiché** : `config/textes.json`, puis refaire les images de la scène concernée (les textes sont de vraies lettres en 3D). Si seule une petite zone change, `ZONE=…` ne calcule qu'elle et `outils/recoller.py` la pose sur les images déjà faites.
+- **Une phrase dite** : `config/voix.json`, puis `voix.py`, `placer_voix.py` et `mixage.py`. Un vrai enregistrement de tout le texte peut remplacer `voix.py`. Une nouvelle prise change de timbre : pour garder une voix déjà choisie, faire redire seulement la phrase avec `reprise.py`.
 - **Une scène 3D** : `src/scene_*.py`, puis relancer `outils/rendre.sh` dans un nouveau dossier, ou après avoir retiré les images concernées.
 - **Un instant partagé par l'image et le son** (vitre qui part, chiffre, pare-brise posé…) : `src/calage.py`.
 

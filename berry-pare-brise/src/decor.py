@@ -57,7 +57,10 @@ def reglages(l=720,h=1280,ech=12,flou=.5,fils=0,rebonds=6):
     c.max_bounces=rebonds; c.diffuse_bounces=1; c.glossy_bounces=3; c.transmission_bounces=2; c.volume_bounces=0; c.transparent_max_bounces=20; c.sample_clamp_indirect=5; c.sample_clamp_direct=0; c.caustics_reflective=False; c.caustics_refractive=False; c.blur_glossy=.3; c.light_sampling_threshold=.01; c.use_light_tree=True
     r=s.render; r.resolution_x=l; r.resolution_y=h; r.resolution_percentage=100; r.fps=IPS; r.use_persistent_data=True; r.use_motion_blur=flou>0; r.motion_blur_shutter=max(flou,.01); r.threads_mode='FIXED' if fils else 'AUTO'
     if fils: r.threads=fils
-    r.image_settings.file_format='OPEN_EXR'; r.image_settings.color_depth='16'; r.image_settings.exr_codec='DWAA'; r.image_settings.color_mode='RGB'; s.view_settings.view_transform='Standard'; return s
+    r.image_settings.file_format='OPEN_EXR'; r.image_settings.color_depth='16'; r.image_settings.exr_codec='DWAA'; r.image_settings.color_mode='RGB'; s.view_settings.view_transform='Standard'
+    z=os.environ.get('ZONE')      # « gauche,droite,haut,bas » en parts de l'image : ne calcule que cette zone (voir outils/recoller.py)
+    if z: q=[float(v) for v in z.split(',')]; r.use_border=True; r.use_crop_to_border=False; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=q[0],q[1],1-q[3],1-q[2]
+    return s
 def lire_images(q): return sorted({i for a in q.split(',') for i in (range(*[int(x) for x in a.split(':')]) if ':' in a else [int(a)])})
 def reserve(o):
     """plusieurs processus peuvent parcourir la même liste : chaque image n'est calculée que par un seul ; la réservation d'un processus arrêté en route est reprise"""

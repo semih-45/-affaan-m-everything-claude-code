@@ -1,6 +1,6 @@
 """mixage : musique + bruitages + voix (la musique s'efface sous la voix), niveau final réglé en LUFS
-   python mixage.py musique.wav bruitages.wav voix.wav|- sortie.wav [lufs] [dossier_pistes]
-   dossier_pistes = pistes séparées de musique.py : sa grosse caisse et ses impacts viennent renforcer les coupes"""
+   python mixage.py musique.wav bruitages.wav voix.wav|- sortie.wav [lufs] [dossier_pistes] [creux]
+   dossier_pistes = pistes séparées de musique.py : sa grosse caisse et ses impacts viennent renforcer les coupes ; creux = part des bruitages retirée pendant que la voix parle (0.55 ; plus haut : voix plus nette)"""
 import glob,os,sys,numpy as np,soundfile as sf; import musique as m,calage as ca; from musique import SR,filtre,limiteur,sat; from scipy.signal import sosfilt,resample_poly
 D=ca.DUREE; N=int(SR*D); DEBUT=ca.DEBUT      # début du film
 def lit(f):
@@ -23,4 +23,4 @@ def mixe(mu,br,vo=None,cible=-11.5,niv=(1.,.62,1.),ren=None,avance=.12,creux=.55
     for _ in range(3): x=x*10**((cible-lufs(limiteur(x)))/20)
     x=limiteur(x,.80); f=np.ones(N); q=int(.35*SR); f[-q:]=np.linspace(1,0,q)**1.5; return x*f[:,None]
 if __name__=='__main__':
-    a=sys.argv; x=mixe(lit(a[1]),lit(a[2]),None if a[3]=='-' else lit(a[3]),float(a[5]) if len(a)>5 else -11.5,ren=renforts(a[6]) if len(a)>6 else None); sf.write(a[4],x.astype(np.float32),SR,subtype='PCM_24'); print('LUFS',round(lufs(x),1),'crête',round(float(np.abs(x).max()),3))
+    a=sys.argv; x=mixe(lit(a[1]),lit(a[2]),None if a[3]=='-' else lit(a[3]),float(a[5]) if len(a)>5 else -11.5,ren=renforts(a[6]) if len(a)>6 else None,creux=float(a[7]) if len(a)>7 else .55); sf.write(a[4],x.astype(np.float32),SR,subtype='PCM_24'); print('LUFS',round(lufs(x),1),'crête',round(float(np.abs(x).max()),3))
