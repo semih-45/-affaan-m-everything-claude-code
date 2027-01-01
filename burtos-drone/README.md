@@ -26,6 +26,7 @@ ECHELLE=0.6667 node outils/rendu.js - - 2              # aperçu complet 720 x 1
 PAS=16 node outils/rendu.js - - 3                      # 4K (environ 30 min sur 4 cœurs) : d'abord une image sur 16 pour tout voir, puis le reste ;
                                                        # ne recalcule que les images absentes
 python3 outils/refaire.py rendus/images 22:23.1        # efface une plage (temps musicaux) pour la recalculer
+python3 outils/verifier.py                             # avant livraison : images absentes, abîmées ou différentes de l'aperçu
 ./outils/livrer.sh apercu | 4k | 1080p                 # assemble les images avec la musique (couleurs converties en BT.709) -> rendus/
 ```
 Aperçu en direct : servir le dossier et ouvrir `index.html?play=1`.
