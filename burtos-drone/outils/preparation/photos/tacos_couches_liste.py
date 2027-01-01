@@ -1,0 +1,1 @@
+L={'poulet-merguez':['merg1','merg2','merg3','pou2','pou3','pou4','fr1','fr2','fr3','fr5','fr7'],'steak-poulet':['viande','pou1','pou2','pou3','pou5','fr1','fr2','fr3','fr5'],'cordon-bleu-tenders':['cordon','ten1','ten2','fr1','fr2','fr3','fr4','fr5'],'steak-tenders':['viande','ten1','ten2','fr2','fr3','fr4','fr5','fr6','fr8']}
